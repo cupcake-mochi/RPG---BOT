@@ -29,3 +29,16 @@ A lista foi tirada comparando a ANALISE gerada antes da etapa 3 (`a4a5a20^1`) co
   DADOS_CONFIG, DADOS_CUSTOM CP:CS, ANALISE A1:B8, DADOS DL:DM) estão iguais nas duas versões. A INVOCAÇÕES (que
   ganhou 11 linhas por fileira) e a CONFIGURAÇÃO custom não são tocadas por ela.
 - Os endereços que a Carteira lê na CONFIGURAÇÃO (C38:P46, K81:P90) também não andaram.
+
+## Ficha enxuta (28/11/2026)
+
+A ficha (Ficha---RPG-JJK, 1.1 do pente final) deixa de exportar as 11.202 chaves que a versão rápida manda sempre em
+branco, sem célula. No fim da ANALISE ela escreve `formato.enxuta` = `Sim` (a A1:B8 que a PR 143 lê não anda).
+
+- O leitor (`ficha_leitor.completar_enxuta`) repõe cada uma dessas chaves vazia, com a parte do esquema. Daí pra
+  frente a conferência vê a mesma ficha de antes, então nenhuma regra mudou.
+- Só os grupos de `ficha_esquema.OMITIVEIS` podem faltar (exatamente as 11.202). Qualquer outra chave ausente continua
+  dando "exportação incompleta", com ou sem a marca. Sem a marca, nada muda.
+- **Ordem do deploy:** primeiro o bot, depois a ficha enxuta. O bot antigo lê a ficha enxuta como exportação
+  incompleta.
+- Teste: `test_versao_rapida.FichaEnxuta` (4).

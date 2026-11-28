@@ -10,7 +10,8 @@ import re
 import unittest
 
 from closure_bot.ficha_corretor import Aprovados, conferir
-from closure_bot.ficha_leitor import Campo
+from closure_bot.ficha_esquema import ENXUTA, omitiveis
+from closure_bot.ficha_leitor import Campo, de_linhas
 from closure_bot.ficha_r53 import VERSAO_RAPIDA, versao_rapida
 from test_r53 import REF, completa_r53
 
@@ -111,6 +112,49 @@ class VersaoRapida(unittest.TestCase):
                                 'custom.familia.1.mestre_viu': ''})
         r = conferir(f, REF)
         self.assertIn(('custom', 'custom.familia.1.mestre_viu'), {(p.regra, p.campo) for p in r.problemas})
+
+
+
+def linhas(f):
+    return [['chave', 'valor', 'célula', 'parte']] + [[k, c.valor, c.celula, c.parte] for k, c in f.items()]
+
+
+def enxuta(f=None):
+    """A ficha enxuta (Ficha---RPG-JJK, 28/11/2026): sem as chaves que a versão rápida manda em branco, e com a marca."""
+    f = {k: c for k, c in rapida(f).items() if not EM_BRANCO.fullmatch(k)}
+    f[ENXUTA] = Campo('Sim', '', 'cabeçalho')
+    return f
+
+
+class FichaEnxuta(unittest.TestCase):
+    def test_o_bot_repoe_exatamente_as_chaves_em_branco(self):
+        self.assertEqual(len(omitiveis()), sum(1 for k in completa_r53() if EM_BRANCO.fullmatch(k)))
+        self.assertEqual(set(omitiveis()), {k for k in completa_r53() if EM_BRANCO.fullmatch(k)})
+        lida = de_linhas(linhas(enxuta()))
+        self.assertEqual(set(lida) - {ENXUTA}, set(rapida()))
+        self.assertTrue(all(lida[k].valor == '' and lida[k].parte == c.parte for k, c in rapida().items() if EM_BRANCO.fullmatch(k)))
+
+    def test_enxuta_confere_igual_a_rapida(self):
+        for f in (rapida(), golem(rapida()), trocar(rapida(), **{'feitico.1.nome': 'Rajada'})):
+            com_marca = dict(f); com_marca[ENXUTA] = Campo('Sim', '', 'cabeçalho')
+            igual, nova = conferir(de_linhas(linhas(com_marca)), REF), conferir(de_linhas(linhas(enxuta(f))), REF)
+            self.assertEqual(resumo(nova), resumo(igual))
+            self.assertEqual(nova.veredito, igual.veredito)
+            self.assertEqual(nova.nao_conferido, igual.nao_conferido)
+            self.assertFalse([x for x in nova.nao_conferido if x.startswith(ENXUTA)])
+
+    def test_sem_a_marca_continua_exportacao_incompleta(self):
+        f = enxuta(); del f[ENXUTA]
+        r = conferir(de_linhas(linhas(f)), REF)
+        self.assertEqual(r.veredito, 'pendente')
+        r = conferir(de_linhas(linhas({**f, ENXUTA: Campo('Não', '', 'cabeçalho')})), REF)
+        self.assertEqual(r.veredito, 'pendente')
+
+    def test_com_a_marca_outra_chave_ausente_ainda_pesa(self):
+        f = enxuta(); del f['nivel']
+        r = conferir(de_linhas(linhas(f)), REF)
+        self.assertEqual(r.veredito, 'pendente')
+        self.assertIn('nivel', {p.campo for p in r.pendencias})
 
 
 if __name__ == '__main__':
