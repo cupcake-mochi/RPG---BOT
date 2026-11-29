@@ -31,6 +31,30 @@ def parte_aceita(chave, parte, esperada, *, r53=False):
     return parte == esperada or (r53 and parte == 'entrada' and EXP_ACERTO.fullmatch(chave) is not None)
 
 
+# 28/11/2026 (Ficha---RPG-JJK, 1.1 do pente final): a ficha enxuta deixa de exportar as chaves que a versão rápida manda
+# sempre em branco, sem célula (11.202 de 18.499). Marca isso em `formato.enxuta` = "Sim", e o leitor repõe cada uma
+# dessas chaves vazia, como vinham. Só os grupos abaixo podem faltar; qualquer outra chave ausente segue como
+# exportação incompleta.
+ENXUTA = 'formato.enxuta'
+OMITIVEIS = re.compile(
+    r'r53\.(?:entidade|feitico|classe0|liberacao|maxima)\..+'
+    r'|custom\.(?:melhoria|forma|restricao)\.\d+\.[a-z_0-9]+'
+    r'|aviso\.custom\.(?:forma|melhoria|restricao|talento_entidade|tipo_entidade)\.\d+'
+    r'|custom\.talento_entidade\.\d+\.(?:base|mestre_viu|requisitos)'
+    r'|custom\.tipo_entidade\.\d+\.(?:base|definicao|mestre_viu)')
+
+
+def campos_enxuta():
+    """A marca da ficha enxuta, no cabeçalho da ANALISE."""
+    return {ENXUTA: {'chave': ENXUTA, 'parte': 'cabeçalho', 'origem': '', 'booleano': '0'}}
+
+
+@lru_cache(maxsize=1)
+def omitiveis():
+    """As chaves do contrato 12/13 que a ficha enxuta pode deixar de mandar, com a parte de cada uma."""
+    return {k: v['parte'] for k, v in {**campos_r53(), **campos_opcionais()}.items() if OMITIVEIS.fullmatch(k)}
+
+
 @lru_cache(maxsize=1)
 def campos_opcionais():
     """Chaves que a ficha passou a exportar depois do contrato, sem mudar o formato 12: reconhecidas quando vêm,

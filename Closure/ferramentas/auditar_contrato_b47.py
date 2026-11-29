@@ -27,6 +27,10 @@ def extrair(raiz):
                 celulas[linha, coluna] = valor
     linhas = [[celulas.get((r, c), '') for c in range(1, 5)]
               for r in sorted({r for r, c in celulas}) if r > 1]
+    # 28/11/2026: a ficha enxuta não tem as 11.202 chaves que ela manda em branco; o contrato tirado dela sairia sem
+    # elas. Gere o contrato do `--exportar-analise` do monta.py, que ainda tem todas.
+    if any(k == 'formato.enxuta' for k, *_ in linhas):
+        raise ValueError('ficha enxuta: o contrato sai do monta.py --exportar-analise, não dos fragmentos')
     if any(not k or not parte for k, _, _, parte in linhas) or len({r[0] for r in linhas}) != len(linhas):
         raise ValueError('contrato incompleto ou duplicado')
     return linhas
