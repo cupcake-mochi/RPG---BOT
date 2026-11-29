@@ -33,7 +33,8 @@ A lista foi tirada comparando a ANALISE gerada antes da etapa 3 (`a4a5a20^1`) co
 ## Ficha enxuta (28/11/2026)
 
 A ficha (Ficha---RPG-JJK, 1.1 do pente final) deixa de exportar as 11.202 chaves que a versão rápida manda sempre em
-branco, sem célula. No fim da ANALISE ela escreve `formato.enxuta` = `Sim` (a A1:B8 que a PR 143 lê não anda).
+branco, sem célula. As linhas ficam vazias no mesmo lugar, e a primeira delas (a 6878, onde estava
+`custom.melhoria.1.nome`) ganha `formato.enxuta` = `Sim`. Nenhuma linha anda (a A1:B8 que a PR 143 lê também não).
 
 - O leitor (`ficha_leitor.completar_enxuta`) repõe cada uma dessas chaves vazia, com a parte do esquema. Daí pra
   frente a conferência vê a mesma ficha de antes, então nenhuma regra mudou.
@@ -42,3 +43,7 @@ branco, sem célula. No fim da ANALISE ela escreve `formato.enxuta` = `Sim` (a A
 - **Ordem do deploy:** primeiro o bot, depois a ficha enxuta. O bot antigo lê a ficha enxuta como exportação
   incompleta.
 - Teste: `test_versao_rapida.FichaEnxuta` (4).
+- **Contrato:** o `auditar_contrato_b47.py` e o `ficha_analise.py chaves` recusam a ficha enxuta. O contrato sai do
+  `monta.py --exportar-analise` da ficha, que ainda tem as 18.499 chaves.
+- **Oficiais:** levar a enxuta pra uma oficial só depois da versão rápida, limpando A:D das 11.201 linhas no mesmo
+  lote. Pôr só a marca apagaria a chave `custom.melhoria.1.nome` com valor.

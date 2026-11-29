@@ -52,6 +52,9 @@ def linhas_do_xlsx(caminho: str) -> list[tuple[str, str, str, str]]:
     try:
         linhas = []
         for chave, valor, celula, parte in livro[ABA].iter_rows(min_row=2, max_col=4, values_only=True):
+            if chave == "formato.enxuta":
+                # 28/11/2026: a ficha enxuta não tem as chaves que manda em branco; a lista sairia incompleta
+                raise SystemExit("ficha enxuta: a lista de chaves sai do monta.py --exportar-analise da ficha")
             if chave:
                 fixo = "" if str(valor or "").startswith("=") else str(valor or "")
                 linhas.append((str(chave), _celula(celula), str(parte or ""), fixo))
