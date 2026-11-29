@@ -16,11 +16,15 @@ def resultado_numerico(v, apresentacao='numero'):
         return v
     if not isinstance(v, str):
         return None
-    padrao = {'numero': r'([+−-]?\d+(?:[.,]\d+)?)',
-              'd20': r'd20\s*\+\s*([+−-]?\d+(?:[.,]\d+)?)',
-              'metros': r'([+−-]?\d+(?:[.,]\d+)?)\s*m'}[apresentacao]
+    # 29/11/2026: o d20 aceita "d20 − 1" além de "d20 + -1"; o sinal do meio vale.
+    padrao = {'numero': r'()([+−-]?\d+(?:[.,]\d+)?)',
+              'd20': r'd20\s*([+−-])\s*([+−-]?\d+(?:[.,]\d+)?)',
+              'metros': r'()([+−-]?\d+(?:[.,]\d+)?)\s*m'}[apresentacao]
     m = re.fullmatch(padrao, v.strip())
-    return float(m[1].replace('−', '-').replace(',', '.')) if m else None
+    if not m:
+        return None
+    x = float(m[2].replace('−', '-').replace(',', '.'))
+    return -x if m[1] in ('−', '-') else x
 
 
 def conferir_derivados(ficha, ref, ctx, r):
