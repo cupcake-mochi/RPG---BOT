@@ -172,6 +172,17 @@ class SondagemTeste(unittest.TestCase):
         with self.assertRaises(ErroCarteira):sondar(g)
         with self.assertRaises(ErroCarteira):referencia_validada({**referencia(),'contrato':'analise-14'})
 
+    def test_livro_novo_e_aceito_e_o_texto_estranho_nao(self):
+        # 29/11/2026: a ANALISE pode dizer "Ciclo Maldito R68"; o contrato da ficha continua R53.
+        def com_livro(livro):
+            g=grade();g['sheets'][0]['data'][0]['rowData'][4]['values'][1]['effectiveValue']['stringValue']=livro
+            return g
+        for livro in ('Ciclo Maldito R53','Ciclo Maldito R68','Ciclo Maldito R100'):
+            with self.subTest(livro=livro):
+                self.assertEqual(sondar(com_livro(livro)),['estado_salarial_presente','extrato_presente'])
+        for livro in ('Ciclo Maldito R52','Ciclo Maldito','Outro R68','Ciclo Maldito R68 beta',''):
+            with self.subTest(livro=livro),self.assertRaises(ErroCarteira):sondar(com_livro(livro))
+
     def test_recusa_formula_substituida_aba_ausente_revisao_errada_e_erro(self):
         for mutate in (lambda g:g['sheets'].pop(),
                        lambda g:g['sheets'][1]['data'][0]['rowData'][0]['values'].__setitem__(6,{'effectiveValue':{'numberValue':0}}),

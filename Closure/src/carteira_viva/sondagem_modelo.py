@@ -21,6 +21,12 @@ MINIMOS = {"ANALISE": (5, 2), "FICHA": (11, 40), "DADOS": (47, 104), "CONFIGURA�
            "DADOS_SALARIOS": (2, 14), "FICHA PESSOAL": (87, 68), "EXTRATO": (2, 3), "SALÁRIOS": (2, 12)}
 
 
+def livro_aceito(livro):
+    """29/11/2026: o livro da ANALISE pode subir (R53, R68...). O contrato continua R53."""
+    m = re.fullmatch(r"Ciclo Maldito R(\d+)", livro) if isinstance(livro, str) else None
+    return bool(m) and int(m[1]) >= 53
+
+
 def faixas_sondagem(meta):
     """Ranges explícitos dentro da grade; nunca truncar um livro para parecer vazio."""
     grades = {}
@@ -70,7 +76,7 @@ def sondar(obj):
 
     header = {value(cell("ANALISE", r, 1)): value(cell("ANALISE", r, 2)) for r in range(2, 6)}
     if (header.get("formato.versao") not in (12, "12", 13, "13") or header.get("ficha.versao") != "R53" or
-            header.get("ficha.livro") != "Ciclo Maldito R53"):
+            not livro_aceito(header.get("ficha.livro"))):
         raise ErroCarteira("Use um modelo ANALISE 12 ou 13 / R53.")
     for title, row, col in (("FICHA", 11, 40), ("DADOS", 47, 104), ("CONFIGURAÇÃO", 46, 7)):
         if not cell(title, row, col).get("userEnteredValue", {}).get("formulaValue"):

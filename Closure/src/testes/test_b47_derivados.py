@@ -102,8 +102,26 @@ class Derivados(unittest.TestCase):
     def test_formatacao_restrita_nao_converte_texto_livre(self):
         self.assertEqual(resultado_numerico('d20 + -1,5','d20'),-1.5)
         self.assertEqual(resultado_numerico('4,5 m','metros'),4.5)
-        for v in ('=1+1','007*?~','VERDADEIRO',False,'d20 + 2 + 999'):
+        for v in ('=1+1','007*?~','VERDADEIRO',False,'d20 + 2 + 999','d20 * 2','d20 1'):
             self.assertIsNone(resultado_numerico(v,'d20'))
+
+    def test_d20_com_menos_no_meio(self):
+        # 29/11/2026: "d20 − 1" (sinal de menos ou hífen) vale o mesmo que "d20 + -1".
+        for v,esperado in (('d20 − 1',-1),('d20 - 1',-1),('d20 + -1',-1),('d20 + −1',-1),('d20 − 1,5',-1.5),
+                           ('d20 + 3',3),('d20 − 0',0),('d20-2',-2)):
+            with self.subTest(v=v):
+                self.assertEqual(resultado_numerico(v,'d20'),esperado)
+        self.assertEqual(resultado_numerico('-3','numero'),-3)
+        self.assertEqual(resultado_numerico('−4,5 m','metros'),-4.5)
+
+    def test_iniciativa_negativa_com_menos_no_meio_confere(self):
+        r=derivados(trocar(ficha(),iniciativa='d20 + 2'))
+        self.assertTrue(any(c.startswith('iniciativa:') for c in r.conferidos))
+        f=trocar(ficha(),buff__iniciativa=-3)
+        for saida in ('d20 − 1','d20 + -1'):
+            with self.subTest(saida=saida):
+                r=derivados(trocar(f,iniciativa=saida))
+                self.assertIn('iniciativa: -1',r.conferidos)
 
     def test_progressao_derivada_nao_depende_do_resultado(self):
         r=derivados(trocar(ficha(),maestria=999,classe_maxima=7,refino_de_graca=10,classe_0_gratis=99))
