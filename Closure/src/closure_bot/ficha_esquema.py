@@ -61,9 +61,11 @@ def campos_opcionais():
     sem pendência quando faltam (cópias antigas). 03/11/2026: as cartas Talento · Origem e Talento · Extra e as vagas
     grátis (Ficha---RPG-JJK, PENDENCIAS de 03/11/2026). 20/11/2026: as 91 chaves da Prática Cotidiana, no fim da
     ANALISE — os cartões 6 e 7 de Classe 0 (`r53.classe0.6/7.*` e `zero.6/7.*`) e as três auxiliares
-    `origem.pratica_cotidiana.*` (Ficha---RPG-JJK@bc4bd46, 05/11/2026; lidas das oficiais exportadas em 19/11)."""
+    `origem.pratica_cotidiana.*` (Ficha---RPG-JJK@bc4bd46, 05/11/2026; lidas das oficiais exportadas em 19/11).
+    28/11/2026: `aptidao.voto_iniciante`, a caixinha do voto do iniciante, no fim da ANALISE (Ficha---RPG-JJK,
+    ESQUEMA-ANALISE.md, "Voto do iniciante"); sem ela, o voto vale como não marcado."""
     campos = {}
-    for nome in ('talentos-gratis-campos.tsv', 'pratica-cotidiana-campos.tsv'):
+    for nome in ('talentos-gratis-campos.tsv', 'pratica-cotidiana-campos.tsv', 'voto-iniciante-campos.tsv'):
         with (Path(__file__).parent / 'recursos' / nome).open(encoding='utf-8') as f:
             campos.update({r['chave']: r for r in csv.DictReader(f, delimiter='\t')})
     return campos
