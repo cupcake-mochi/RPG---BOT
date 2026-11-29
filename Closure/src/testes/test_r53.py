@@ -181,7 +181,8 @@ class Manifesto(unittest.TestCase):
 
     def test_chaves_dos_talentos_gratis_sao_opcionais(self):
         from closure_bot.ficha_esquema import campos_opcionais
-        novas = {k: v for k, v in campos_opcionais().items() if not PRATICA.match(k)}
+        # o voto do iniciante (28/11/2026) também é opcional, e tem teste próprio (test_voto_iniciante.py)
+        novas = {k: v for k, v in campos_opcionais().items() if not PRATICA.match(k) and k != 'aptidao.voto_iniciante'}
         self.assertEqual(len(novas), 15)
         self.assertFalse(set(novas) & set(campos_r53()))
         self.assertEqual((tipo('vagas.feiticos_gratis'), tipo('passiva.origem'), tipo('passiva.extra.categoria')),

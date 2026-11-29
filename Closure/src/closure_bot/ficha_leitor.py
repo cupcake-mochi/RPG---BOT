@@ -96,6 +96,19 @@ def de_linhas(linhas) -> dict[str, Campo]:
         ficha[chave] = Campo(valor, str(linha[2] or ""), str(linha[3] or ""))
     if erros_encontrados and ficha.get("formato.versao", Campo("", "", "")).valor in ("", 11):
         raise FichaIlegivel("erro de fórmula em " + erros_encontrados[0])
+    return completar_enxuta(ficha)
+
+
+def completar_enxuta(ficha: dict[str, Campo]) -> dict[str, Campo]:
+    """Ficha enxuta (Ficha---RPG-JJK, 28/11/2026): repõe vazias, sem célula, as chaves que ela deixou de exportar porque
+    a versão rápida as manda sempre em branco. Daí pra frente a conferência vê a mesma ficha de antes."""
+    from .ficha_esquema import ENXUTA, omitiveis
+    marca = ficha.get(ENXUTA)
+    if marca is None or str(marca.valor).strip() != "Sim" or ficha.get("formato.versao", Campo("", "", "")).valor not in (12, 13):
+        return ficha
+    for chave, parte in omitiveis().items():
+        if chave not in ficha:
+            ficha[chave] = Campo("", "", parte)
     return ficha
 
 
