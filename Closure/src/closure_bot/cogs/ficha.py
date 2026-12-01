@@ -27,6 +27,8 @@ from discord.ext import commands
 
 from ..ficha_corretor import LIVRO, Problema, Referencias, Resultado, conferir
 from ..ficha_leitor import Campo, FichaIlegivel, de_link, de_xlsx, exportacao_pendente
+from ..ficha_nova import de_link_novo
+from ..ficha_nova.conferencia import conferir_nova
 from ..ficha_paginacao import enviar_relatorio
 from ..ficha_r53 import escolher_leitura, rotulo_chave, transicoes
 from ..plantao import CLOSURE, FUSO, KALTSIT, de_plantao
@@ -440,11 +442,17 @@ class Ficha(commands.Cog):
         self.referencias = Referencias.do_livro(bot.config.dados)
         self.campanhas = bot.config.dados.parent / "src" / "var" / "ficha-campanhas.json"
 
-    async def analisar_fonte(self, *, link: str | None = None, arquivo: discord.Attachment | None = None, servidor: int | None = None) -> list[discord.Embed] | str:
+    async def analisar_fonte(self, *, link: str | None = None, arquivo: discord.Attachment | None = None, servidor: int | None = None,
+                             usuario: int | None = None) -> list[discord.Embed] | str:
         """Lê e confere a ficha. Devolve as páginas, ou o erro de leitura. Serve à barra e ao GC:ficha."""
         leituras = 1
+        nova = None
         try:
-            if arquivo is not None:
+            if link and arquivo is None and self._ficha_nova_ligada(usuario):
+                nova = await de_link_novo(link)
+            if nova is not None:
+                ficha = nova.ficha
+            elif arquivo is not None:
                 if not arquivo.filename.lower().endswith(".xlsx") or arquivo.size > LIMITE_ANEXO:
                     raise FichaIlegivel("o anexo precisa ser a ficha em .xlsx")
                 ficha = await asyncio.to_thread(de_xlsx, await arquivo.read())
@@ -461,7 +469,10 @@ class Ficha(commands.Cog):
         from ..ficha_configuracao import carregar_campanha
         try:
             regras, aprovados = carregar_campanha(self.campanhas, servidor)
-            resultado = await asyncio.to_thread(conferir, ficha, self.referencias, regras, aprovados)
+            if nova is not None:
+                resultado = await asyncio.to_thread(conferir_nova, nova, self.referencias, regras)
+            else:
+                resultado = await asyncio.to_thread(conferir, ficha, self.referencias, regras, aprovados)
         except (ValueError, OSError) as erro:
             log.error("cadastro de campanha indisponível: %s", type(erro).__name__)
             return tr("Não deu para carregar a configuração autorizada desta campanha. O operador precisa conferir o cadastro do bot.")
@@ -472,6 +483,9 @@ class Ficha(commands.Cog):
         log.info("ficha analisada: %s, %d problema(s)", resultado.veredito, len(resultado.problemas))
         persona = self.bot.personas[de_plantao(datetime.now(FUSO))]
         return paginas(resultado, ficha, persona, getattr(self.bot, "manifesto", None))
+
+    def _ficha_nova_ligada(self, usuario: int | None) -> bool:
+        return getattr(self.bot.config, "le_ficha_nova", lambda _: False)(usuario) is True
 
     async def _ler_estavel(self, link: str) -> tuple[dict[str, Campo], int]:
         """Lê o link e, se algum cartão R53 estiver no meio de um salvamento, relê poucas vezes."""
@@ -504,7 +518,8 @@ class Ficha(commands.Cog):
             await interacao.response.send_message(tr("Mande o link da ficha ou o .xlsx, um dos dois."), ephemeral=True)
             return
         await interacao.response.defer(thinking=True)  # o painel fica no canal, pra o mestre ver
-        resposta = await self.analisar_fonte(link=link, arquivo=arquivo, servidor=interacao.guild_id)
+        resposta = await self.analisar_fonte(link=link, arquivo=arquivo, servidor=interacao.guild_id,
+                                             usuario=getattr(interacao.user, "id", None))
         # depois do defer público o Discord não deixa nem o aviso de erro ser só pra quem pediu
         await enviar_relatorio(resposta, partial(interacao.followup.send, wait=True, allowed_mentions=discord.AllowedMentions.none()))
 

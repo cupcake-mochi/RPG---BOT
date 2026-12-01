@@ -1,0 +1,8 @@
+,呪,,記録  /  MISSÕES E XP,,,IDENTIFICAÇÃO,,,,Tipo,XP,Adicional,Fator,Desconto,Parcela,XP acumulado,Nível,
+,,,Ciclo Maldito,,,Teste do Bot,,,,Curta,50,"1,25x","1,25",3ª · 50%,"0,5",0,2,
+,,,,,,テステ・ド・ボト,,,,Padrão,100,"1,50x","1,5",4ª · 25%,"0,25",200,3,
+,,XP anterior,,XP total,Nível atual,Falta para o nível 11,Feito do limiar,,,Longa,200,2x,2,"5ª · 12,5%","0,125",500,4,Feito · missão
+,,3700,,3700,10,700,FALSE,,,Final de arco,300,,,"6ª · 6,25%","0,0625",800,5,
+,,Caderno de campo,,,,,,,,Solo simples,75,,,7ª ou mais,0,1300,6,
+,,Missão,,Tipo de missão,Adicional,Desconto,XP recebido,,,Solo complexa,150,,,Falha · metade,"0,5",1800,7,
+,,Missões 001–025,,,,,Vazio · 0/25,,,,,,,3ª · 50% · falha,"0,25",2300,8,Data · salário
