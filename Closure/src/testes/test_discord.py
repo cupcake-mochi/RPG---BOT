@@ -370,11 +370,11 @@ class CamadaDoDiscord(unittest.IsolatedAsyncioTestCase):
         m = _mensagem("GC:f https://exemplo/ficha", canal); m.attachments = []
         await self.bot.get_cog("Atalho").on_message(m)
         await self.bot.get_cog("Chat").on_message(m)
-        ficha.analisar_fonte.assert_awaited_with(link="https://exemplo/ficha", arquivo=None, servidor=77)
+        ficha.analisar_fonte.assert_awaited_with(link="https://exemplo/ficha", arquivo=None, servidor=77, usuario=m.author.id)
         anexo = MagicMock(filename="personagem.xlsx")
         m = _mensagem("GC:f", canal); m.attachments = [anexo]
         await self.bot.get_cog("Atalho").on_message(m)
-        ficha.analisar_fonte.assert_awaited_with(link=None, arquivo=anexo, servidor=77)
+        ficha.analisar_fonte.assert_awaited_with(link=None, arquivo=anexo, servidor=77, usuario=m.author.id)
         self.bot.modelos.responder.assert_not_awaited()
 
     async def test_atalho_de_servidor_so_abre_o_guia_no_servidor_certo(self):

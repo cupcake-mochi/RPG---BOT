@@ -519,7 +519,7 @@ class Ficha(commands.Cog):
             return
         await interacao.response.defer(thinking=True)  # o painel fica no canal, pra o mestre ver
         resposta = await self.analisar_fonte(link=link, arquivo=arquivo, servidor=interacao.guild_id,
-                                             usuario=getattr(interacao.user, "id", None))
+                                             usuario=getattr(getattr(interacao, "user", None), "id", None))
         # depois do defer público o Discord não deixa nem o aviso de erro ser só pra quem pediu
         await enviar_relatorio(resposta, partial(interacao.followup.send, wait=True, allowed_mentions=discord.AllowedMentions.none()))
 
