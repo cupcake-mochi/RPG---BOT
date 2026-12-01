@@ -24,7 +24,7 @@
 ,, Tecnologia,,,,,,,,,,FALSE,,,,,INT,,,,,,,FALSE,,,,,,,2,,,,IDENTIDADE,,,,,,,,,,,,,,,,,,,,,,, Proteção,,,,,,,1,,,,,,,,,,,,,,1,
 ,, Medicina,,,,,,,,,,FALSE,,,,,INT,,,,,,,FALSE,,,,,,,2,,,,Nome,,,,,Teste do Bot,,,,,,,,,,,,,,,,,, Bloqueio,,,,,,,4,,,,,,,,,,,,,,2d10 + 4,
 ,, Sentir Energia,,,,,,,,,,FALSE,,,,,ESS,,,,,,,FALSE,,,,,,,1,,,,Nome do jogador,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
-,, Percepção,,,,,,,,,,FALSE,,,,,ESS,,,,,,,FALSE,,,,,,,1,,,,Nome da técnica,,,,,,,,,,,,,,,,,,,,,,,❖,,  Rolagens e movimento,,,,,,,,,,,,,,,,,,,,
+,, Percepção,,,,,,,,,,FALSE,,,,,ESS,,,,,,,FALSE,,,,,,,1,,,,Nome da técnica,,,,,,,,,Técnica do Teste,,,,,,,,,,,,,,❖,,  Rolagens e movimento,,,,,,,,,,,,,,,,,,,,
 ,, Persuasão,,,,,,,,,,FALSE,,,,,ESS,,,,,,,FALSE,,,,,,,1,,,,Cor da ficha,,,,,,,,,,,,,,,,,,,,,,,Ação,,,,,,,Atributo,,,Base,,,Redução,,,,Aumento,,,,Resultado,
 ,, Enganação,,,,,,,,,,FALSE,,,,,ESS,,,,,,,FALSE,,,,,,,1,,,,Emitir carteira,,,,,,,,,FALSE,,,Marque pra emitir,,,,,,,,,,, Corpo a corpo,,,,,,,FOR,,,5,,,,,,,,,,,d20 + 5,
 ,, Intimidação,,,,,,,,,,FALSE,,,,,ESS,,,,,,,FALSE,,,,,,,1,,,,,,,,,,,,,,,,,,,,,,,,,,, À distância,,,,,,,DES,,,6,,,,,,,,,,,d20 + 6,

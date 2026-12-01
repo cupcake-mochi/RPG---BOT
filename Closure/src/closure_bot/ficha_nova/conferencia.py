@@ -1,6 +1,7 @@
 """Conferência da ficha nova sobre o que o leitor provou. Parcial de propósito: nunca devolve "aprovada".
 
-Ainda sem leitura: feitiços, invocações, Configurações (bônus e regras da campanha), missões uma a uma e inventário.
+Ainda sem leitura: Configurações (bônus e regras da campanha), missões uma a uma e inventário. Feitiços, invocações e o
+resto da Ficha Amaldiçoada são lidos, mas a conta deles é a da própria ficha: o bot repassa o aviso, não refaz.
 Por isso conta que não bate vira pendência: pode ser bônus das Configurações, que o bot ainda não lê.
 """
 from __future__ import annotations
@@ -12,9 +13,7 @@ from ..ficha_corretor import (LIVRO, Problema, Referencias, RegrasDaCampanha, Re
 from ..ficha_testes import ATRIBUTOS, atributo
 from .leitor import Leitura
 
-FALTA_LER = ("Feitiços, Classe 0, Liberação, Técnica Máxima, Domínio, aptidões, talentos e pactos: ainda não leio na ficha nova",
-             "Invocações: ainda não leio na ficha nova",
-             "Configurações (bônus, regras da campanha e conteúdo próprio): ainda não leio na ficha nova",
+FALTA_LER = ("Configurações (bônus, regras da campanha e conteúdo próprio): ainda não leio na ficha nova",
              "Missões uma a uma, equipamento guardado, itens e treino em armas: ainda não confiro na ficha nova")
 TR_LIVRES = 2
 
@@ -48,6 +47,7 @@ def conferir_nova(leitura: Leitura, ref: Referencias, regras: RegrasDaCampanha =
     for chave, campo in f.items():
         if re.search(r"\.ajuste$|^(?:aumento|reducao)\.", chave) and campo.valor not in ("", 0):
             r.notas.append(Problema("buff", chave, "", str(campo.valor)))
+    _avisos_da_ficha(f, r)
     r.nao_conferido += FALTA_LER
     if r.problemas:
         r.veredito = "reprovada"
@@ -126,3 +126,102 @@ def _marcos(f, r, nivel) -> None:
             r.problemas.append(Problema("marco", chave, "Refino, Corpo ou Leque", str(campo.valor), "progressao--prog-marcos"))
         elif campo.valor == "Corpo" and not f.get(f"marco_nivel.{n}.detalhe", campo).valor:
             r.pendencias.append(Problema("marco", f"marco_nivel.{n}.detalhe", "escolher o atributo do marco de Corpo", "vazio", "progressao--prog-marcos"))
+
+
+# ---------- o que a própria ficha calculou (Ficha Amaldiçoada e Fichas de Invocações) ----------
+LIMPO = "Dentro das regras que a ficha confere"
+# O orçamento da oficial de 30/11 erra em dois casos conhecidos (Múltiplas Invocações e Coexistência): nada daqui reprova.
+CARTAS = re.compile(r"(?:bas|esp|ext)\.\d+")
+TITULOS = {"feitico": "Feitiço", "liberacao": "Liberação Máxima", "talento": "Talento", "aptidao": "Aptidão", "invocacao": "Invocação",
+           "familia": "Famílias", "orcamento": "Espaços livres", "classe0": "Classe 0", "pacto": "Pactos", "tecnica": "Regra própria",
+           "tecnica_maxima": "Técnica Máxima", "dominio": "Domínio"}
+PARTES = {"bas": "Básica", "esp": "Especial", "ext": "Escolha da trilha", "lib": "Liberação Máxima", "tm": "Técnica Máxima", "dom": "Domínio",
+          "treinadas": "perícias treinadas", "pontos": "pontos de atributo", "volume": "Volume", "especiais": "Especiais", "familias": "Famílias",
+          "talentos": "Talentos", "trilha": "Trilha", "aviso_aquisicao": "aquisição", "aviso_nivel": "nível de obtenção", "aviso_talisma": "talismã"}
+
+
+def _titulo(chave, v) -> str:
+    grupo, *resto = chave.split(".")
+    if not resto or not resto[0].isdigit():
+        return TITULOS[grupo]
+    texto, nome = f"{TITULOS[grupo]} {int(resto[0]):02}", v(f"{grupo}.{resto[0]}.nome")
+    if nome and grupo not in ("talento", "aptidao"):
+        texto += f" ({str(nome)[:40]})"
+    if len(resto) > 1 and resto[1] in PARTES:
+        texto += " · " + PARTES[resto[1]] + (f" {resto[2]}" if len(resto) > 2 and resto[2].isdigit() else "")
+    return texto
+
+
+def _avisos_da_ficha(f, r) -> None:
+    def v(chave):
+        return f[chave].valor if chave in f else ""
+
+    def diz(chave, texto, forte):
+        (r.pendencias if forte else r.notas).append(Problema("aviso_da_ficha", _titulo(chave, v), "", str(texto)[:300]))
+
+    contagem = {}
+    for grupo, nome, total in (("feitico", "feitiço(s)", 36), ("liberacao", "Liberação Máxima", 3)):
+        com_nome = [n for n in range(1, total + 1) if v(f"{grupo}.{n}.nome")]
+        contagem[nome] = len(com_nome)
+        for n in range(1, total + 1):
+            base, situacao = f"{grupo}.{n}", v(f"{grupo}.{n}.situacao")
+            if not v(base + ".nome"):
+                if situacao:  # "Dê um nome": tem peça escrita num cartão sem nome
+                    diz(base + ".nome", situacao, True)
+                continue
+            if f"{base}.avisos" not in f:
+                r.nao_conferido.append(f"{base}: não consegui ler o aviso da ficha")
+            elif v(base + ".avisos") != LIMPO:
+                diz(base, v(base + ".avisos") or "sem aviso calculado: abra a ficha e espere recalcular", "⚠" in str(v(base + ".avisos")) or not v(base + ".avisos"))
+    for chave in ("familia.contagem", "orcamento.livres", "classe0.contagem", "pacto.vagas", "tecnica.regra_propria.espacos"):
+        texto = str(v(chave))
+        if "⚠" in texto or "Revisar" in texto or "excedido" in texto or "exigem" in texto:
+            diz(chave, texto, True)
+    if v("tecnica_maxima.nome") and "⚠" in str(v("tecnica_maxima.montagem")):
+        diz("tecnica_maxima", v("tecnica_maxima.montagem"), True)
+    if v("dominio.degrau") and "⚠" in str(v("dominio.requisito")):
+        diz("dominio", v("dominio.requisito"), True)
+    for chave, campo in f.items():
+        if re.fullmatch(r"talento\.\d+\.custo", chave) and campo.valor == "Revisar":
+            diz(chave[:-6], f"“{v(chave[:-6] + '.nome')}” não está na lista de talentos", True)
+        elif re.fullmatch(r"aptidao\.\d+\.requisito", chave) and v(chave[:-10] + ".nome") and str(campo.valor).startswith(("⚠", "Confira o cadastro")):
+            diz(chave[:-10], f"{v(chave[:-10] + '.nome')}: {campo.valor}", True)
+    invocacoes = 0
+    for n in range(1, 17):
+        base = f"invocacao.{n}."
+        if base + "nome" not in f:
+            continue
+        if not v(base + "nome"):
+            escrita = [k for k in ("tipo", "aquisicao", "bas.1.nome", "esp.1.nome", "talento.1") if v(base + k)]
+            if escrita:
+                diz(base + "nome", "invocação preenchida sem nome", True)
+            continue
+        invocacoes += 1
+        for chave in ("aviso_aquisicao", "aviso_nivel", "aviso_talisma", "familias.contagem", "talentos.contagem"):
+            texto = str(v(base + chave))
+            if "⚠" in texto or "fora da" in texto or "★" in texto:
+                diz(base + chave, texto, "⚠" in texto)
+        for chave, campo in f.items():
+            if not chave.startswith(base):
+                continue
+            resto = chave[len(base):]
+            if resto.endswith(".limite") and CARTAS.fullmatch(resto[:-7]) and v(chave[:-7] + ".nome"):
+                partes = str(campo.valor).split(" · ", 2)
+                if len(partes) > 2:
+                    diz(chave[:-7], f"{v(chave[:-7] + '.nome')}: {partes[2]}", "⚠" in partes[2])
+            elif resto.endswith(".situacao") and "⚠" in str(campo.valor):
+                diz(chave[:-9], campo.valor, True)
+        for chave in ("treinadas", "pontos", "volume"):
+            m = re.fullmatch(r"(-?\d+(?:,\d+)?) / (-?\d+(?:,\d+)?)", str(v(base + chave)))
+            if m and float(m[1].replace(",", ".")) > float(m[2].replace(",", ".")):
+                diz(base + chave, v(base + chave), True)
+        m = re.fullmatch(r"(\d+) \+ (\d+) de (\d+)", str(v(base + "especiais")))
+        if m and int(m[1]) + int(m[2]) > int(m[3]):
+            diz(base + "especiais", v(base + "especiais"), True)
+        escolhas, limite = v(base + "trilha.escolhas"), v(base + "trilha.limite")
+        if isinstance(escolhas, int) and isinstance(limite, int) and escolhas > limite:
+            diz(base + "trilha", f"{escolhas} escolhas da trilha, limite {limite}", True)
+    contagem["invocação(ões)"] = invocacoes
+    feitas = ", ".join(f"{q} {nome}" for nome, q in contagem.items() if q)
+    if feitas:
+        r.nao_conferido.append(f"Magia e invocações: li {feitas} e repasso os avisos que a própria ficha calcula; não refaço essas contas")

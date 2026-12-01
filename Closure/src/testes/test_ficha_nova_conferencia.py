@@ -43,6 +43,52 @@ class Preenchida(unittest.TestCase):
         self.assertEqual({k: f[k] for k in esperado}, esperado)
         self.assertEqual(sum(v for k, v in f.items() if k.startswith("pericia.") and k.endswith(".treino")), 9)
 
+    def test_amaldicoada_e_invocacoes_digitadas_na_copia(self):
+        r = de_abas(cheia())
+        self.assertEqual(r.nao_criados, {f"invocação {n:02}" for n in range(9, 17)})  # a caixinha criou 05 a 08
+        f = {k: c.valor for k, c in r.ficha.items()}
+        esperado = {"tecnica.nome": "Técnica do Teste", "tecnica.regra": "Regra do teste", "tecnica.rota": "Fundamento", "tecnica.cd": 11,
+                    "familia.alcance": "Livre", "familia.area": "Fechada", "familia.amparo": "Neutra", "orcamento.maior_classe": 3, "orcamento.espacos": 9,
+                    "orcamento.feiticos": 3, "refino.valor": 4, "refino.voto": 1, "aptidao.1.nome": "Domínio Simples", "aptidao.2.nome": "",
+                    "dominio.degrau": "Completa", "tecnica_maxima.nome": "Golpe Final", "tecnica_maxima.dano": 1, "tecnica_maxima.cura": 0,
+                    "liberacao.1.nome": "Máxima Teste", "liberacao.1.pe": "14 PE", "classe0.1.nome": "Faísca", "classe0.1.dano": "3d8",
+                    "talento.1.nome": "Talento Inventado", "pacto.1.nome": "Pacto Um", "pacto.1.tipo": "Permanente", "pacto.1.alvo": "A energia",
+                    "feitico.1.nome": "Lâmina de Teste", "feitico.1.classe": 2, "feitico.1.dano": "4d8", "feitico.1.pe": "6 PE", "feitico.1.alcance": "9 m",
+                    "feitico.1.funcao": "Dano", "feitico.1.melhoria.1": "Passo", "feitico.1.melhoria.1.peso": "Leve", "feitico.1.restricao.1": "Parado",
+                    "feitico.2.nome": "Feitiço Impossível", "feitico.2.classe": 7, "feitico.36.nome": "Último Feitiço", "feitico.3.nome": "",
+                    "invocacao.1.nome": "Rex", "invocacao.1.tipo": "Shikigami de técnica", "invocacao.1.atributo.forca.base": 3, "invocacao.1.vida_max": 52,
+                    "invocacao.1.vida_atual": 20, "invocacao.1.pericia.atletismo.treino": 1, "invocacao.1.pericia.atletismo.bonus": 5,
+                    "invocacao.1.tr.vigor.bonus": 4, "invocacao.1.familia.1": "Alcance", "invocacao.1.bas.1.nome": "Mordida", "invocacao.1.esp.1.nome": "Uivo",
+                    "invocacao.1.esp.1.classe": 2, "invocacao.1.item.mao_1": "Colar", "invocacao.2.nome": "", "invocacao.4.nome": "Quarta",
+                    "invocacao.5.nome": "Quinta", "invocacao.5.nivel": 10}
+        self.assertEqual({k: f[k] for k in esperado}, esperado)
+
+    def test_repassa_o_aviso_da_ficha_sem_reprovar(self):
+        r = conferir(cheia())
+        ditos = {p.campo: p.encontrado for p in r.pendencias if p.regra == "aviso_da_ficha"}
+        self.assertEqual(ditos, {"Feitiço 02 (Feitiço Impossível)": "⚠ Classe 7: o nível 10 libera até a 3", "Espaços livres": "Revisar", "Pactos": "⚠ 1 de 0",
+                                 "Domínio": "⚠ Nível 14 e refino 5 (você: 10 e 4)", "Talento 01": "“Talento Inventado” não está na lista de talentos"})
+        self.assertIn("li 3 feitiço(s), 1 Liberação Máxima, 3 invocação(ões)", " ".join(r.nao_conferido))
+
+    def test_cada_aviso_de_invocacao(self):
+        for celula, valor, campo in (("O26", "9 / 5", "perícias treinadas"), ("X37", "12 / 11", "pontos de atributo"), ("Q39", "6,5 / 5", "Volume"),
+                                     ("AB23", "4 + 0 de 3", "Especiais"), ("J16", "Aquisição · ⚠ não bate com o tipo", "aquisição"),
+                                     ("S45", "Abertas 2 de 3 · Livres 0 de 1 · ⚠ Família repetida", "Famílias"), ("AB44", "2 / 1 · ⚠ repetido", "Talentos"),
+                                     ("S70", "Melhorias 3 de 2 · Restrições 0 de 2 · ⚠ 3 Melhorias: aceita 2", "Especial 1"),
+                                     ("O163", "Liberação máxima 1 · ⚠ nível 17", "Liberação Máxima 1")):
+            r = conferir(por(cheia(), "invocacoes", celula, valor))
+            self.assertIn(f"Invocação 01 (Rex) · {campo}", [p.campo for p in r.pendencias], celula)
+            self.assertEqual(r.problemas, [], celula)
+
+    def test_cartao_sem_nome_e_aviso_leve(self):
+        r = conferir(por(por(cheia(), "amaldicoada", "Q134", "Dê um nome"), "amaldicoada", "C152", "1 Melhoria sem peso"))
+        self.assertIn(("Feitiço 03", "Dê um nome"), [(p.campo, p.encontrado) for p in r.pendencias])
+        self.assertIn(("Feitiço 01 (Lâmina de Teste)", "1 Melhoria sem peso"), [(p.campo, p.encontrado) for p in r.notas])
+
+    def test_aviso_com_erro_de_formula_nao_vira_tudo_certo(self):
+        r = conferir(por(cheia(), "amaldicoada", "C152", "#REF!"))
+        self.assertIn("feitico.1: não consegui ler o aviso da ficha", r.nao_conferido)
+
     def test_contas_batem_e_maestria_errada_nao_reprova(self):
         r = conferir(cheia())
         self.assertEqual(r.veredito, "pendente")

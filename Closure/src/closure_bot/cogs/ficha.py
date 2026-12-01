@@ -173,6 +173,8 @@ def _linha(p: Problema, ficha=None) -> str:
     clara = linha_clara(p, ficha or {})
     if clara is not None:
         return clara
+    if p.regra == "aviso_da_ficha":  # ficha nova: o texto é da própria ficha, o bot só repassa
+        return f"**{p.campo}** · a ficha diz: {p.encontrado}"
     if p.regra == "buff":
         valor = p.encontrado
         if re.fullmatch(r"\d+(?:[.,]\d+)?", valor):

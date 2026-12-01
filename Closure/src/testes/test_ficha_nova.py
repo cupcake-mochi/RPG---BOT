@@ -32,8 +32,15 @@ def por(a, aba, celula, valor):
     return a
 
 
+# Moldes: a 1ª e a última cópia já passam por todas as contas de deslocamento; a 05 é a primeira que a ficha só cria na caixinha.
+AMOSTRADOS = {c["bloco"] for c in mapa()["campos"] if not c["bloco"].startswith(("feitiço ", "invocação "))} | {
+    "feitiço 01", "feitiço 12", "feitiço 13", "feitiço 36", "invocação 01", "invocação 04"}
+AMOSTRA_DE_CAMPOS = [c for c in mapa()["campos"] if c["bloco"] in AMOSTRADOS]
 CAMPOS = {c["chave"]: c for c in mapa()["campos"]}
 AMOSTRA = {"texto": "Texto {i}", "inteiro": "{i}", "numero": "{i},5", "rolagem": "d20 + {i}", "metros": "{i} metros", "dinheiro": "¥ {i}.000", "caixa": "TRUE"}
+
+
+NAO_CRIADOS = {f"invocação {n:02}" for n in range(5, 17)}
 
 
 class Mapa(unittest.TestCase):
@@ -41,7 +48,7 @@ class Mapa(unittest.TestCase):
         campos = mapa()["campos"]
         self.assertEqual(len({c["chave"] for c in campos}), len(campos))
         self.assertEqual(len({(c["aba"], c["celula"]) for c in campos}), len(campos))
-        self.assertTrue(all(c["provas"] and all(c["provas"].values()) and c["celula"] not in c["provas"] for c in campos))
+        self.assertTrue(all(c["provas"] and all(c["provas"].values()) and not (c["celula"] in c["provas"] and not c["provas"][c["celula"]].endswith("*")) for c in campos))
         self.assertEqual(sum(k.startswith("pericia.") and k.endswith(".treino") for k in CAMPOS), 23)
         self.assertEqual(sum(k.startswith("oficio.") and k.endswith(".treino") for k in CAMPOS), 11)
         self.assertEqual(sum(k.startswith(("treino_arma.", "treino_grupo.")) for k in CAMPOS), 65)
@@ -62,7 +69,7 @@ class Mapa(unittest.TestCase):
         """Um valor diferente em cada célula: ler a vizinha aparece na hora."""
         a, esperado = abas(), {}
         for i, c in enumerate(mapa()["campos"], 1):
-            if c["chave"] in ("nivel", "xp", "xp.nivel", "xp.total"):
+            if c["chave"] in ("nivel", "xp", "xp.nivel", "xp.total", "invocador.nivel") or c["bloco"] in NAO_CRIADOS or c["celula"] in c["provas"]:
                 continue
             bruto = AMOSTRA[c["tipo"]].format(i=i)
             por(a, c["aba"], c["celula"], bruto)
@@ -71,7 +78,7 @@ class Mapa(unittest.TestCase):
         self.assertEqual({k: f[k].valor for k in esperado}, esperado)
 
     def test_caixas_uma_por_uma(self):
-        for c in (c for c in mapa()["campos"] if c["tipo"] == "caixa"):
+        for c in (c for c in AMOSTRA_DE_CAMPOS if c["tipo"] == "caixa"):
             marcadas = {k for k, v in de_abas(por(abas(), c["aba"], c["celula"], "TRUE")).ficha.items()
                         if CAMPOS.get(k, {}).get("tipo") == "caixa" and v.valor == 1}
             self.assertEqual(marcadas, {c["chave"]})
@@ -80,8 +87,9 @@ class Mapa(unittest.TestCase):
 class Recusa(unittest.TestCase):
     def test_todo_rotulo_trocado_derruba_o_bloco_ou_a_ficha(self):
         ancoras = {(a, c) for a, m in mapa()["ancoras"].items() for c in m}
-        for aba, celula in sorted({(c["aba"], p) for c in mapa()["campos"] for p in c["provas"]}):
-            a = por(abas(), aba, celula, "Outra coisa")
+        limpa = abas()
+        for aba, celula in sorted({(c["aba"], p) for c in AMOSTRA_DE_CAMPOS for p in c["provas"]}):
+            a = por({**limpa, aba: [list(l) for l in limpa[aba]]}, aba, celula, "Outra coisa")
             if (aba, celula) in ancoras:
                 with self.assertRaises(FichaIlegivel, msg=(aba, celula)):
                     de_abas(a)
@@ -93,11 +101,14 @@ class Recusa(unittest.TestCase):
                     self.assertNotIn(c["chave"], r.ficha)
 
     def test_linha_inserida_ou_apagada_nunca_muda_valor_em_silencio(self):
-        base = {k: c.valor for k, c in de_abas(abas()).ficha.items()}
-        for aba in mapa()["abas"]:
-            for n in range(len(abas()[aba])):
+        limpa = abas()
+        base = {k: c.valor for k, c in de_abas(limpa).ficha.items()}
+        for aba in limpa:
+            # Invocações: 01 a 04 inteiras e os cabeçalhos dos quartetos por criar; o resto da aba é vazio.
+            linhas = [n for n in range(len(limpa[aba])) if aba != "invocacoes" or n < 226 or n % 40 == 0 or n > 850]
+            for n in linhas:
                 for acao in ("inserir", "apagar"):
-                    a = abas()
+                    a = {**limpa, aba: list(limpa[aba])}
                     a[aba].insert(n, []) if acao == "inserir" else a[aba].pop(n)
                     try:
                         r = de_abas(a)
@@ -107,19 +118,34 @@ class Recusa(unittest.TestCase):
                         self.assertEqual(c.valor, base[k], (aba, n, acao, k))
 
     def test_coluna_inserida(self):
-        base = {k: c.valor for k, c in de_abas(abas()).ficha.items()}
-        for aba in mapa()["abas"]:
-            for n in range(0, 80):
-                a = abas()
-                for l in a[aba]:
-                    if len(l) > n:
-                        l.insert(n, "")
+        limpa = abas()
+        base = {k: c.valor for k, c in de_abas(limpa).ficha.items()}
+        for aba in limpa:
+            for n in range(0, 116 if aba == "invocacoes" else 80):
+                a = {**limpa, aba: [l[:n] + [""] + l[n:] if len(l) > n else l for l in limpa[aba]]}
                 try:
                     r = de_abas(a)
                 except FichaIlegivel:
                     continue
                 for k, c in r.ficha.items():
                     self.assertEqual(c.valor, base[k], (aba, n, k))
+
+    def test_celulas_deslocadas_dentro_de_um_feitico(self):
+        """Inserir só células (sem linha inteira) empurra um cartão e deixa o vizinho quieto: cai só o cartão mexido."""
+        a = abas()
+        for l in range(398, 140, -1):  # colunas B a F, do meio do feitiço 01 pra baixo
+            a["amaldicoada"][l] += [""] * (40 - len(a["amaldicoada"][l]))
+            a["amaldicoada"][l - 1] += [""] * (40 - len(a["amaldicoada"][l - 1]))
+            a["amaldicoada"][l][1:6] = a["amaldicoada"][l - 1][1:6]
+        with self.assertRaises(FichaIlegivel):  # as âncoras de baixo (Feitiço 13 e 25) também andam
+            de_abas(a)
+        a = abas()
+        linha = a["amaldicoada"][148]
+        linha[1:6] = ["", "", "", "", ""]
+        r = de_abas(a)
+        self.assertEqual(set(r.recusados), {"feitiço 01"})
+        self.assertNotIn("feitico.1.nome", r.ficha)
+        self.assertIn("feitico.2.nome", r.ficha)
 
     def test_embaralhar_linhas(self):
         sorteio = random.Random(30112026)
@@ -132,7 +158,7 @@ class Recusa(unittest.TestCase):
 
     def test_outra_planilha(self):
         with self.assertRaisesRegex(FichaIlegivel, "não reconheci"):
-            de_abas({"principal": [["a", "b"]], "pessoal": [], "missoes": []})
+            de_abas({**{k: [] for k in mapa()["abas"]}, "principal": [["a", "b"]]})
 
     def test_abas_trocadas_entre_si(self):
         a = abas()
@@ -159,8 +185,53 @@ class Recusa(unittest.TestCase):
         a = abas()
         for celula, valor in (("BP6", "10"), ("BL59", "Corpo"), ("BL60", "Refino"), ("BL61", "Corpo")):
             por(a, "principal", celula, valor)
-        f = de_abas(por(a, "missoes", "F5", "10")).ficha
+        f = de_abas(por(por(a, "missoes", "F5", "10"), "invocacoes", "F5", "10")).ficha
         self.assertEqual([f["marco." + k].valor for k in ("corpo", "refino", "leque")], [1, 1, 0])
+
+
+class Invocacoes(unittest.TestCase):
+    def test_as_que_a_ficha_nao_criou_nao_sao_erro_nem_dado(self):
+        r = de_abas(abas())
+        self.assertEqual(r.nao_criados, NAO_CRIADOS)
+        self.assertFalse([k for k in r.ficha if k.startswith("invocacao.5.")])
+
+    def test_criada_pela_metade_e_recusada(self):
+        for celula, valor in (("F222", "Rex"), ("J224", "Tipo"), ("F258", "Cartas · Invocação 05"), ("I280", "TRUE")):
+            r = de_abas(por(abas(), "invocacoes", celula, valor))
+            self.assertIn("invocação 05", r.recusados, celula)
+            self.assertNotIn("invocacao.5.nome", r.ficha)
+
+    def test_as_dezesseis(self):
+        a = abas()
+        linhas = a["invocacoes"]
+        linhas += [[] for _ in range(857 - len(linhas))]
+        for q in range(1, 4):
+            for l in range(9, 220):
+                nova = list(linhas[l])
+                for i in range(4):
+                    for c, texto in enumerate(nova):
+                        if texto.strip().endswith(f"Invocação 0{i + 1}"):
+                            nova[c] = texto.replace(f"0{i + 1}", f"{i + 1 + 4 * q:02}")
+                linhas[l + 212 * q] = nova
+        for n in range(1, 17):
+            por(a, "invocacoes", leitor._anda("F10", 212 * ((n - 1) // 4), 28 * ((n - 1) % 4)), f"Nome {n}")
+            por(a, "invocacoes", leitor._anda("F195", 212 * ((n - 1) // 4), 28 * ((n - 1) % 4)), f"Máxima {n}")
+        r = de_abas(a)
+        self.assertEqual((r.recusados, r.nao_criados), ({}, set()))
+        self.assertEqual([r.ficha[f"invocacao.{n}.nome"].valor for n in range(1, 17)], [f"Nome {n}" for n in range(1, 17)])
+        self.assertEqual([r.ficha[f"invocacao.{n}.lib.3.nome"].valor for n in range(1, 17)], [f"Máxima {n}" for n in range(1, 17)])
+
+    def test_trocar_duas_invocacoes_de_lugar_e_recusado(self):
+        a = abas()
+        for l in a["invocacoes"][9:220]:
+            l += [""] * (120 - len(l))
+            l[5:33], l[33:61] = l[33:61], l[5:33]
+        with self.assertRaises(FichaIlegivel):
+            de_abas(a)
+
+    def test_nivel_diferente_na_aba_das_invocacoes(self):
+        with self.assertRaisesRegex(FichaIlegivel, "Fichas de Invocações não batem"):
+            de_abas(por(abas(), "invocacoes", "F5", "9"))
 
 
 class Tipos(unittest.TestCase):

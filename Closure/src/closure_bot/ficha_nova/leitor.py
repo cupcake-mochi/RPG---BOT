@@ -18,14 +18,43 @@ from ..ficha_leitor import Campo, FichaIlegivel, id_da_planilha
 
 VERSAO = "ficha-2026"
 URL = "https://docs.google.com/spreadsheets/d/{id}/export?format=csv&gid={gid}"
-LIMITE_BYTES = 1_000_000  # cada aba lida tem de 8 a 20 KB
+LIMITE_BYTES = 3_000_000  # a oficial limpa tem 8 a 23 KB por aba e 123 KB nas invocações (4 de 16 criadas)
 ERROS = ("#REF!", "#N/A", "#N/D", "#NAME?", "#NOME?", "#VALUE!", "#VALOR!", "#DIV/0!", "#NUM!", "#NÚM!", "#NULL!", "#ERROR!",
          "#ERRO!", "#SPILL!", "#CALC!")
 
 
 @lru_cache(maxsize=1)
 def mapa() -> dict:
-    return json.loads((Path(__file__).parent / "mapa.json").read_text(encoding="utf-8"))
+    """O mapa.json com os moldes abertos: "campos" traz todos, um por célula; "blocos" as provas de cada um, sem repetir."""
+    m = json.loads((Path(__file__).parent / "mapa.json").read_text(encoding="utf-8"))
+    opcionais = {}
+    for molde in m["moldes"]:
+        for copia in molde["copias"]:
+            dl, dc = copia["dl"], copia["dc"]
+            provas = {_anda(c, dl, dc): t.replace("{n}", copia["n"]) for c, t in molde["provas"].items()}
+            novos = [dict(chave=".".join(x for x in (copia["prefixo"], sufixo) if x), aba=molde["aba"], bloco=copia["bloco"],
+                          celula=_anda(celula, dl, dc), provas=provas, tipo=tipo, parte=parte) for sufixo, celula, tipo, parte in molde["campos"]]
+            m["campos"] += novos
+            if copia.get("opcional"):
+                opcionais[copia["bloco"]] = (molde["aba"], [*provas, *(c["celula"] for c in novos)])
+    blocos: dict[str, dict[tuple[str, str], str]] = {}
+    for c in m["campos"]:
+        blocos.setdefault(c["bloco"], {}).update({(c["aba"], celula): t for celula, t in c["provas"].items()})
+    return {**m, "blocos": blocos, "opcionais": opcionais}
+
+
+def _anda(celula: str, dl: int, dc: int) -> str:
+    l, c = posicao(celula)
+    n, letras = c + dc + 1, ""
+    while n:
+        n, r = divmod(n - 1, 26)
+        letras = chr(65 + r) + letras
+    return f"{letras}{l + dl + 1}"
+
+
+def _vale(achado: str, rotulo: str) -> bool:
+    """Rótulo com * no fim vale pelo começo (a ficha completa o texto com nome ou aviso)."""
+    return achado.startswith(rotulo[:-1]) if rotulo.endswith("*") else achado == rotulo
 
 
 @dataclass
@@ -34,8 +63,10 @@ class Leitura:
     recusados: dict[str, str] = field(default_factory=dict)   # bloco -> por que nada dele foi usado
     invalidos: dict[str, str] = field(default_factory=dict)   # chave -> valor fora do tipo
     erros_da_ficha: dict[str, str] = field(default_factory=dict)  # chave -> erro de fórmula (#REF! etc.), culpa da ficha
+    nao_criados: set[str] = field(default_factory=set)        # blocos que a ficha ainda não criou (invocações 05 a 16)
 
 
+@lru_cache(maxsize=None)
 def posicao(celula: str) -> tuple[int, int]:
     letras, linha = re.fullmatch(r"([A-Z]+)(\d+)", celula).groups()
     coluna = 0
@@ -95,23 +126,29 @@ def converter(texto: str, tipo: str):
 
 
 def de_abas(abas: dict[str, list[list[str]]]) -> Leitura:
-    """{"principal": linhas do CSV, "pessoal": ..., "missoes": ...} -> Leitura. Âncora fora do lugar derruba tudo."""
+    """{"principal": linhas do CSV, "pessoal": ..., e assim por diante} -> Leitura. Âncora fora do lugar derruba tudo."""
     m = mapa()
     fora = [f"{m['abas'][aba]['titulo']}!{celula} devia ser “{rotulo}”" + (f" e está “{achado}”" if achado else " e está vazia")
             for aba, marcas in m["ancoras"].items() for celula, rotulo in marcas.items()
-            if (achado := _junto(_celula(abas.get(aba, []), celula))) != rotulo]
+            if not _vale(achado := _junto(_celula(abas.get(aba, []), celula)), rotulo)]
     if fora:
         if len(fora) == sum(len(x) for x in m["ancoras"].values()):
             raise FichaIlegivel("não reconheci essa planilha como a ficha nova do Ciclo Maldito")
         raise FichaIlegivel("a ficha está com linha, coluna ou rótulo fora do lugar (" + "; ".join(fora[:3]) + "). Não li nada, pra não "
                             "pegar a célula errada. Desfaça a mudança ou comece de uma cópia nova da oficial")
     r = Leitura({"formato.versao": Campo(VERSAO, "", "cabeçalho"), "ficha.sistema": Campo("Ciclo Maldito", "", "cabeçalho")})
+    for bloco, (aba, celulas) in m["opcionais"].items():
+        if not any(_celula(abas[aba], celula) for celula in celulas):
+            r.nao_criados.add(bloco)
+    for bloco, provas in m["blocos"].items():
+        if bloco in r.nao_criados:
+            continue
+        for (aba, celula), rotulo in provas.items():
+            if not _vale(_junto(_celula(abas[aba], celula)), rotulo):
+                r.recusados[bloco] = f"{m['abas'][aba]['titulo']}!{celula} devia ser “{rotulo.rstrip('*')}”"
+                break
     for c in m["campos"]:
-        for celula, rotulo in c["provas"].items():
-            if c["bloco"] not in r.recusados and _junto(_celula(abas[c["aba"]], celula)) != rotulo:
-                r.recusados[c["bloco"]] = f"{m['abas'][c['aba']]['titulo']}!{celula} devia ser “{rotulo}”"
-    for c in m["campos"]:
-        if c["bloco"] in r.recusados:
+        if c["bloco"] in r.recusados or c["bloco"] in r.nao_criados:
             continue
         onde = f"{m['abas'][c['aba']]['titulo']}!{c['celula']}"
         bruto = _celula(abas[c["aba"]], c["celula"])
@@ -130,9 +167,9 @@ def _derivar(r: Leitura) -> None:
     """Contagem dos marcos (a ficha antiga exportava o total) e provas cruzadas entre abas."""
     def v(chave):
         return r.ficha[chave].valor if chave in r.ficha else None
-    for a, b in (("nivel", "xp.nivel"), ("xp", "xp.total")):
+    for a, b, aba in (("nivel", "xp.nivel", "Missões e XP"), ("xp", "xp.total", "Missões e XP"), ("nivel", "invocador.nivel", "Fichas de Invocações")):
         if a in r.ficha and b in r.ficha and v(a) != v(b):
-            raise FichaIlegivel(f"a Ficha Principal e Missões e XP não batem em {a} ({v(a)} e {v(b)}): a planilha pode estar "
+            raise FichaIlegivel(f"a Ficha Principal e {aba} não batem em {a} ({v(a)} e {v(b)}): a planilha pode estar "
                                 "recalculando. Espere uns segundos e mande de novo")
     nivel = v("nivel")
     if isinstance(nivel, int) and "marcos" not in r.recusados:

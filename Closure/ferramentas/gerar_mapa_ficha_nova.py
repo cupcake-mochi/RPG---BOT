@@ -1,6 +1,6 @@
 """Gera src/closure_bot/ficha_nova/mapa.json: cada célula que o bot lê da ficha nova (30/11/2026), com o rótulo.
 
-Uso: python ferramentas/gerar_mapa_ficha_nova.py [pasta com principal.csv, pessoal.csv e missoes.csv]
+Uso: python ferramentas/gerar_mapa_ficha_nova.py [pasta com um CSV por aba]
 O rótulo esperado está escrito AQUI (ou vem da lista fixa do livro); o CSV da oficial só confirma. Um rótulo que não
 bate para a geração, pra célula trocada nunca entrar no mapa em silêncio.
 """
@@ -14,7 +14,8 @@ from pathlib import Path
 RAIZ = Path(__file__).resolve().parents[1]
 PASTA = Path(sys.argv[1]) if len(sys.argv) > 1 else RAIZ / "src/testes/fixtures/ficha_nova"
 SAIDA = RAIZ / "src/closure_bot/ficha_nova/mapa.json"
-ABAS = {"principal": ("Ficha Principal", 811202), "pessoal": ("Ficha Pessoal", 811203), "missoes": ("Missões e XP", 815140)}
+ABAS = {"principal": ("Ficha Principal", 811202), "pessoal": ("Ficha Pessoal", 811203), "missoes": ("Missões e XP", 815140),
+        "amaldicoada": ("Ficha Amaldiçoada", 815121), "invocacoes": ("Fichas de Invocações", 815107)}
 
 PERICIAS = ("Atletismo Acrobacia Furtividade Pontaria Prestidigitação Investigação Intuição Ocultismo Religião História "
             "Hierarquia Sobrevivência Natureza Lidar·com·Animais Tecnologia Medicina Sentir·Energia Percepção Persuasão "
@@ -51,7 +52,8 @@ def itens():
     P, S, M = "principal", "pessoal", "missoes"
     for chave, c, r, rotulo, tipo, parte in (
             ("nome", "AO25", "AJ25", "Nome", "texto", "entrada"), ("caminho", "C6", "C5", "Caminho", "texto", "entrada"),
-            ("trilha", "P6", "P5", "Trilha", "texto", "entrada"), ("origem", "AH6", "AH5", "Origem", "texto", "entrada"),
+            ("trilha", "P6", "P5", "Trilha", "texto", "entrada"),
+            ("tecnica.nome", "AS27", "AJ27", "Nome da técnica", "texto", "entrada"), ("origem", "AH6", "AH5", "Origem", "texto", "entrada"),
             ("grau", "BF6", "BF5", "Grau", "texto", "entrada"), ("nivel", "BP6", "BP5", "Nível", "inteiro", "resultado"),
             ("xp", "BX6", "BX5", "XP", "inteiro", "resultado")):
         yield chave, P, "identidade", c, r, rotulo, tipo, parte
@@ -133,6 +135,7 @@ for _c, _t in (("BR", "Redução"), ("BW", "Aumento"), ("CB", "Resultado")):
     PROVAS["principal", "combate", _c] = {f"{_c}22": _t}
 PROVAS["principal", "rolagens", "CB"] = {"CB28": "Resultado"}
 PROVAS["principal", "identidade", "AO"] = {"AO42": "Treinado"}
+PROVAS["principal", "identidade", "AS"] = {"AT42": "Atributo"}
 PROVAS["principal", "estado", "BM"] = {"BM17": "Máximo"}
 PROVAS["principal", "estado", "C"] = {"C61": "Conduta atual"}
 PROVAS["principal", "estado", "K"] = {"K61": "Cura acumulada"}
@@ -154,7 +157,365 @@ ANCORAS = {
                   "C40": "Condução", "BG58": "Nível"},
     "pessoal": {"AA6": "Mão principal", "AO6": "Vestindo", "J10": "Idade", "AA20": "Equipável", "C52": "Origem", "AB38": "Lâmina longa", "AS50": "Hankyū"},
     "missoes": {"C4": "XP anterior", "E4": "XP total", "F4": "Nível atual", "C7": "Missão", "H7": "XP recebido"},
+    "amaldicoada": {"B5": "Fundamento", "B7": "NOME DA TÉCNICA", "B61": "MAIOR CLASSE", "B133": "Feitiço 01", "R150": "Certeiro", "N199": "Feitiço 12",
+                    "B223": "Feitiço 13", "N289": "Feitiço 24", "B313": "Feitiço 25", "N379": "Feitiço 36", "T44": "LIBERAÇÃO MÁXIMA", "AJ63": "Certeiro",
+                    "T92": "PACTO 1", "AF158": "ESCALA"},
+    "invocacoes": {"F4": "Nível do invocador", "F9": "Quarteto 1*", "J12": "Tipo", "AL12": "Tipo", "BN12": "Tipo", "CP12": "Tipo",
+                   "F46": "Cartas · Invocação 01", "Y193": "Expansão de domínio", "F221": "Quarteto 2*", "F433": "Quarteto 3*", "F645": "Quarteto 4*"},
 }
+
+# ---------- moldes: bloco que se repete (feitiço, invocação...). Escrito na 1ª cópia; as outras são deslocamento. ----------
+FAMILIAS = (("alcance", "B"), ("area", "C"), ("mira", "D"), ("controle", "E"), ("auxiliares", "H"), ("castigo", "I"), ("tempo", "J"), ("marca", "K"),
+            ("amparo", "N"))
+E, R, A = "entrada", "resultado", "aviso"
+# Prova é só texto fixo da oficial (rótulo que vira link ou
+# fórmula, como "O QUE FAZ" e "REFINO", não serve de prova). Texto com * no fim vale pelo começo.
+
+
+def coluna(n):
+    s = ""
+    while n:
+        n, r = divmod(n - 1, 26)
+        s = chr(65 + r) + s
+    return s
+
+
+def anda(celula, dl, dc):
+    l, c = posicao(celula)
+    return f"{coluna(c + 1 + dc)}{l + 1 + dl}"
+
+
+def campos_de(texto):
+    """"sufixo CELULA tipo parte" por linha; parte é E, R ou A."""
+    for linha in texto.strip().splitlines():
+        sufixo, celula, tipo, parte = linha.split()
+        yield sufixo, celula, tipo, {"E": E, "R": R, "A": A}[parte]
+
+
+def provas_de(texto):
+    """"CEL=texto | CEL=texto"."""
+    return dict(x.strip().split("=", 1) for x in texto.split("|"))
+
+
+def unico(nome, aba, bloco, campos, provas):
+    return dict(nome=nome, aba=aba, campos=campos, provas=provas, copias=[dict(prefixo="", bloco=bloco, n="", dl=0, dc=0)])
+
+
+def feitico():
+    campos = list(campos_de("""
+classe B134 inteiro E
+nome C134 texto E
+situacao E134 texto A
+descricao B136 texto E
+forma B141 texto E
+dano C141 texto E
+pe D141 texto R
+resumo E141 texto R
+acao B142 texto E
+alcance C142 texto E
+funcao E142 texto E
+conta C149 texto R
+inescapavel C150 caixa E
+certeiro E150 caixa E
+limite C151 texto R
+avisos C152 texto A"""))
+    for grupo, linhas in (("melhoria", range(143, 147)), ("restricao", range(147, 149))):
+        for i, l in enumerate(linhas, 1):
+            campos += [(f"{grupo}.{i}", f"C{l}", "texto", E), (f"{grupo}.{i}.peso", f"E{l}", "texto", E)]
+    provas = provas_de("B133=Feitiço {n} | B135=Descrição | B143=MELHORIAS | B147=RESTRIÇÕES | B149=CONTA | B150=MARCAS | D150=Inescapável | "
+                       "F150=Certeiro | B151=LIMITE | B152=AVISOS")
+    copias = []
+    for i in range(36):
+        topo = (133, 223, 313)[i // 12] + 22 * (i % 12 // 3)
+        copias.append(dict(prefixo=f"feitico.{i + 1}", bloco=f"feitiço {i + 1:02}", n=f"{i + 1:02}", dl=topo - 133, dc=6 * (i % 3)))
+    return dict(nome="feitico", aba="amaldicoada", campos=campos, provas=provas, copias=copias)
+
+
+def liberacao():
+    campos = list(campos_de("""
+classe T47 inteiro E
+nome U47 texto E
+situacao W47 texto A
+descricao T49 texto E
+forma T54 texto E
+dano U54 texto E
+pe V54 texto R
+resumo W54 texto R
+acao T55 texto E
+alcance U55 texto E
+conta U62 texto R
+inescapavel U63 caixa E
+certeiro W63 caixa E
+limite U64 texto R
+avisos U65 texto A"""))
+    for grupo, linhas in (("melhoria", range(56, 60)), ("restricao", range(60, 62))):
+        for i, l in enumerate(linhas, 1):
+            campos += [(f"{grupo}.{i}", f"U{l}", "texto", E), (f"{grupo}.{i}.peso", f"W{l}", "texto", E)]
+    provas = provas_de("T48=Descrição | T56=MELHORIAS | T60=RESTRIÇÕES | T62=CONTA | T63=MARCAS | V63=Inescapável | X63=Certeiro | T64=LIMITE | T65=AVISOS")
+    return dict(nome="liberacao", aba="amaldicoada", campos=campos, provas=provas,
+                copias=[dict(prefixo=f"liberacao.{i + 1}", bloco=f"Liberação Máxima {i + 1}", n="", dl=0, dc=6 * i) for i in range(3)])
+
+
+def amaldicoada():
+    F = "amaldicoada"
+    yield unico("fundamento", F, "fundamento", list(campos_de("""
+tecnica.tipo_de_dano H8 texto E
+tecnica.atributo J8 texto R
+tecnica.conjuracao N8 rolagem R
+tecnica.cd P8 inteiro R
+tecnica.rota B12 texto R
+tecnica.regra B18 texto E
+tecnica.descricao B22 texto E
+tecnica.selo J22 texto E
+tecnica.expressao J25 texto E
+tecnica.regra_propria B29 texto E
+tecnica.regra_propria.categoria N29 texto E
+tecnica.regra_propria.espacos P29 texto A""")), provas_de(
+        "B7=NOME DA TÉCNICA | H7=TIPO DE DANO | J7=ATRIBUTO DA TÉCNICA | N7=CONJURAÇÃO | P7=CD | B11=ROTA | B17=REGRA | B21=DESCRIÇÃO | J21=SELO | "
+        "J24=EXPRESSÃO DA TÉCNICA | B28=REGRA PRÓPRIA | N28=CATEGORIA | P28=ESPAÇOS"))
+    campos = [(f"familia.{k}", f"{c}33", "texto", E) for k, c in FAMILIAS] + [("familia.contagem", "O33", "texto", A)]
+    for i in range(10):
+        campos += [(f"familia.propria.{i + 1}.nome", f"B{47 + i}", "texto", E), (f"familia.propria.{i + 1}.estado", f"M{47 + i}", "texto", E)]
+    yield unico("familias", F, "famílias", campos, provas_de(
+        "B32=ALCANCE | C32=ÁREA | D32=MIRA | E32=CONTROLE | H32=AUXILIARES | I32=CASTIGO | J32=TEMPO | K32=MARCA | N32=AMPARO | "
+        "O32=LIVRES · FECHADAS | B44=FAMÍLIAS CUSTOM · CONFIGURAÇÃO | B59=ORÇAMENTO"))
+    yield unico("orcamento", F, "orçamento", list(campos_de("""
+orcamento.maior_classe B62 inteiro R
+orcamento.espacos D62 inteiro R
+orcamento.gratis H62 inteiro R
+orcamento.feiticos J62 inteiro R
+orcamento.talentos N62 texto R
+orcamento.dominio O62 texto R
+orcamento.invocacoes P62 texto R
+orcamento.livres Q62 texto A""")), provas_de(
+        "B61=MAIOR CLASSE | D61=ESPAÇOS | H61=GRÁTIS | J61=EM FEITIÇOS | N61=EM TALENTOS | O61=NO DOMÍNIO | P61=EM INVOCAÇÕES | Q61=LIVRES | B65=PREÇOS DA"))
+    campos = [("classe0.contagem", "B77", "texto", A)]
+    for i, l in enumerate((72, 73, 74, 75, 76, 82, 83), 1):
+        campos += [(f"classe0.{i}.{k}", f"{c}{l}", "texto", p) for k, c, p in (("nome", "B", E), ("forma", "D", E), ("melhoria", "H", E), ("restricao", "J", E),
+                                                                             ("dano", "N", R), ("alcance", "P", R))]
+    yield unico("classe0", F, "Classe 0", campos, provas_de(" | ".join(
+        f"{c}{l}={t}" for l in (71, 81) for c, t in (("B", "NOME"), ("D", "FORMA"), ("H", "MELHORIA LEVE"), ("J", "RESTRIÇÃO LEVE"), ("N", "DANO"),
+                                                     ("P", "ALCANCE"))) + " | B79=CLASSE 0 · VAGAS ADICIONAIS DE PRÁTICA COTIDIANA | B86=TALENTOS"))
+    copias = [dict(prefixo=f"talento.{i + 1}", bloco="talentos", n="", dl=8 * (i // 3), dc=6 * (i % 3)) for i in range(5)]
+    copias += [dict(prefixo=f"talento_gratis.{i + 1}", bloco="talentos", n="", dl=18 + 8 * (i // 3), dc=6 * (i % 3)) for i in range(9)]
+    yield dict(nome="talento", aba=F, campos=list(campos_de("""
+nome B89 texto E
+custo E89 texto A
+mecanica B91 texto R
+texto C94 texto E""")), provas=provas_de("B90=MECÂNICA | B94=SEU TEXTO"), copias=copias)
+    yield dict(nome="pacto", aba=F, campos=list(campos_de("""
+nome U92 texto E
+tipo AB92 texto E
+alvo AF92 texto E
+dou T94 texto E
+recebo AB94 texto E
+tamanho AF97 texto E
+clausula T99 texto E""")), provas=provas_de("T92=PACTO {n} | T93=O QUE EU DOU | AB93=O QUE EU RECEBO | AB97=TAMANHO DO GANHO | T98=CLÁUSULA*"),
+               copias=[dict(prefixo=f"pacto.{i + 1}", bloco=f"pacto {i + 1}", n=str(i + 1), dl=10 * i, dc=0) for i in range(3)])
+    yield unico("pactos", F, "pactos", [("pacto.vagas", "T89", "texto", A)], provas_de("T88=VAGAS | T92=PACTO 1"))
+    yield unico("tecnica_maxima", F, "Técnica Máxima", list(campos_de("""
+tecnica_maxima.nome T8 texto E
+tecnica_maxima.forma Z8 texto E
+tecnica_maxima.dano AB8 caixa E
+tecnica_maxima.cura AC8 caixa E
+tecnica_maxima.pv AD8 caixa E
+tecnica_maxima.sem_dano AJ8 caixa E
+tecnica_maxima.dados_dano AB9 texto R
+tecnica_maxima.dados_cura AC9 texto R
+tecnica_maxima.dados_pv AD9 texto R
+tecnica_maxima.pe AF8 texto R
+tecnica_maxima.montagem AH8 texto A
+tecnica_maxima.melhoria.1 Z11 texto E
+tecnica_maxima.melhoria.2 AB11 texto E
+tecnica_maxima.melhoria.3 AF11 texto E
+tecnica_maxima.melhoria.4 AH11 texto E
+tecnica_maxima.descricao T14 texto E""")), provas_de(
+        "T7=NOME | Z7=FORMA | AB7=DANO | AC7=CURA | AD7=PV TEMP. | AF7=PE | AH7=MONTAGEM | AJ7=SEM DANO | T11=MELHORIAS* | T13=Descrição | T20=EXPANSÃO DE DOMÍNIO"))
+    campos = list(campos_de("""
+dominio.degrau T23 texto E
+dominio.custa V23 texto R
+dominio.requisito Z23 texto A
+dominio.refino AF23 texto R
+dominio.na_corrida AH23 texto R
+dominio.nome AF27 texto E
+dominio.acerto T32 texto E
+dominio.efeito AB32 texto E
+dominio.descricao T37 texto E"""))
+    for l, degrau in ((27, "incompleta"), (28, "completa"), (29, "sem_barreira")):
+        campos += [(f"dominio.{degrau}.{k}", f"{c}{l}", "texto", R) for k, c in (("pe", "V"), ("dura", "W"), ("raio", "Z"), ("desconto", "AA"), ("barreira", "AB"),
+                                                                               ("acerto", "AC"))]
+    yield unico("dominio", F, "domínio", campos, provas_de(
+        "T22=DEGRAU | V22=CUSTA | Z22=REQUISITO | AF22=REFINO | AH22=NA CORRIDA | T26=AO ABRIR | V26=PE | W26=DURA | Z26=RAIO | AA26=DESCONTO | AB26=BARREIRA | "
+        "AC26=ACERTO | AF26=NOME DO DOMÍNIO | T27=Incompleta* | T28=Completa* | T29=Sem barreira* | T31=ACERTO | AB31=EFEITO | T36=Descrição do Domínio"))
+    yield liberacao()
+    yield feitico()
+    yield unico("refino", F, "refino", list(campos_de("""
+refino.valor T136 inteiro R
+refino.voto T137 caixa E
+refino.cartas V136 texto R
+refino.cobrir Z136 texto R
+refino.canalizar AB136 texto R
+refino.reacao AF136 texto R
+refino.estimulo.pericia T140 texto E
+refino.estimulo.resistencia Z140 texto E""")), provas_de("V135=CARTAS USADAS | U137=Voto do iniciante | T158=ESCALA | AF158=ESCALA"))
+    yield dict(nome="aptidao", aba=F, campos=list(campos_de("""
+nome T142 texto E
+categoria W142 texto R
+requisito T143 texto A
+efeito T146 texto R
+escala U158 texto R
+texto U159 texto E""")), provas=provas_de("T158=ESCALA | T159=SEU TEXTO"), copias=[
+        dict(prefixo=f"aptidao.{i + 1}", bloco=f"aptidão {i + 1}", n="", dl=(0, 20, 83, 103)[i // 3], dc=6 * (i % 3)) for i in range(12)])
+
+
+CARTAS = [("bas.1", 47, 0, "Básica 1"), ("esp.1", 47, 9, "Especial 1"), ("esp.2", 47, 18, "Especial 2 · Nv. 4"), ("bas.2", 76, 0, "Básica 2 · Nv. 11"),
+          ("esp.3", 76, 9, "Especial 3 · Nv. 8"), ("esp.4", 76, 18, "Especial 4 · Nv. 12"), ("esp.5", 105, 0, "Especial 5 · Nv. 16"),
+          ("esp.6", 105, 9, "Especial 6 · Nv. 20"), ("esp.7", 105, 18, "Especial 7 · Nv. 24"), ("esp.8", 134, 0, "Especial 8 · Nv. 28"),
+          ("ext.1", 134, 9, "Escolha da trilha 1"), ("ext.2", 134, 18, "Escolha da trilha 2"), ("ext.3", 163, 0, "Escolha da trilha 3")]
+MAXIMAS = [("lib.1", 163, 9, "Liberação máxima 1"), ("lib.2", 163, 18, "Liberação máxima 2"), ("lib.3", 192, 0, "Liberação máxima 3"),
+           ("tm", 192, 9, "Técnica máxima"), ("dom", 192, 18, "Expansão de domínio")]
+
+
+def invocacao():
+    campos = list(campos_de("""
+nome F10 texto E
+grau AC10 texto E
+nivel R10 inteiro R
+classe V10 inteiro R
+maestria AA10 inteiro R
+estrela M11 caixa E
+tipo J13 texto E
+autonomia J15 texto E
+aviso_aquisicao J16 texto A
+aquisicao J17 texto E
+aviso_nivel J18 texto A
+obtida_no_nivel J19 inteiro E
+aviso_talisma J20 texto A
+talisma J21 texto E
+oficio J23 texto E
+corpo J25 texto E
+treinadas O26 texto R
+treinadas.bd S26 inteiro E
+especiais AB23 texto R
+dado_da_basica AB24 texto R
+trilha.escolhas AB25 inteiro R
+trilha.limite AB26 inteiro R
+vida_atual F31 inteiro E
+vida_max H31 inteiro R
+vida_temporaria J31 inteiro E
+combate.ataque H33 inteiro R
+combate.cd H34 inteiro R
+combate.defesa H35 inteiro R
+combate.deslocamento H36 numero R
+combate.vida H37 inteiro R
+combate.ataque.ajuste I33 inteiro E
+combate.cd.ajuste I34 inteiro E
+combate.defesa.ajuste I35 inteiro E
+combate.deslocamento.ajuste I36 numero E
+combate.vida.ajuste I37 inteiro E
+deslocamento_extra L37 texto E
+entrada_pe H39 inteiro R
+retorno_pe H40 inteiro R
+reserva_pe H41 inteiro E
+reserva_max H42 inteiro R
+tr_treinado J39 texto E
+atributo_de_acerto J40 texto E
+fisico_usa J41 texto E
+condicoes F44 texto E
+volume Q39 texto R
+definicao O41 texto E
+familias.proprias S41 texto E
+familias.contagem S45 texto A
+pontos X37 texto R
+alma Y39 texto E
+integridade_atual Y40 inteiro E
+integridade_max Y41 inteiro R
+estagio Y42 texto R
+anotacoes X44 texto E
+talentos.contagem AB44 texto A"""))
+    esquerda = "Atletismo Acrobacia Furtividade Pontaria Prestidigitação Investigação Intuição Ocultismo Religião História Hierarquia Medicina".split()
+    direita = "Sobrevivência|Natureza|Lidar com Animais|Tecnologia|Sentir Energia|Percepção|Persuasão|Enganação|Intimidação|Atuação|Provocar".split("|")
+    provas = provas_de(
+        "O10=Nível da entidade | S10=Classe | X10=Maestria | AB10=Grau | J12=Tipo | J14=Autonomia | J16=Aquisição* | J18=Obtida no nível* | J20=Talismã* | "
+        "J22=Ofício compatível | J24=Corpo, sentidos e comunicação | O25=Treinadas / limite | S25=B/D do limite | X23=Especiais + domínio | "
+        "X24=Dado da básica | X25=Repertório da trilha | X26=Limite da trilha | F30=Vida atual | H30=Vida máx. | J30=Temporária | F32=Combate | H32=Total | "
+        "I32=B/D | J32=Resistência | L32=Total | M32=B/D | F33=Ataque | F34=CD | F35=Defesa | F36=Deslocamento | F37=Vida máxima | J33=Físico | J34=Vigor | "
+        "J35=Intelecto | J36=Espírito | J37=Deslocamento em metros | F39=Entrada · PE | F40=Retorno · PE | F41=Reserva de PE | F42=Reserva máxima | "
+        "L39=TR treinado | L40=Atributo de acerto | L41=Físico usa | F43=Condições e usos gastos | O30=Espaço | P30=Item | R30=Vol. | S30=Família | T30=Escolha | "
+        "O31=Mão 1 | O38=Guardado 5 | O39=Volume / limite | O40=Definição da invocação | S40=Famílias customizadas | X30=Atributo | Y30=Pts. | Z30=B/D | "
+        "AA30=Total | X31=FOR | X32=DES | X33=CON | X34=INT | X35=ESS | X36=Pontos gastos / disponíveis | X39=Alma | X40=Integridade atual | "
+        "X41=Integridade máxima | X42=Estágio | X43=Anotações | AB30=Talento | AC30=Escolha | AB31=Nível 1 · CE 1 | AB38=Nível 30 · CE 3 | AB40=Escolha 1 | "
+        "AB42=Escolha 3 | AB43=Talentos da entidade | F46=Cartas · Invocação {n} | O12=Perícia | P12=Atr. | Q12=Tr. | R12=Total | S12=Perícia | T12=Atr. | "
+        "U12=Tr. | V12=Total")
+    for nomes, c, a, t, b in ((esquerda, "O", "P", "Q", "R"), (direita, "S", "T", "U", "V")):
+        for i, nome in enumerate(nomes):
+            provas[f"{c}{13 + i}"] = nome
+            campos += [(f"pericia.{slug(nome)}.atributo", f"{a}{13 + i}", "texto", E), (f"pericia.{slug(nome)}.treino", f"{t}{13 + i}", "caixa", E),
+                       (f"pericia.{slug(nome)}.bonus", f"{b}{13 + i}", "inteiro", R)]
+    for i, tr in enumerate(("fisico", "vigor", "intelecto", "espirito")):
+        campos += [(f"tr.{tr}.bonus", f"L{33 + i}", "inteiro", R), (f"tr.{tr}.ajuste", f"M{33 + i}", "inteiro", E)]
+    for i, a in enumerate(ATRIBUTOS):
+        campos += [(f"atributo.{slug(a)}.base", f"Y{31 + i}", "inteiro", E), (f"atributo.{slug(a)}.ajuste", f"Z{31 + i}", "numero", E),
+                   (f"atributo.{slug(a)}.total", f"AA{31 + i}", "inteiro", R)]
+    for i, espaco in enumerate(("mao_1", "mao_2", "veste", "guardado_1", "guardado_2", "guardado_3", "guardado_4", "guardado_5")):
+        campos += [(f"item.{espaco}", f"P{31 + i}", "texto", E), (f"item.{espaco}.volume", f"R{31 + i}", "numero", E)]
+    for i in range(9):
+        campos += [(f"familia.{i + 1}", f"T{31 + i}", "texto", E), (f"familia.{i + 1}.vaga", f"S{31 + i}", "texto", R)]
+    for i, n in enumerate((1, 6, 10, 14, 18, 22, 26, 30)):
+        campos.append((f"talento.{n}", f"AC{31 + i}", "texto", E))
+    campos += [(f"talento.trilha.{i + 1}", f"AC{40 + i}", "texto", E) for i in range(3)]
+    for chave, topo, dc, titulo in CARTAS:
+        def c(col, dl):
+            return anda(f"{col}{topo + dl}", 0, dc)
+        for dl, textos in ((0, (("F", titulo),)), (2, (("F", "Nome"), ("H", "Classe"), ("K", "PE"))), (4, (("F", "Descrição"),)), (7, (("F", "Forma"), ("J", "Função"))),
+                           (9, (("F", "Dano"), ("J", "Tipo de dano"))), (11, (("F", "Ação"), ("J", "Alcance e área"))), (13, (("F", "Melhorias"), ("K", "Peso"))),
+                           (18, (("F", "Restrições"), ("K", "Peso"))), (21, (("F", "Inescapável"), ("J", "Certeiro"))), (22, (("F", "Conta"),)), (23, (("F", "Limite"),)),
+                           (24, (("F", "Resolução e efeitos"),))):
+            provas.update({c(col, dl): t for col, t in textos})
+        for k, col, dl, tipo, parte in (("nome", "F", 3, "texto", E), ("classe", "H", 3, "inteiro", E), ("pe", "K", 3, "inteiro", R), ("descricao", "F", 5, "texto", E),
+                                        ("forma", "F", 8, "texto", E), ("funcao", "J", 8, "texto", E), ("dano", "F", 10, "texto", E), ("tipo_de_dano", "J", 10, "texto", E),
+                                        ("acao", "F", 12, "texto", E), ("alcance", "J", 12, "texto", E), ("inescapavel", "I", 21, "caixa", E), ("certeiro", "M", 21, "caixa", E),
+                                        ("conta", "J", 22, "texto", R), ("limite", "J", 23, "texto", A), ("efeitos", "F", 25, "texto", E)):
+            campos.append((f"{chave}.{k}", c(col, dl), tipo, parte))
+        for grupo, base, total in (("melhoria", 14, 4), ("restricao", 19, 2)):
+            for i in range(total):
+                campos += [(f"{chave}.{grupo}.{i + 1}", c("F", base + i), "texto", E), (f"{chave}.{grupo}.{i + 1}.peso", c("K", base + i), "texto", E)]
+    for chave, topo, dc, titulo in MAXIMAS:
+        def c(col, dl):
+            return anda(f"{col}{topo + dl}", 0, dc)
+        d = chave == "dom"
+        for dl, textos in ((1, (("G", titulo),)), (2, (("F", "Nome"), ("H", "Classe"), ("K", "PE"))), (4, (("F", "Descrição"),)), (7, (("F", "Efeito"),)),
+                           (11, (("F", "Degrau" if d else "Dano / dados"), ("J", "Acerto" if d else "Pontos"))), (13, (("F", "Espaços" if d else "Ação"),)),
+                           (14, (("F", "Alcance e área"),)), (17, (("F", "Melhorias e efeitos"),)), (22, (("F", "Limites e condições"),))):
+            provas.update({c(col, dl): t for col, t in textos})
+        for k, col, dl, tipo, parte in (("situacao", "F", 0, "texto", A), ("nome", "F", 3, "texto", E), ("classe", "H", 3, "texto", R if chave in ("tm", "dom") else E),
+                                        ("pe", "K", 3, "texto", R), ("descricao", "F", 5, "texto", E), ("efeito", "F", 8, "texto", E),
+                                        ("degrau" if d else "dano", "F", 12, "texto", E), ("acerto" if d else "pontos", "J", 12, "texto", R),
+                                        ("espacos" if d else "acao", "J", 13, "texto", R if d else E), ("alcance", "F", 15, "texto", E), ("melhorias", "F", 18, "texto", E),
+                                        ("limites", "F", 23, "texto", E)):
+            campos.append((f"{chave}.{k}", c(col, dl), tipo, parte))
+    return dict(nome="invocacao", aba="invocacoes", campos=campos, provas=provas, copias=[
+        dict(prefixo=f"invocacao.{i + 1}", bloco=f"invocação {i + 1:02}", n=f"{i + 1:02}", dl=212 * (i // 4), dc=28 * (i % 4), **({"opcional": True} if i > 3 else {}))
+        for i in range(16)])
+
+
+def moldes():
+    yield from amaldicoada()
+    yield unico("invocador", "invocacoes", "invocador", list(campos_de("""
+invocador.nivel F5 inteiro R
+invocador.maestria L5 inteiro R
+invocador.trilha S5 texto R
+invocador.defesa_usa Z5 texto E
+invocador.parcela_da_defesa F7 inteiro R
+invocador.ativas L7 texto R
+invocador.corpos_mantidos S7 texto R
+invocador.repertorio_usa Z7 texto E""")), provas_de(
+        "F4=Nível do invocador | L4=Maestria | S4=Trilha | Z4=Defesa usa | F6=Parcela da defesa | L6=Ativas · máximo | S6=Corpos mantidos | Z6=Repertório usa | F9=Quarteto 1*"))
+    yield invocacao()
+
+
+def vale(achado, esperado):
+    return achado.startswith(esperado[:-1]) if esperado.endswith("*") else achado == esperado
 
 
 def main():
@@ -169,7 +530,7 @@ def main():
 
     erros, campos, vistas, chaves = [], [], set(), set()
     for aba, marcas in ANCORAS.items():
-        erros += [f"âncora {aba}!{c}: esperava {t!r}, li {lido(aba, c)!r}" for c, t in marcas.items() if lido(aba, c) != t]
+        erros += [f"âncora {aba}!{c}: esperava {t!r}, li {lido(aba, c)!r}" for c, t in marcas.items() if not vale(lido(aba, c), t)]
     for chave, aba, bloco, celula, rot, rotulo, tipo, parte in itens():
         if lido(aba, rot) != rotulo:
             erros.append(f"{chave} {aba}!{rot}: esperava {rotulo!r}, li {lido(aba, rot)!r}")
@@ -184,12 +545,31 @@ def main():
         provas = {rot: rotulo, **PROVAS.get((aba, bloco, re.match("[A-Z]+", celula)[0]), {})}
         erros += [f"{chave} {aba}!{c}: prova {t!r}, li {lido(aba, c)!r}" for c, t in provas.items() if lido(aba, c) != t]
         campos.append(dict(chave=chave, aba=aba, bloco=bloco, celula=celula, provas=provas, tipo=tipo, parte=parte))
+    prontos, total = [], len(campos)
+    for m in moldes():
+        for copia in m["copias"]:
+            dl, dc = copia["dl"], copia["dc"]
+            provas = {anda(c, dl, dc): t.replace("{n}", copia["n"]) for c, t in m["provas"].items()}
+            celulas = [anda(c, dl, dc) for _, c, _, _ in m["campos"]]
+            vazia = copia.get("opcional") and not any(lido(m["aba"], c) for c in [*provas, *celulas])
+            erros += [f"{copia['bloco']} {m['aba']}!{c}: prova {t!r}, li {lido(m['aba'], c)!r}" for c, t in provas.items()
+                      if not vazia and not vale(lido(m["aba"], c), t)]
+            for (sufixo, _, tipo, _), celula in zip(m["campos"], celulas):
+                chave = ".".join(x for x in (copia["prefixo"], sufixo) if x)
+                if chave in chaves or (m["aba"], celula) in vistas or (celula in provas and not provas[celula].endswith("*")):
+                    erros.append(f"repetido ou em cima de rótulo: {chave} {m['aba']}!{celula}")
+                chaves.add(chave)
+                vistas.add((m["aba"], celula))
+                if tipo == "caixa" and not vazia and lido(m["aba"], celula) not in ("TRUE", "FALSE"):
+                    erros.append(f"{chave} {m['aba']}!{celula}: não é caixa de marcar ({lido(m['aba'], celula)!r})")
+                total += 1
+        prontos.append(m)
     if erros:
         sys.exit("\n".join(erros))
-    texto = json.dumps(dict(esquema=1, abas={k: dict(titulo=t, gid=g) for k, (t, g) in ABAS.items()}, ancoras=ANCORAS, campos=campos),
+    texto = json.dumps(dict(esquema=2, abas={k: dict(titulo=t, gid=g) for k, (t, g) in ABAS.items()}, ancoras=ANCORAS, campos=campos, moldes=prontos),
                        ensure_ascii=False, indent=0)
     SAIDA.write_text(texto + "\n", encoding="utf-8", newline="\n")
-    print(len(campos), "campos")
+    print(len(campos), "campos fixos,", total, "com os moldes")
 
 
 if __name__ == "__main__":
