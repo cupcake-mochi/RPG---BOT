@@ -1,0 +1,4060 @@
+{
+"esquema": 1,
+"abas": {
+"principal": {
+"titulo": "Ficha Principal",
+"gid": 811202
+},
+"pessoal": {
+"titulo": "Ficha Pessoal",
+"gid": 811203
+},
+"missoes": {
+"titulo": "Missões e XP",
+"gid": 815140
+}
+},
+"ancoras": {
+"principal": {
+"C5": "Caminho",
+"P5": "Trilha",
+"AH5": "Origem",
+"BF5": "Grau",
+"BP5": "Nível",
+"BX5": "XP",
+"C9": "Nome",
+"AJ8": "Retrato",
+"AJ25": "Nome",
+"AJ26": "Nome do jogador",
+"AJ33": "Força",
+"AJ37": "Essência",
+"BG22": "Valor",
+"BG28": "Ação",
+"C40": "Condução",
+"BG58": "Nível"
+},
+"pessoal": {
+"AA6": "Mão principal",
+"AO6": "Vestindo",
+"J10": "Idade",
+"AA20": "Equipável",
+"C52": "Origem",
+"AB38": "Lâmina longa",
+"AS50": "Hankyū"
+},
+"missoes": {
+"C4": "XP anterior",
+"E4": "XP total",
+"F4": "Nível atual",
+"C7": "Missão",
+"H7": "XP recebido"
+}
+},
+"campos": [
+{
+"chave": "nome",
+"aba": "principal",
+"bloco": "identidade",
+"celula": "AO25",
+"provas": {
+"AJ25": "Nome",
+"AO42": "Treinado"
+},
+"tipo": "texto",
+"parte": "entrada"
+},
+{
+"chave": "caminho",
+"aba": "principal",
+"bloco": "identidade",
+"celula": "C6",
+"provas": {
+"C5": "Caminho"
+},
+"tipo": "texto",
+"parte": "entrada"
+},
+{
+"chave": "trilha",
+"aba": "principal",
+"bloco": "identidade",
+"celula": "P6",
+"provas": {
+"P5": "Trilha"
+},
+"tipo": "texto",
+"parte": "entrada"
+},
+{
+"chave": "origem",
+"aba": "principal",
+"bloco": "identidade",
+"celula": "AH6",
+"provas": {
+"AH5": "Origem"
+},
+"tipo": "texto",
+"parte": "entrada"
+},
+{
+"chave": "grau",
+"aba": "principal",
+"bloco": "identidade",
+"celula": "BF6",
+"provas": {
+"BF5": "Grau"
+},
+"tipo": "texto",
+"parte": "entrada"
+},
+{
+"chave": "nivel",
+"aba": "principal",
+"bloco": "identidade",
+"celula": "BP6",
+"provas": {
+"BP5": "Nível"
+},
+"tipo": "inteiro",
+"parte": "resultado"
+},
+{
+"chave": "xp",
+"aba": "principal",
+"bloco": "identidade",
+"celula": "BX6",
+"provas": {
+"BX5": "XP"
+},
+"tipo": "inteiro",
+"parte": "resultado"
+},
+{
+"chave": "atributo.forca.base",
+"aba": "principal",
+"bloco": "atributos",
+"celula": "AQ33",
+"provas": {
+"AJ33": "Força",
+"AQ32": "Base"
+},
+"tipo": "inteiro",
+"parte": "entrada"
+},
+{
+"chave": "atributo.forca.corpo",
+"aba": "principal",
+"bloco": "atributos",
+"celula": "AT33",
+"provas": {
+"AJ33": "Força",
+"AT32": "Corpo"
+},
+"tipo": "inteiro",
+"parte": "resultado"
+},
+{
+"chave": "atributo.forca.ajuste",
+"aba": "principal",
+"bloco": "atributos",
+"celula": "AX33",
+"provas": {
+"AJ33": "Força",
+"AX32": "±"
+},
+"tipo": "inteiro",
+"parte": "entrada"
+},
+{
+"chave": "atributo.forca.total",
+"aba": "principal",
+"bloco": "atributos",
+"celula": "BB33",
+"provas": {
+"AJ33": "Força",
+"BB32": "Total"
+},
+"tipo": "inteiro",
+"parte": "resultado"
+},
+{
+"chave": "atributo.destreza.base",
+"aba": "principal",
+"bloco": "atributos",
+"celula": "AQ34",
+"provas": {
+"AJ34": "Destreza",
+"AQ32": "Base"
+},
+"tipo": "inteiro",
+"parte": "entrada"
+},
+{
+"chave": "atributo.destreza.corpo",
+"aba": "principal",
+"bloco": "atributos",
+"celula": "AT34",
+"provas": {
+"AJ34": "Destreza",
+"AT32": "Corpo"
+},
+"tipo": "inteiro",
+"parte": "resultado"
+},
+{
+"chave": "atributo.destreza.ajuste",
+"aba": "principal",
+"bloco": "atributos",
+"celula": "AX34",
+"provas": {
+"AJ34": "Destreza",
+"AX32": "±"
+},
+"tipo": "inteiro",
+"parte": "entrada"
+},
+{
+"chave": "atributo.destreza.total",
+"aba": "principal",
+"bloco": "atributos",
+"celula": "BB34",
+"provas": {
+"AJ34": "Destreza",
+"BB32": "Total"
+},
+"tipo": "inteiro",
+"parte": "resultado"
+},
+{
+"chave": "atributo.constituicao.base",
+"aba": "principal",
+"bloco": "atributos",
+"celula": "AQ35",
+"provas": {
+"AJ35": "Constituição",
+"AQ32": "Base"
+},
+"tipo": "inteiro",
+"parte": "entrada"
+},
+{
+"chave": "atributo.constituicao.corpo",
+"aba": "principal",
+"bloco": "atributos",
+"celula": "AT35",
+"provas": {
+"AJ35": "Constituição",
+"AT32": "Corpo"
+},
+"tipo": "inteiro",
+"parte": "resultado"
+},
+{
+"chave": "atributo.constituicao.ajuste",
+"aba": "principal",
+"bloco": "atributos",
+"celula": "AX35",
+"provas": {
+"AJ35": "Constituição",
+"AX32": "±"
+},
+"tipo": "inteiro",
+"parte": "entrada"
+},
+{
+"chave": "atributo.constituicao.total",
+"aba": "principal",
+"bloco": "atributos",
+"celula": "BB35",
+"provas": {
+"AJ35": "Constituição",
+"BB32": "Total"
+},
+"tipo": "inteiro",
+"parte": "resultado"
+},
+{
+"chave": "atributo.inteligencia.base",
+"aba": "principal",
+"bloco": "atributos",
+"celula": "AQ36",
+"provas": {
+"AJ36": "Inteligência",
+"AQ32": "Base"
+},
+"tipo": "inteiro",
+"parte": "entrada"
+},
+{
+"chave": "atributo.inteligencia.corpo",
+"aba": "principal",
+"bloco": "atributos",
+"celula": "AT36",
+"provas": {
+"AJ36": "Inteligência",
+"AT32": "Corpo"
+},
+"tipo": "inteiro",
+"parte": "resultado"
+},
+{
+"chave": "atributo.inteligencia.ajuste",
+"aba": "principal",
+"bloco": "atributos",
+"celula": "AX36",
+"provas": {
+"AJ36": "Inteligência",
+"AX32": "±"
+},
+"tipo": "inteiro",
+"parte": "entrada"
+},
+{
+"chave": "atributo.inteligencia.total",
+"aba": "principal",
+"bloco": "atributos",
+"celula": "BB36",
+"provas": {
+"AJ36": "Inteligência",
+"BB32": "Total"
+},
+"tipo": "inteiro",
+"parte": "resultado"
+},
+{
+"chave": "atributo.essencia.base",
+"aba": "principal",
+"bloco": "atributos",
+"celula": "AQ37",
+"provas": {
+"AJ37": "Essência",
+"AQ32": "Base"
+},
+"tipo": "inteiro",
+"parte": "entrada"
+},
+{
+"chave": "atributo.essencia.corpo",
+"aba": "principal",
+"bloco": "atributos",
+"celula": "AT37",
+"provas": {
+"AJ37": "Essência",
+"AT32": "Corpo"
+},
+"tipo": "inteiro",
+"parte": "resultado"
+},
+{
+"chave": "atributo.essencia.ajuste",
+"aba": "principal",
+"bloco": "atributos",
+"celula": "AX37",
+"provas": {
+"AJ37": "Essência",
+"AX32": "±"
+},
+"tipo": "inteiro",
+"parte": "entrada"
+},
+{
+"chave": "atributo.essencia.total",
+"aba": "principal",
+"bloco": "atributos",
+"celula": "BB37",
+"provas": {
+"AJ37": "Essência",
+"BB32": "Total"
+},
+"tipo": "inteiro",
+"parte": "resultado"
+},
+{
+"chave": "maestria",
+"aba": "principal",
+"bloco": "atributos",
+"celula": "AX38",
+"provas": {
+"AJ38": "Maestria",
+"AX32": "±"
+},
+"tipo": "inteiro",
+"parte": "resultado"
+},
+{
+"chave": "aviso.pontos_disponiveis",
+"aba": "principal",
+"bloco": "atributos",
+"celula": "AX39",
+"provas": {
+"AJ39": "Pontos a distribuir",
+"AX32": "±"
+},
+"tipo": "texto",
+"parte": "aviso"
+},
+{
+"chave": "pericia.atletismo.treino",
+"aba": "principal",
+"bloco": "pericias",
+"celula": "M10",
+"provas": {
+"C10": "Atletismo",
+"M9": "Treinado"
+},
+"tipo": "caixa",
+"parte": "entrada"
+},
+{
+"chave": "pericia.atletismo.atributo",
+"aba": "principal",
+"bloco": "pericias",
+"celula": "R10",
+"provas": {
+"C10": "Atletismo",
+"R9": "Atributo"
+},
+"tipo": "texto",
+"parte": "entrada"
+},
+{
+"chave": "pericia.atletismo.ajuste",
+"aba": "principal",
+"bloco": "pericias",
+"celula": "V10",
+"provas": {
+"C10": "Atletismo",
+"V9": "Extra"
+},
+"tipo": "inteiro",
+"parte": "entrada"
+},
+{
+"chave": "pericia.atletismo.especialista",
+"aba": "principal",
+"bloco": "pericias",
+"celula": "Y10",
+"provas": {
+"C10": "Atletismo",
+"Y9": "Especialista"
+},
+"tipo": "caixa",
+"parte": "entrada"
+},
+{
+"chave": "pericia.atletismo.bonus",
+"aba": "principal",
+"bloco": "pericias",
+"celula": "AF10",
+"provas": {
+"C10": "Atletismo",
+"AF9": "Total"
+},
+"tipo": "rolagem",
+"parte": "resultado"
+},
+{
+"chave": "pericia.acrobacia.treino",
+"aba": "principal",
+"bloco": "pericias",
+"celula": "M11",
+"provas": {
+"C11": "Acrobacia",
+"M9": "Treinado"
+},
+"tipo": "caixa",
+"parte": "entrada"
+},
+{
+"chave": "pericia.acrobacia.atributo",
+"aba": "principal",
+"bloco": "pericias",
+"celula": "R11",
+"provas": {
+"C11": "Acrobacia",
+"R9": "Atributo"
+},
+"tipo": "texto",
+"parte": "entrada"
+},
+{
+"chave": "pericia.acrobacia.ajuste",
+"aba": "principal",
+"bloco": "pericias",
+"celula": "V11",
+"provas": {
+"C11": "Acrobacia",
+"V9": "Extra"
+},
+"tipo": "inteiro",
+"parte": "entrada"
+},
+{
+"chave": "pericia.acrobacia.especialista",
+"aba": "principal",
+"bloco": "pericias",
+"celula": "Y11",
+"provas": {
+"C11": "Acrobacia",
+"Y9": "Especialista"
+},
+"tipo": "caixa",
+"parte": "entrada"
+},
+{
+"chave": "pericia.acrobacia.bonus",
+"aba": "principal",
+"bloco": "pericias",
+"celula": "AF11",
+"provas": {
+"C11": "Acrobacia",
+"AF9": "Total"
+},
+"tipo": "rolagem",
+"parte": "resultado"
+},
+{
+"chave": "pericia.furtividade.treino",
+"aba": "principal",
+"bloco": "pericias",
+"celula": "M12",
+"provas": {
+"C12": "Furtividade",
+"M9": "Treinado"
+},
+"tipo": "caixa",
+"parte": "entrada"
+},
+{
+"chave": "pericia.furtividade.atributo",
+"aba": "principal",
+"bloco": "pericias",
+"celula": "R12",
+"provas": {
+"C12": "Furtividade",
+"R9": "Atributo"
+},
+"tipo": "texto",
+"parte": "entrada"
+},
+{
+"chave": "pericia.furtividade.ajuste",
+"aba": "principal",
+"bloco": "pericias",
+"celula": "V12",
+"provas": {
+"C12": "Furtividade",
+"V9": "Extra"
+},
+"tipo": "inteiro",
+"parte": "entrada"
+},
+{
+"chave": "pericia.furtividade.especialista",
+"aba": "principal",
+"bloco": "pericias",
+"celula": "Y12",
+"provas": {
+"C12": "Furtividade",
+"Y9": "Especialista"
+},
+"tipo": "caixa",
+"parte": "entrada"
+},
+{
+"chave": "pericia.furtividade.bonus",
+"aba": "principal",
+"bloco": "pericias",
+"celula": "AF12",
+"provas": {
+"C12": "Furtividade",
+"AF9": "Total"
+},
+"tipo": "rolagem",
+"parte": "resultado"
+},
+{
+"chave": "pericia.pontaria.treino",
+"aba": "principal",
+"bloco": "pericias",
+"celula": "M13",
+"provas": {
+"C13": "Pontaria",
+"M9": "Treinado"
+},
+"tipo": "caixa",
+"parte": "entrada"
+},
+{
+"chave": "pericia.pontaria.atributo",
+"aba": "principal",
+"bloco": "pericias",
+"celula": "R13",
+"provas": {
+"C13": "Pontaria",
+"R9": "Atributo"
+},
+"tipo": "texto",
+"parte": "entrada"
+},
+{
+"chave": "pericia.pontaria.ajuste",
+"aba": "principal",
+"bloco": "pericias",
+"celula": "V13",
+"provas": {
+"C13": "Pontaria",
+"V9": "Extra"
+},
+"tipo": "inteiro",
+"parte": "entrada"
+},
+{
+"chave": "pericia.pontaria.especialista",
+"aba": "principal",
+"bloco": "pericias",
+"celula": "Y13",
+"provas": {
+"C13": "Pontaria",
+"Y9": "Especialista"
+},
+"tipo": "caixa",
+"parte": "entrada"
+},
+{
+"chave": "pericia.pontaria.bonus",
+"aba": "principal",
+"bloco": "pericias",
+"celula": "AF13",
+"provas": {
+"C13": "Pontaria",
+"AF9": "Total"
+},
+"tipo": "rolagem",
+"parte": "resultado"
+},
+{
+"chave": "pericia.prestidigitacao.treino",
+"aba": "principal",
+"bloco": "pericias",
+"celula": "M14",
+"provas": {
+"C14": "Prestidigitação",
+"M9": "Treinado"
+},
+"tipo": "caixa",
+"parte": "entrada"
+},
+{
+"chave": "pericia.prestidigitacao.atributo",
+"aba": "principal",
+"bloco": "pericias",
+"celula": "R14",
+"provas": {
+"C14": "Prestidigitação",
+"R9": "Atributo"
+},
+"tipo": "texto",
+"parte": "entrada"
+},
+{
+"chave": "pericia.prestidigitacao.ajuste",
+"aba": "principal",
+"bloco": "pericias",
+"celula": "V14",
+"provas": {
+"C14": "Prestidigitação",
+"V9": "Extra"
+},
+"tipo": "inteiro",
+"parte": "entrada"
+},
+{
+"chave": "pericia.prestidigitacao.especialista",
+"aba": "principal",
+"bloco": "pericias",
+"celula": "Y14",
+"provas": {
+"C14": "Prestidigitação",
+"Y9": "Especialista"
+},
+"tipo": "caixa",
+"parte": "entrada"
+},
+{
+"chave": "pericia.prestidigitacao.bonus",
+"aba": "principal",
+"bloco": "pericias",
+"celula": "AF14",
+"provas": {
+"C14": "Prestidigitação",
+"AF9": "Total"
+},
+"tipo": "rolagem",
+"parte": "resultado"
+},
+{
+"chave": "pericia.investigacao.treino",
+"aba": "principal",
+"bloco": "pericias",
+"celula": "M15",
+"provas": {
+"C15": "Investigação",
+"M9": "Treinado"
+},
+"tipo": "caixa",
+"parte": "entrada"
+},
+{
+"chave": "pericia.investigacao.atributo",
+"aba": "principal",
+"bloco": "pericias",
+"celula": "R15",
+"provas": {
+"C15": "Investigação",
+"R9": "Atributo"
+},
+"tipo": "texto",
+"parte": "entrada"
+},
+{
+"chave": "pericia.investigacao.ajuste",
+"aba": "principal",
+"bloco": "pericias",
+"celula": "V15",
+"provas": {
+"C15": "Investigação",
+"V9": "Extra"
+},
+"tipo": "inteiro",
+"parte": "entrada"
+},
+{
+"chave": "pericia.investigacao.especialista",
+"aba": "principal",
+"bloco": "pericias",
+"celula": "Y15",
+"provas": {
+"C15": "Investigação",
+"Y9": "Especialista"
+},
+"tipo": "caixa",
+"parte": "entrada"
+},
+{
+"chave": "pericia.investigacao.bonus",
+"aba": "principal",
+"bloco": "pericias",
+"celula": "AF15",
+"provas": {
+"C15": "Investigação",
+"AF9": "Total"
+},
+"tipo": "rolagem",
+"parte": "resultado"
+},
+{
+"chave": "pericia.intuicao.treino",
+"aba": "principal",
+"bloco": "pericias",
+"celula": "M16",
+"provas": {
+"C16": "Intuição",
+"M9": "Treinado"
+},
+"tipo": "caixa",
+"parte": "entrada"
+},
+{
+"chave": "pericia.intuicao.atributo",
+"aba": "principal",
+"bloco": "pericias",
+"celula": "R16",
+"provas": {
+"C16": "Intuição",
+"R9": "Atributo"
+},
+"tipo": "texto",
+"parte": "entrada"
+},
+{
+"chave": "pericia.intuicao.ajuste",
+"aba": "principal",
+"bloco": "pericias",
+"celula": "V16",
+"provas": {
+"C16": "Intuição",
+"V9": "Extra"
+},
+"tipo": "inteiro",
+"parte": "entrada"
+},
+{
+"chave": "pericia.intuicao.especialista",
+"aba": "principal",
+"bloco": "pericias",
+"celula": "Y16",
+"provas": {
+"C16": "Intuição",
+"Y9": "Especialista"
+},
+"tipo": "caixa",
+"parte": "entrada"
+},
+{
+"chave": "pericia.intuicao.bonus",
+"aba": "principal",
+"bloco": "pericias",
+"celula": "AF16",
+"provas": {
+"C16": "Intuição",
+"AF9": "Total"
+},
+"tipo": "rolagem",
+"parte": "resultado"
+},
+{
+"chave": "pericia.ocultismo.treino",
+"aba": "principal",
+"bloco": "pericias",
+"celula": "M17",
+"provas": {
+"C17": "Ocultismo",
+"M9": "Treinado"
+},
+"tipo": "caixa",
+"parte": "entrada"
+},
+{
+"chave": "pericia.ocultismo.atributo",
+"aba": "principal",
+"bloco": "pericias",
+"celula": "R17",
+"provas": {
+"C17": "Ocultismo",
+"R9": "Atributo"
+},
+"tipo": "texto",
+"parte": "entrada"
+},
+{
+"chave": "pericia.ocultismo.ajuste",
+"aba": "principal",
+"bloco": "pericias",
+"celula": "V17",
+"provas": {
+"C17": "Ocultismo",
+"V9": "Extra"
+},
+"tipo": "inteiro",
+"parte": "entrada"
+},
+{
+"chave": "pericia.ocultismo.especialista",
+"aba": "principal",
+"bloco": "pericias",
+"celula": "Y17",
+"provas": {
+"C17": "Ocultismo",
+"Y9": "Especialista"
+},
+"tipo": "caixa",
+"parte": "entrada"
+},
+{
+"chave": "pericia.ocultismo.bonus",
+"aba": "principal",
+"bloco": "pericias",
+"celula": "AF17",
+"provas": {
+"C17": "Ocultismo",
+"AF9": "Total"
+},
+"tipo": "rolagem",
+"parte": "resultado"
+},
+{
+"chave": "pericia.religiao.treino",
+"aba": "principal",
+"bloco": "pericias",
+"celula": "M18",
+"provas": {
+"C18": "Religião",
+"M9": "Treinado"
+},
+"tipo": "caixa",
+"parte": "entrada"
+},
+{
+"chave": "pericia.religiao.atributo",
+"aba": "principal",
+"bloco": "pericias",
+"celula": "R18",
+"provas": {
+"C18": "Religião",
+"R9": "Atributo"
+},
+"tipo": "texto",
+"parte": "entrada"
+},
+{
+"chave": "pericia.religiao.ajuste",
+"aba": "principal",
+"bloco": "pericias",
+"celula": "V18",
+"provas": {
+"C18": "Religião",
+"V9": "Extra"
+},
+"tipo": "inteiro",
+"parte": "entrada"
+},
+{
+"chave": "pericia.religiao.especialista",
+"aba": "principal",
+"bloco": "pericias",
+"celula": "Y18",
+"provas": {
+"C18": "Religião",
+"Y9": "Especialista"
+},
+"tipo": "caixa",
+"parte": "entrada"
+},
+{
+"chave": "pericia.religiao.bonus",
+"aba": "principal",
+"bloco": "pericias",
+"celula": "AF18",
+"provas": {
+"C18": "Religião",
+"AF9": "Total"
+},
+"tipo": "rolagem",
+"parte": "resultado"
+},
+{
+"chave": "pericia.historia.treino",
+"aba": "principal",
+"bloco": "pericias",
+"celula": "M19",
+"provas": {
+"C19": "História",
+"M9": "Treinado"
+},
+"tipo": "caixa",
+"parte": "entrada"
+},
+{
+"chave": "pericia.historia.atributo",
+"aba": "principal",
+"bloco": "pericias",
+"celula": "R19",
+"provas": {
+"C19": "História",
+"R9": "Atributo"
+},
+"tipo": "texto",
+"parte": "entrada"
+},
+{
+"chave": "pericia.historia.ajuste",
+"aba": "principal",
+"bloco": "pericias",
+"celula": "V19",
+"provas": {
+"C19": "História",
+"V9": "Extra"
+},
+"tipo": "inteiro",
+"parte": "entrada"
+},
+{
+"chave": "pericia.historia.especialista",
+"aba": "principal",
+"bloco": "pericias",
+"celula": "Y19",
+"provas": {
+"C19": "História",
+"Y9": "Especialista"
+},
+"tipo": "caixa",
+"parte": "entrada"
+},
+{
+"chave": "pericia.historia.bonus",
+"aba": "principal",
+"bloco": "pericias",
+"celula": "AF19",
+"provas": {
+"C19": "História",
+"AF9": "Total"
+},
+"tipo": "rolagem",
+"parte": "resultado"
+},
+{
+"chave": "pericia.hierarquia.treino",
+"aba": "principal",
+"bloco": "pericias",
+"celula": "M20",
+"provas": {
+"C20": "Hierarquia",
+"M9": "Treinado"
+},
+"tipo": "caixa",
+"parte": "entrada"
+},
+{
+"chave": "pericia.hierarquia.atributo",
+"aba": "principal",
+"bloco": "pericias",
+"celula": "R20",
+"provas": {
+"C20": "Hierarquia",
+"R9": "Atributo"
+},
+"tipo": "texto",
+"parte": "entrada"
+},
+{
+"chave": "pericia.hierarquia.ajuste",
+"aba": "principal",
+"bloco": "pericias",
+"celula": "V20",
+"provas": {
+"C20": "Hierarquia",
+"V9": "Extra"
+},
+"tipo": "inteiro",
+"parte": "entrada"
+},
+{
+"chave": "pericia.hierarquia.especialista",
+"aba": "principal",
+"bloco": "pericias",
+"celula": "Y20",
+"provas": {
+"C20": "Hierarquia",
+"Y9": "Especialista"
+},
+"tipo": "caixa",
+"parte": "entrada"
+},
+{
+"chave": "pericia.hierarquia.bonus",
+"aba": "principal",
+"bloco": "pericias",
+"celula": "AF20",
+"provas": {
+"C20": "Hierarquia",
+"AF9": "Total"
+},
+"tipo": "rolagem",
+"parte": "resultado"
+},
+{
+"chave": "pericia.sobrevivencia.treino",
+"aba": "principal",
+"bloco": "pericias",
+"celula": "M21",
+"provas": {
+"C21": "Sobrevivência",
+"M9": "Treinado"
+},
+"tipo": "caixa",
+"parte": "entrada"
+},
+{
+"chave": "pericia.sobrevivencia.atributo",
+"aba": "principal",
+"bloco": "pericias",
+"celula": "R21",
+"provas": {
+"C21": "Sobrevivência",
+"R9": "Atributo"
+},
+"tipo": "texto",
+"parte": "entrada"
+},
+{
+"chave": "pericia.sobrevivencia.ajuste",
+"aba": "principal",
+"bloco": "pericias",
+"celula": "V21",
+"provas": {
+"C21": "Sobrevivência",
+"V9": "Extra"
+},
+"tipo": "inteiro",
+"parte": "entrada"
+},
+{
+"chave": "pericia.sobrevivencia.especialista",
+"aba": "principal",
+"bloco": "pericias",
+"celula": "Y21",
+"provas": {
+"C21": "Sobrevivência",
+"Y9": "Especialista"
+},
+"tipo": "caixa",
+"parte": "entrada"
+},
+{
+"chave": "pericia.sobrevivencia.bonus",
+"aba": "principal",
+"bloco": "pericias",
+"celula": "AF21",
+"provas": {
+"C21": "Sobrevivência",
+"AF9": "Total"
+},
+"tipo": "rolagem",
+"parte": "resultado"
+},
+{
+"chave": "pericia.natureza.treino",
+"aba": "principal",
+"bloco": "pericias",
+"celula": "M22",
+"provas": {
+"C22": "Natureza",
+"M9": "Treinado"
+},
+"tipo": "caixa",
+"parte": "entrada"
+},
+{
+"chave": "pericia.natureza.atributo",
+"aba": "principal",
+"bloco": "pericias",
+"celula": "R22",
+"provas": {
+"C22": "Natureza",
+"R9": "Atributo"
+},
+"tipo": "texto",
+"parte": "entrada"
+},
+{
+"chave": "pericia.natureza.ajuste",
+"aba": "principal",
+"bloco": "pericias",
+"celula": "V22",
+"provas": {
+"C22": "Natureza",
+"V9": "Extra"
+},
+"tipo": "inteiro",
+"parte": "entrada"
+},
+{
+"chave": "pericia.natureza.especialista",
+"aba": "principal",
+"bloco": "pericias",
+"celula": "Y22",
+"provas": {
+"C22": "Natureza",
+"Y9": "Especialista"
+},
+"tipo": "caixa",
+"parte": "entrada"
+},
+{
+"chave": "pericia.natureza.bonus",
+"aba": "principal",
+"bloco": "pericias",
+"celula": "AF22",
+"provas": {
+"C22": "Natureza",
+"AF9": "Total"
+},
+"tipo": "rolagem",
+"parte": "resultado"
+},
+{
+"chave": "pericia.lidar_com_animais.treino",
+"aba": "principal",
+"bloco": "pericias",
+"celula": "M23",
+"provas": {
+"C23": "Lidar com Animais",
+"M9": "Treinado"
+},
+"tipo": "caixa",
+"parte": "entrada"
+},
+{
+"chave": "pericia.lidar_com_animais.atributo",
+"aba": "principal",
+"bloco": "pericias",
+"celula": "R23",
+"provas": {
+"C23": "Lidar com Animais",
+"R9": "Atributo"
+},
+"tipo": "texto",
+"parte": "entrada"
+},
+{
+"chave": "pericia.lidar_com_animais.ajuste",
+"aba": "principal",
+"bloco": "pericias",
+"celula": "V23",
+"provas": {
+"C23": "Lidar com Animais",
+"V9": "Extra"
+},
+"tipo": "inteiro",
+"parte": "entrada"
+},
+{
+"chave": "pericia.lidar_com_animais.especialista",
+"aba": "principal",
+"bloco": "pericias",
+"celula": "Y23",
+"provas": {
+"C23": "Lidar com Animais",
+"Y9": "Especialista"
+},
+"tipo": "caixa",
+"parte": "entrada"
+},
+{
+"chave": "pericia.lidar_com_animais.bonus",
+"aba": "principal",
+"bloco": "pericias",
+"celula": "AF23",
+"provas": {
+"C23": "Lidar com Animais",
+"AF9": "Total"
+},
+"tipo": "rolagem",
+"parte": "resultado"
+},
+{
+"chave": "pericia.tecnologia.treino",
+"aba": "principal",
+"bloco": "pericias",
+"celula": "M24",
+"provas": {
+"C24": "Tecnologia",
+"M9": "Treinado"
+},
+"tipo": "caixa",
+"parte": "entrada"
+},
+{
+"chave": "pericia.tecnologia.atributo",
+"aba": "principal",
+"bloco": "pericias",
+"celula": "R24",
+"provas": {
+"C24": "Tecnologia",
+"R9": "Atributo"
+},
+"tipo": "texto",
+"parte": "entrada"
+},
+{
+"chave": "pericia.tecnologia.ajuste",
+"aba": "principal",
+"bloco": "pericias",
+"celula": "V24",
+"provas": {
+"C24": "Tecnologia",
+"V9": "Extra"
+},
+"tipo": "inteiro",
+"parte": "entrada"
+},
+{
+"chave": "pericia.tecnologia.especialista",
+"aba": "principal",
+"bloco": "pericias",
+"celula": "Y24",
+"provas": {
+"C24": "Tecnologia",
+"Y9": "Especialista"
+},
+"tipo": "caixa",
+"parte": "entrada"
+},
+{
+"chave": "pericia.tecnologia.bonus",
+"aba": "principal",
+"bloco": "pericias",
+"celula": "AF24",
+"provas": {
+"C24": "Tecnologia",
+"AF9": "Total"
+},
+"tipo": "rolagem",
+"parte": "resultado"
+},
+{
+"chave": "pericia.medicina.treino",
+"aba": "principal",
+"bloco": "pericias",
+"celula": "M25",
+"provas": {
+"C25": "Medicina",
+"M9": "Treinado"
+},
+"tipo": "caixa",
+"parte": "entrada"
+},
+{
+"chave": "pericia.medicina.atributo",
+"aba": "principal",
+"bloco": "pericias",
+"celula": "R25",
+"provas": {
+"C25": "Medicina",
+"R9": "Atributo"
+},
+"tipo": "texto",
+"parte": "entrada"
+},
+{
+"chave": "pericia.medicina.ajuste",
+"aba": "principal",
+"bloco": "pericias",
+"celula": "V25",
+"provas": {
+"C25": "Medicina",
+"V9": "Extra"
+},
+"tipo": "inteiro",
+"parte": "entrada"
+},
+{
+"chave": "pericia.medicina.especialista",
+"aba": "principal",
+"bloco": "pericias",
+"celula": "Y25",
+"provas": {
+"C25": "Medicina",
+"Y9": "Especialista"
+},
+"tipo": "caixa",
+"parte": "entrada"
+},
+{
+"chave": "pericia.medicina.bonus",
+"aba": "principal",
+"bloco": "pericias",
+"celula": "AF25",
+"provas": {
+"C25": "Medicina",
+"AF9": "Total"
+},
+"tipo": "rolagem",
+"parte": "resultado"
+},
+{
+"chave": "pericia.sentir_energia.treino",
+"aba": "principal",
+"bloco": "pericias",
+"celula": "M26",
+"provas": {
+"C26": "Sentir Energia",
+"M9": "Treinado"
+},
+"tipo": "caixa",
+"parte": "entrada"
+},
+{
+"chave": "pericia.sentir_energia.atributo",
+"aba": "principal",
+"bloco": "pericias",
+"celula": "R26",
+"provas": {
+"C26": "Sentir Energia",
+"R9": "Atributo"
+},
+"tipo": "texto",
+"parte": "entrada"
+},
+{
+"chave": "pericia.sentir_energia.ajuste",
+"aba": "principal",
+"bloco": "pericias",
+"celula": "V26",
+"provas": {
+"C26": "Sentir Energia",
+"V9": "Extra"
+},
+"tipo": "inteiro",
+"parte": "entrada"
+},
+{
+"chave": "pericia.sentir_energia.especialista",
+"aba": "principal",
+"bloco": "pericias",
+"celula": "Y26",
+"provas": {
+"C26": "Sentir Energia",
+"Y9": "Especialista"
+},
+"tipo": "caixa",
+"parte": "entrada"
+},
+{
+"chave": "pericia.sentir_energia.bonus",
+"aba": "principal",
+"bloco": "pericias",
+"celula": "AF26",
+"provas": {
+"C26": "Sentir Energia",
+"AF9": "Total"
+},
+"tipo": "rolagem",
+"parte": "resultado"
+},
+{
+"chave": "pericia.percepcao.treino",
+"aba": "principal",
+"bloco": "pericias",
+"celula": "M27",
+"provas": {
+"C27": "Percepção",
+"M9": "Treinado"
+},
+"tipo": "caixa",
+"parte": "entrada"
+},
+{
+"chave": "pericia.percepcao.atributo",
+"aba": "principal",
+"bloco": "pericias",
+"celula": "R27",
+"provas": {
+"C27": "Percepção",
+"R9": "Atributo"
+},
+"tipo": "texto",
+"parte": "entrada"
+},
+{
+"chave": "pericia.percepcao.ajuste",
+"aba": "principal",
+"bloco": "pericias",
+"celula": "V27",
+"provas": {
+"C27": "Percepção",
+"V9": "Extra"
+},
+"tipo": "inteiro",
+"parte": "entrada"
+},
+{
+"chave": "pericia.percepcao.especialista",
+"aba": "principal",
+"bloco": "pericias",
+"celula": "Y27",
+"provas": {
+"C27": "Percepção",
+"Y9": "Especialista"
+},
+"tipo": "caixa",
+"parte": "entrada"
+},
+{
+"chave": "pericia.percepcao.bonus",
+"aba": "principal",
+"bloco": "pericias",
+"celula": "AF27",
+"provas": {
+"C27": "Percepção",
+"AF9": "Total"
+},
+"tipo": "rolagem",
+"parte": "resultado"
+},
+{
+"chave": "pericia.persuasao.treino",
+"aba": "principal",
+"bloco": "pericias",
+"celula": "M28",
+"provas": {
+"C28": "Persuasão",
+"M9": "Treinado"
+},
+"tipo": "caixa",
+"parte": "entrada"
+},
+{
+"chave": "pericia.persuasao.atributo",
+"aba": "principal",
+"bloco": "pericias",
+"celula": "R28",
+"provas": {
+"C28": "Persuasão",
+"R9": "Atributo"
+},
+"tipo": "texto",
+"parte": "entrada"
+},
+{
+"chave": "pericia.persuasao.ajuste",
+"aba": "principal",
+"bloco": "pericias",
+"celula": "V28",
+"provas": {
+"C28": "Persuasão",
+"V9": "Extra"
+},
+"tipo": "inteiro",
+"parte": "entrada"
+},
+{
+"chave": "pericia.persuasao.especialista",
+"aba": "principal",
+"bloco": "pericias",
+"celula": "Y28",
+"provas": {
+"C28": "Persuasão",
+"Y9": "Especialista"
+},
+"tipo": "caixa",
+"parte": "entrada"
+},
+{
+"chave": "pericia.persuasao.bonus",
+"aba": "principal",
+"bloco": "pericias",
+"celula": "AF28",
+"provas": {
+"C28": "Persuasão",
+"AF9": "Total"
+},
+"tipo": "rolagem",
+"parte": "resultado"
+},
+{
+"chave": "pericia.enganacao.treino",
+"aba": "principal",
+"bloco": "pericias",
+"celula": "M29",
+"provas": {
+"C29": "Enganação",
+"M9": "Treinado"
+},
+"tipo": "caixa",
+"parte": "entrada"
+},
+{
+"chave": "pericia.enganacao.atributo",
+"aba": "principal",
+"bloco": "pericias",
+"celula": "R29",
+"provas": {
+"C29": "Enganação",
+"R9": "Atributo"
+},
+"tipo": "texto",
+"parte": "entrada"
+},
+{
+"chave": "pericia.enganacao.ajuste",
+"aba": "principal",
+"bloco": "pericias",
+"celula": "V29",
+"provas": {
+"C29": "Enganação",
+"V9": "Extra"
+},
+"tipo": "inteiro",
+"parte": "entrada"
+},
+{
+"chave": "pericia.enganacao.especialista",
+"aba": "principal",
+"bloco": "pericias",
+"celula": "Y29",
+"provas": {
+"C29": "Enganação",
+"Y9": "Especialista"
+},
+"tipo": "caixa",
+"parte": "entrada"
+},
+{
+"chave": "pericia.enganacao.bonus",
+"aba": "principal",
+"bloco": "pericias",
+"celula": "AF29",
+"provas": {
+"C29": "Enganação",
+"AF9": "Total"
+},
+"tipo": "rolagem",
+"parte": "resultado"
+},
+{
+"chave": "pericia.intimidacao.treino",
+"aba": "principal",
+"bloco": "pericias",
+"celula": "M30",
+"provas": {
+"C30": "Intimidação",
+"M9": "Treinado"
+},
+"tipo": "caixa",
+"parte": "entrada"
+},
+{
+"chave": "pericia.intimidacao.atributo",
+"aba": "principal",
+"bloco": "pericias",
+"celula": "R30",
+"provas": {
+"C30": "Intimidação",
+"R9": "Atributo"
+},
+"tipo": "texto",
+"parte": "entrada"
+},
+{
+"chave": "pericia.intimidacao.ajuste",
+"aba": "principal",
+"bloco": "pericias",
+"celula": "V30",
+"provas": {
+"C30": "Intimidação",
+"V9": "Extra"
+},
+"tipo": "inteiro",
+"parte": "entrada"
+},
+{
+"chave": "pericia.intimidacao.especialista",
+"aba": "principal",
+"bloco": "pericias",
+"celula": "Y30",
+"provas": {
+"C30": "Intimidação",
+"Y9": "Especialista"
+},
+"tipo": "caixa",
+"parte": "entrada"
+},
+{
+"chave": "pericia.intimidacao.bonus",
+"aba": "principal",
+"bloco": "pericias",
+"celula": "AF30",
+"provas": {
+"C30": "Intimidação",
+"AF9": "Total"
+},
+"tipo": "rolagem",
+"parte": "resultado"
+},
+{
+"chave": "pericia.atuacao.treino",
+"aba": "principal",
+"bloco": "pericias",
+"celula": "M31",
+"provas": {
+"C31": "Atuação",
+"M9": "Treinado"
+},
+"tipo": "caixa",
+"parte": "entrada"
+},
+{
+"chave": "pericia.atuacao.atributo",
+"aba": "principal",
+"bloco": "pericias",
+"celula": "R31",
+"provas": {
+"C31": "Atuação",
+"R9": "Atributo"
+},
+"tipo": "texto",
+"parte": "entrada"
+},
+{
+"chave": "pericia.atuacao.ajuste",
+"aba": "principal",
+"bloco": "pericias",
+"celula": "V31",
+"provas": {
+"C31": "Atuação",
+"V9": "Extra"
+},
+"tipo": "inteiro",
+"parte": "entrada"
+},
+{
+"chave": "pericia.atuacao.especialista",
+"aba": "principal",
+"bloco": "pericias",
+"celula": "Y31",
+"provas": {
+"C31": "Atuação",
+"Y9": "Especialista"
+},
+"tipo": "caixa",
+"parte": "entrada"
+},
+{
+"chave": "pericia.atuacao.bonus",
+"aba": "principal",
+"bloco": "pericias",
+"celula": "AF31",
+"provas": {
+"C31": "Atuação",
+"AF9": "Total"
+},
+"tipo": "rolagem",
+"parte": "resultado"
+},
+{
+"chave": "pericia.provocar.treino",
+"aba": "principal",
+"bloco": "pericias",
+"celula": "M32",
+"provas": {
+"C32": "Provocar",
+"M9": "Treinado"
+},
+"tipo": "caixa",
+"parte": "entrada"
+},
+{
+"chave": "pericia.provocar.atributo",
+"aba": "principal",
+"bloco": "pericias",
+"celula": "R32",
+"provas": {
+"C32": "Provocar",
+"R9": "Atributo"
+},
+"tipo": "texto",
+"parte": "entrada"
+},
+{
+"chave": "pericia.provocar.ajuste",
+"aba": "principal",
+"bloco": "pericias",
+"celula": "V32",
+"provas": {
+"C32": "Provocar",
+"V9": "Extra"
+},
+"tipo": "inteiro",
+"parte": "entrada"
+},
+{
+"chave": "pericia.provocar.especialista",
+"aba": "principal",
+"bloco": "pericias",
+"celula": "Y32",
+"provas": {
+"C32": "Provocar",
+"Y9": "Especialista"
+},
+"tipo": "caixa",
+"parte": "entrada"
+},
+{
+"chave": "pericia.provocar.bonus",
+"aba": "principal",
+"bloco": "pericias",
+"celula": "AF32",
+"provas": {
+"C32": "Provocar",
+"AF9": "Total"
+},
+"tipo": "rolagem",
+"parte": "resultado"
+},
+{
+"chave": "oficio.conducao.treino",
+"aba": "principal",
+"bloco": "oficios",
+"celula": "M40",
+"provas": {
+"C40": "Condução",
+"M39": "Treinado"
+},
+"tipo": "caixa",
+"parte": "entrada"
+},
+{
+"chave": "oficio.conducao.atributo",
+"aba": "principal",
+"bloco": "oficios",
+"celula": "R40",
+"provas": {
+"C40": "Condução",
+"R39": "Atributo"
+},
+"tipo": "texto",
+"parte": "entrada"
+},
+{
+"chave": "oficio.conducao.ajuste",
+"aba": "principal",
+"bloco": "oficios",
+"celula": "V40",
+"provas": {
+"C40": "Condução",
+"V39": "Extra"
+},
+"tipo": "inteiro",
+"parte": "entrada"
+},
+{
+"chave": "oficio.conducao.especialista",
+"aba": "principal",
+"bloco": "oficios",
+"celula": "Y40",
+"provas": {
+"C40": "Condução",
+"Y39": "Especialista"
+},
+"tipo": "caixa",
+"parte": "entrada"
+},
+{
+"chave": "oficio.conducao.bonus",
+"aba": "principal",
+"bloco": "oficios",
+"celula": "AF40",
+"provas": {
+"C40": "Condução",
+"AF39": "Total"
+},
+"tipo": "rolagem",
+"parte": "resultado"
+},
+{
+"chave": "oficio.arrombamento.treino",
+"aba": "principal",
+"bloco": "oficios",
+"celula": "M41",
+"provas": {
+"C41": "Arrombamento",
+"M39": "Treinado"
+},
+"tipo": "caixa",
+"parte": "entrada"
+},
+{
+"chave": "oficio.arrombamento.atributo",
+"aba": "principal",
+"bloco": "oficios",
+"celula": "R41",
+"provas": {
+"C41": "Arrombamento",
+"R39": "Atributo"
+},
+"tipo": "texto",
+"parte": "entrada"
+},
+{
+"chave": "oficio.arrombamento.ajuste",
+"aba": "principal",
+"bloco": "oficios",
+"celula": "V41",
+"provas": {
+"C41": "Arrombamento",
+"V39": "Extra"
+},
+"tipo": "inteiro",
+"parte": "entrada"
+},
+{
+"chave": "oficio.arrombamento.especialista",
+"aba": "principal",
+"bloco": "oficios",
+"celula": "Y41",
+"provas": {
+"C41": "Arrombamento",
+"Y39": "Especialista"
+},
+"tipo": "caixa",
+"parte": "entrada"
+},
+{
+"chave": "oficio.arrombamento.bonus",
+"aba": "principal",
+"bloco": "oficios",
+"celula": "AF41",
+"provas": {
+"C41": "Arrombamento",
+"AF39": "Total"
+},
+"tipo": "rolagem",
+"parte": "resultado"
+},
+{
+"chave": "oficio.herbalismo.treino",
+"aba": "principal",
+"bloco": "oficios",
+"celula": "M42",
+"provas": {
+"C42": "Herbalismo",
+"M39": "Treinado"
+},
+"tipo": "caixa",
+"parte": "entrada"
+},
+{
+"chave": "oficio.herbalismo.atributo",
+"aba": "principal",
+"bloco": "oficios",
+"celula": "R42",
+"provas": {
+"C42": "Herbalismo",
+"R39": "Atributo"
+},
+"tipo": "texto",
+"parte": "entrada"
+},
+{
+"chave": "oficio.herbalismo.ajuste",
+"aba": "principal",
+"bloco": "oficios",
+"celula": "V42",
+"provas": {
+"C42": "Herbalismo",
+"V39": "Extra"
+},
+"tipo": "inteiro",
+"parte": "entrada"
+},
+{
+"chave": "oficio.herbalismo.especialista",
+"aba": "principal",
+"bloco": "oficios",
+"celula": "Y42",
+"provas": {
+"C42": "Herbalismo",
+"Y39": "Especialista"
+},
+"tipo": "caixa",
+"parte": "entrada"
+},
+{
+"chave": "oficio.herbalismo.bonus",
+"aba": "principal",
+"bloco": "oficios",
+"celula": "AF42",
+"provas": {
+"C42": "Herbalismo",
+"AF39": "Total"
+},
+"tipo": "rolagem",
+"parte": "resultado"
+},
+{
+"chave": "oficio.forja.treino",
+"aba": "principal",
+"bloco": "oficios",
+"celula": "M43",
+"provas": {
+"C43": "Forja",
+"M39": "Treinado"
+},
+"tipo": "caixa",
+"parte": "entrada"
+},
+{
+"chave": "oficio.forja.atributo",
+"aba": "principal",
+"bloco": "oficios",
+"celula": "R43",
+"provas": {
+"C43": "Forja",
+"R39": "Atributo"
+},
+"tipo": "texto",
+"parte": "entrada"
+},
+{
+"chave": "oficio.forja.ajuste",
+"aba": "principal",
+"bloco": "oficios",
+"celula": "V43",
+"provas": {
+"C43": "Forja",
+"V39": "Extra"
+},
+"tipo": "inteiro",
+"parte": "entrada"
+},
+{
+"chave": "oficio.forja.especialista",
+"aba": "principal",
+"bloco": "oficios",
+"celula": "Y43",
+"provas": {
+"C43": "Forja",
+"Y39": "Especialista"
+},
+"tipo": "caixa",
+"parte": "entrada"
+},
+{
+"chave": "oficio.forja.bonus",
+"aba": "principal",
+"bloco": "oficios",
+"celula": "AF43",
+"provas": {
+"C43": "Forja",
+"AF39": "Total"
+},
+"tipo": "rolagem",
+"parte": "resultado"
+},
+{
+"chave": "oficio.caligrafia.treino",
+"aba": "principal",
+"bloco": "oficios",
+"celula": "M44",
+"provas": {
+"C44": "Caligrafia",
+"M39": "Treinado"
+},
+"tipo": "caixa",
+"parte": "entrada"
+},
+{
+"chave": "oficio.caligrafia.atributo",
+"aba": "principal",
+"bloco": "oficios",
+"celula": "R44",
+"provas": {
+"C44": "Caligrafia",
+"R39": "Atributo"
+},
+"tipo": "texto",
+"parte": "entrada"
+},
+{
+"chave": "oficio.caligrafia.ajuste",
+"aba": "principal",
+"bloco": "oficios",
+"celula": "V44",
+"provas": {
+"C44": "Caligrafia",
+"V39": "Extra"
+},
+"tipo": "inteiro",
+"parte": "entrada"
+},
+{
+"chave": "oficio.caligrafia.especialista",
+"aba": "principal",
+"bloco": "oficios",
+"celula": "Y44",
+"provas": {
+"C44": "Caligrafia",
+"Y39": "Especialista"
+},
+"tipo": "caixa",
+"parte": "entrada"
+},
+{
+"chave": "oficio.caligrafia.bonus",
+"aba": "principal",
+"bloco": "oficios",
+"celula": "AF44",
+"provas": {
+"C44": "Caligrafia",
+"AF39": "Total"
+},
+"tipo": "rolagem",
+"parte": "resultado"
+},
+{
+"chave": "oficio.burocracia.treino",
+"aba": "principal",
+"bloco": "oficios",
+"celula": "M45",
+"provas": {
+"C45": "Burocracia",
+"M39": "Treinado"
+},
+"tipo": "caixa",
+"parte": "entrada"
+},
+{
+"chave": "oficio.burocracia.atributo",
+"aba": "principal",
+"bloco": "oficios",
+"celula": "R45",
+"provas": {
+"C45": "Burocracia",
+"R39": "Atributo"
+},
+"tipo": "texto",
+"parte": "entrada"
+},
+{
+"chave": "oficio.burocracia.ajuste",
+"aba": "principal",
+"bloco": "oficios",
+"celula": "V45",
+"provas": {
+"C45": "Burocracia",
+"V39": "Extra"
+},
+"tipo": "inteiro",
+"parte": "entrada"
+},
+{
+"chave": "oficio.burocracia.especialista",
+"aba": "principal",
+"bloco": "oficios",
+"celula": "Y45",
+"provas": {
+"C45": "Burocracia",
+"Y39": "Especialista"
+},
+"tipo": "caixa",
+"parte": "entrada"
+},
+{
+"chave": "oficio.burocracia.bonus",
+"aba": "principal",
+"bloco": "oficios",
+"celula": "AF45",
+"provas": {
+"C45": "Burocracia",
+"AF39": "Total"
+},
+"tipo": "rolagem",
+"parte": "resultado"
+},
+{
+"chave": "oficio.entalhador.treino",
+"aba": "principal",
+"bloco": "oficios",
+"celula": "M46",
+"provas": {
+"C46": "Entalhador",
+"M39": "Treinado"
+},
+"tipo": "caixa",
+"parte": "entrada"
+},
+{
+"chave": "oficio.entalhador.atributo",
+"aba": "principal",
+"bloco": "oficios",
+"celula": "R46",
+"provas": {
+"C46": "Entalhador",
+"R39": "Atributo"
+},
+"tipo": "texto",
+"parte": "entrada"
+},
+{
+"chave": "oficio.entalhador.ajuste",
+"aba": "principal",
+"bloco": "oficios",
+"celula": "V46",
+"provas": {
+"C46": "Entalhador",
+"V39": "Extra"
+},
+"tipo": "inteiro",
+"parte": "entrada"
+},
+{
+"chave": "oficio.entalhador.especialista",
+"aba": "principal",
+"bloco": "oficios",
+"celula": "Y46",
+"provas": {
+"C46": "Entalhador",
+"Y39": "Especialista"
+},
+"tipo": "caixa",
+"parte": "entrada"
+},
+{
+"chave": "oficio.entalhador.bonus",
+"aba": "principal",
+"bloco": "oficios",
+"celula": "AF46",
+"provas": {
+"C46": "Entalhador",
+"AF39": "Total"
+},
+"tipo": "rolagem",
+"parte": "resultado"
+},
+{
+"chave": "oficio.alfaiate.treino",
+"aba": "principal",
+"bloco": "oficios",
+"celula": "M47",
+"provas": {
+"C47": "Alfaiate",
+"M39": "Treinado"
+},
+"tipo": "caixa",
+"parte": "entrada"
+},
+{
+"chave": "oficio.alfaiate.atributo",
+"aba": "principal",
+"bloco": "oficios",
+"celula": "R47",
+"provas": {
+"C47": "Alfaiate",
+"R39": "Atributo"
+},
+"tipo": "texto",
+"parte": "entrada"
+},
+{
+"chave": "oficio.alfaiate.ajuste",
+"aba": "principal",
+"bloco": "oficios",
+"celula": "V47",
+"provas": {
+"C47": "Alfaiate",
+"V39": "Extra"
+},
+"tipo": "inteiro",
+"parte": "entrada"
+},
+{
+"chave": "oficio.alfaiate.especialista",
+"aba": "principal",
+"bloco": "oficios",
+"celula": "Y47",
+"provas": {
+"C47": "Alfaiate",
+"Y39": "Especialista"
+},
+"tipo": "caixa",
+"parte": "entrada"
+},
+{
+"chave": "oficio.alfaiate.bonus",
+"aba": "principal",
+"bloco": "oficios",
+"celula": "AF47",
+"provas": {
+"C47": "Alfaiate",
+"AF39": "Total"
+},
+"tipo": "rolagem",
+"parte": "resultado"
+},
+{
+"chave": "oficio.culinaria.treino",
+"aba": "principal",
+"bloco": "oficios",
+"celula": "M48",
+"provas": {
+"C48": "Culinária",
+"M39": "Treinado"
+},
+"tipo": "caixa",
+"parte": "entrada"
+},
+{
+"chave": "oficio.culinaria.atributo",
+"aba": "principal",
+"bloco": "oficios",
+"celula": "R48",
+"provas": {
+"C48": "Culinária",
+"R39": "Atributo"
+},
+"tipo": "texto",
+"parte": "entrada"
+},
+{
+"chave": "oficio.culinaria.ajuste",
+"aba": "principal",
+"bloco": "oficios",
+"celula": "V48",
+"provas": {
+"C48": "Culinária",
+"V39": "Extra"
+},
+"tipo": "inteiro",
+"parte": "entrada"
+},
+{
+"chave": "oficio.culinaria.especialista",
+"aba": "principal",
+"bloco": "oficios",
+"celula": "Y48",
+"provas": {
+"C48": "Culinária",
+"Y39": "Especialista"
+},
+"tipo": "caixa",
+"parte": "entrada"
+},
+{
+"chave": "oficio.culinaria.bonus",
+"aba": "principal",
+"bloco": "oficios",
+"celula": "AF48",
+"provas": {
+"C48": "Culinária",
+"AF39": "Total"
+},
+"tipo": "rolagem",
+"parte": "resultado"
+},
+{
+"chave": "oficio.jogatina.treino",
+"aba": "principal",
+"bloco": "oficios",
+"celula": "M49",
+"provas": {
+"C49": "Jogatina",
+"M39": "Treinado"
+},
+"tipo": "caixa",
+"parte": "entrada"
+},
+{
+"chave": "oficio.jogatina.atributo",
+"aba": "principal",
+"bloco": "oficios",
+"celula": "R49",
+"provas": {
+"C49": "Jogatina",
+"R39": "Atributo"
+},
+"tipo": "texto",
+"parte": "entrada"
+},
+{
+"chave": "oficio.jogatina.ajuste",
+"aba": "principal",
+"bloco": "oficios",
+"celula": "V49",
+"provas": {
+"C49": "Jogatina",
+"V39": "Extra"
+},
+"tipo": "inteiro",
+"parte": "entrada"
+},
+{
+"chave": "oficio.jogatina.especialista",
+"aba": "principal",
+"bloco": "oficios",
+"celula": "Y49",
+"provas": {
+"C49": "Jogatina",
+"Y39": "Especialista"
+},
+"tipo": "caixa",
+"parte": "entrada"
+},
+{
+"chave": "oficio.jogatina.bonus",
+"aba": "principal",
+"bloco": "oficios",
+"celula": "AF49",
+"provas": {
+"C49": "Jogatina",
+"AF39": "Total"
+},
+"tipo": "rolagem",
+"parte": "resultado"
+},
+{
+"chave": "oficio.instrumento.treino",
+"aba": "principal",
+"bloco": "oficios",
+"celula": "M50",
+"provas": {
+"C50": "Instrumento",
+"M39": "Treinado"
+},
+"tipo": "caixa",
+"parte": "entrada"
+},
+{
+"chave": "oficio.instrumento.atributo",
+"aba": "principal",
+"bloco": "oficios",
+"celula": "R50",
+"provas": {
+"C50": "Instrumento",
+"R39": "Atributo"
+},
+"tipo": "texto",
+"parte": "entrada"
+},
+{
+"chave": "oficio.instrumento.ajuste",
+"aba": "principal",
+"bloco": "oficios",
+"celula": "V50",
+"provas": {
+"C50": "Instrumento",
+"V39": "Extra"
+},
+"tipo": "inteiro",
+"parte": "entrada"
+},
+{
+"chave": "oficio.instrumento.especialista",
+"aba": "principal",
+"bloco": "oficios",
+"celula": "Y50",
+"provas": {
+"C50": "Instrumento",
+"Y39": "Especialista"
+},
+"tipo": "caixa",
+"parte": "entrada"
+},
+{
+"chave": "oficio.instrumento.bonus",
+"aba": "principal",
+"bloco": "oficios",
+"celula": "AF50",
+"provas": {
+"C50": "Instrumento",
+"AF39": "Total"
+},
+"tipo": "rolagem",
+"parte": "resultado"
+},
+{
+"chave": "aviso.escolhas_de_pericia",
+"aba": "principal",
+"bloco": "pericias",
+"celula": "C34",
+"provas": {
+"C9": "Nome"
+},
+"tipo": "texto",
+"parte": "aviso"
+},
+{
+"chave": "trocou_por_arma",
+"aba": "principal",
+"bloco": "pericias",
+"celula": "AA36",
+"provas": {
+"C36": "Troca por armas",
+"Y39": "Especialista",
+"AF39": "Total"
+},
+"tipo": "texto",
+"parte": "entrada"
+},
+{
+"chave": "tr.fisico.treino",
+"aba": "principal",
+"bloco": "testes",
+"celula": "AO43",
+"provas": {
+"AJ43": "Físico",
+"AO42": "Treinado"
+},
+"tipo": "caixa",
+"parte": "entrada"
+},
+{
+"chave": "tr.fisico.atributo",
+"aba": "principal",
+"bloco": "testes",
+"celula": "AT43",
+"provas": {
+"AJ43": "Físico",
+"AT42": "Atributo"
+},
+"tipo": "texto",
+"parte": "entrada"
+},
+{
+"chave": "tr.fisico.ajuste",
+"aba": "principal",
+"bloco": "testes",
+"celula": "AZ43",
+"provas": {
+"AJ43": "Físico",
+"AZ42": "Extra"
+},
+"tipo": "inteiro",
+"parte": "entrada"
+},
+{
+"chave": "tr.fisico.bonus",
+"aba": "principal",
+"bloco": "testes",
+"celula": "BC43",
+"provas": {
+"AJ43": "Físico",
+"BC42": "Total"
+},
+"tipo": "rolagem",
+"parte": "resultado"
+},
+{
+"chave": "tr.vigor.treino",
+"aba": "principal",
+"bloco": "testes",
+"celula": "AO44",
+"provas": {
+"AJ44": "Vigor",
+"AO42": "Treinado"
+},
+"tipo": "caixa",
+"parte": "entrada"
+},
+{
+"chave": "tr.vigor.atributo",
+"aba": "principal",
+"bloco": "testes",
+"celula": "AT44",
+"provas": {
+"AJ44": "Vigor",
+"AT42": "Atributo"
+},
+"tipo": "texto",
+"parte": "entrada"
+},
+{
+"chave": "tr.vigor.ajuste",
+"aba": "principal",
+"bloco": "testes",
+"celula": "AZ44",
+"provas": {
+"AJ44": "Vigor",
+"AZ42": "Extra"
+},
+"tipo": "inteiro",
+"parte": "entrada"
+},
+{
+"chave": "tr.vigor.bonus",
+"aba": "principal",
+"bloco": "testes",
+"celula": "BC44",
+"provas": {
+"AJ44": "Vigor",
+"BC42": "Total"
+},
+"tipo": "rolagem",
+"parte": "resultado"
+},
+{
+"chave": "tr.intelecto.treino",
+"aba": "principal",
+"bloco": "testes",
+"celula": "AO45",
+"provas": {
+"AJ45": "Intelecto",
+"AO42": "Treinado"
+},
+"tipo": "caixa",
+"parte": "entrada"
+},
+{
+"chave": "tr.intelecto.atributo",
+"aba": "principal",
+"bloco": "testes",
+"celula": "AT45",
+"provas": {
+"AJ45": "Intelecto",
+"AT42": "Atributo"
+},
+"tipo": "texto",
+"parte": "entrada"
+},
+{
+"chave": "tr.intelecto.ajuste",
+"aba": "principal",
+"bloco": "testes",
+"celula": "AZ45",
+"provas": {
+"AJ45": "Intelecto",
+"AZ42": "Extra"
+},
+"tipo": "inteiro",
+"parte": "entrada"
+},
+{
+"chave": "tr.intelecto.bonus",
+"aba": "principal",
+"bloco": "testes",
+"celula": "BC45",
+"provas": {
+"AJ45": "Intelecto",
+"BC42": "Total"
+},
+"tipo": "rolagem",
+"parte": "resultado"
+},
+{
+"chave": "tr.espirito.treino",
+"aba": "principal",
+"bloco": "testes",
+"celula": "AO46",
+"provas": {
+"AJ46": "Espírito",
+"AO42": "Treinado"
+},
+"tipo": "caixa",
+"parte": "entrada"
+},
+{
+"chave": "tr.espirito.atributo",
+"aba": "principal",
+"bloco": "testes",
+"celula": "AT46",
+"provas": {
+"AJ46": "Espírito",
+"AT42": "Atributo"
+},
+"tipo": "texto",
+"parte": "entrada"
+},
+{
+"chave": "tr.espirito.ajuste",
+"aba": "principal",
+"bloco": "testes",
+"celula": "AZ46",
+"provas": {
+"AJ46": "Espírito",
+"AZ42": "Extra"
+},
+"tipo": "inteiro",
+"parte": "entrada"
+},
+{
+"chave": "tr.espirito.bonus",
+"aba": "principal",
+"bloco": "testes",
+"celula": "BC46",
+"provas": {
+"AJ46": "Espírito",
+"BC42": "Total"
+},
+"tipo": "rolagem",
+"parte": "resultado"
+},
+{
+"chave": "vida_atual",
+"aba": "principal",
+"bloco": "recursos",
+"celula": "BG10",
+"provas": {
+"BG9": "Atual"
+},
+"tipo": "inteiro",
+"parte": "entrada"
+},
+{
+"chave": "vida_max",
+"aba": "principal",
+"bloco": "recursos",
+"celula": "BM10",
+"provas": {
+"BM9": "Máximo"
+},
+"tipo": "inteiro",
+"parte": "resultado"
+},
+{
+"chave": "vida_temporaria",
+"aba": "principal",
+"bloco": "recursos",
+"celula": "BS10",
+"provas": {
+"BS9": "Temporário"
+},
+"tipo": "inteiro",
+"parte": "entrada"
+},
+{
+"chave": "energia_atual",
+"aba": "principal",
+"bloco": "recursos",
+"celula": "BG14",
+"provas": {
+"BG13": "Atual"
+},
+"tipo": "inteiro",
+"parte": "entrada"
+},
+{
+"chave": "energia_max",
+"aba": "principal",
+"bloco": "recursos",
+"celula": "BM14",
+"provas": {
+"BM13": "Máximo"
+},
+"tipo": "inteiro",
+"parte": "resultado"
+},
+{
+"chave": "energia_temporaria",
+"aba": "principal",
+"bloco": "recursos",
+"celula": "BS14",
+"provas": {
+"BS13": "Temporário"
+},
+"tipo": "inteiro",
+"parte": "entrada"
+},
+{
+"chave": "integridade_atual",
+"aba": "principal",
+"bloco": "recursos",
+"celula": "BG18",
+"provas": {
+"BG17": "Atual"
+},
+"tipo": "inteiro",
+"parte": "entrada"
+},
+{
+"chave": "integridade_max",
+"aba": "principal",
+"bloco": "recursos",
+"celula": "BM18",
+"provas": {
+"BM17": "Máximo"
+},
+"tipo": "inteiro",
+"parte": "resultado"
+},
+{
+"chave": "integridade_temporaria",
+"aba": "principal",
+"bloco": "recursos",
+"celula": "BS18",
+"provas": {
+"BS17": "Temporário"
+},
+"tipo": "inteiro",
+"parte": "entrada"
+},
+{
+"chave": "defesa",
+"aba": "principal",
+"bloco": "combate",
+"celula": "CB23",
+"provas": {
+"BG23": "Defesa",
+"CB22": "Resultado"
+},
+"tipo": "inteiro",
+"parte": "resultado"
+},
+{
+"chave": "reducao.defesa",
+"aba": "principal",
+"bloco": "combate",
+"celula": "BR23",
+"provas": {
+"BG23": "Defesa",
+"BR22": "Redução"
+},
+"tipo": "inteiro",
+"parte": "entrada"
+},
+{
+"chave": "aumento.defesa",
+"aba": "principal",
+"bloco": "combate",
+"celula": "BW23",
+"provas": {
+"BG23": "Defesa",
+"BW22": "Aumento"
+},
+"tipo": "inteiro",
+"parte": "entrada"
+},
+{
+"chave": "protecao",
+"aba": "principal",
+"bloco": "combate",
+"celula": "CB24",
+"provas": {
+"BG24": "Proteção",
+"CB22": "Resultado"
+},
+"tipo": "inteiro",
+"parte": "resultado"
+},
+{
+"chave": "reducao.protecao",
+"aba": "principal",
+"bloco": "combate",
+"celula": "BR24",
+"provas": {
+"BG24": "Proteção",
+"BR22": "Redução"
+},
+"tipo": "inteiro",
+"parte": "entrada"
+},
+{
+"chave": "aumento.protecao",
+"aba": "principal",
+"bloco": "combate",
+"celula": "BW24",
+"provas": {
+"BG24": "Proteção",
+"BW22": "Aumento"
+},
+"tipo": "inteiro",
+"parte": "entrada"
+},
+{
+"chave": "bloqueio",
+"aba": "principal",
+"bloco": "combate",
+"celula": "CB25",
+"provas": {
+"BG25": "Bloqueio",
+"CB22": "Resultado"
+},
+"tipo": "rolagem",
+"parte": "resultado"
+},
+{
+"chave": "reducao.bloqueio",
+"aba": "principal",
+"bloco": "combate",
+"celula": "BR25",
+"provas": {
+"BG25": "Bloqueio",
+"BR22": "Redução"
+},
+"tipo": "inteiro",
+"parte": "entrada"
+},
+{
+"chave": "aumento.bloqueio",
+"aba": "principal",
+"bloco": "combate",
+"celula": "BW25",
+"provas": {
+"BG25": "Bloqueio",
+"BW22": "Aumento"
+},
+"tipo": "inteiro",
+"parte": "entrada"
+},
+{
+"chave": "corpo_a_corpo",
+"aba": "principal",
+"bloco": "rolagens",
+"celula": "CB29",
+"provas": {
+"BG29": "Corpo a corpo",
+"CB28": "Resultado"
+},
+"tipo": "rolagem",
+"parte": "resultado"
+},
+{
+"chave": "a_distancia",
+"aba": "principal",
+"bloco": "rolagens",
+"celula": "CB30",
+"provas": {
+"BG30": "À distância",
+"CB28": "Resultado"
+},
+"tipo": "rolagem",
+"parte": "resultado"
+},
+{
+"chave": "conjuracao",
+"aba": "principal",
+"bloco": "rolagens",
+"celula": "CB31",
+"provas": {
+"BG31": "Conjuração",
+"CB28": "Resultado"
+},
+"tipo": "rolagem",
+"parte": "resultado"
+},
+{
+"chave": "cd_de_feitico",
+"aba": "principal",
+"bloco": "rolagens",
+"celula": "CB32",
+"provas": {
+"BG32": "CD de feitiço",
+"CB28": "Resultado"
+},
+"tipo": "inteiro",
+"parte": "resultado"
+},
+{
+"chave": "iniciativa",
+"aba": "principal",
+"bloco": "rolagens",
+"celula": "CB33",
+"provas": {
+"BG33": "Iniciativa",
+"CB28": "Resultado"
+},
+"tipo": "rolagem",
+"parte": "resultado"
+},
+{
+"chave": "deslocamento",
+"aba": "principal",
+"bloco": "rolagens",
+"celula": "CB34",
+"provas": {
+"BG34": "Deslocamento",
+"CB28": "Resultado"
+},
+"tipo": "metros",
+"parte": "resultado"
+},
+{
+"chave": "exaustao",
+"aba": "principal",
+"bloco": "estado",
+"celula": "BM37",
+"provas": {
+"BG37": "Exaustão",
+"BM17": "Máximo"
+},
+"tipo": "inteiro",
+"parte": "entrada"
+},
+{
+"chave": "sequela.quantidade",
+"aba": "principal",
+"bloco": "estado",
+"celula": "C60",
+"provas": {
+"C59": "Sequelas",
+"C61": "Conduta atual"
+},
+"tipo": "inteiro",
+"parte": "entrada"
+},
+{
+"chave": "danos_no_chao",
+"aba": "principal",
+"bloco": "estado",
+"celula": "K60",
+"provas": {
+"K59": "Danos no chão",
+"K61": "Cura acumulada"
+},
+"tipo": "inteiro",
+"parte": "entrada"
+},
+{
+"chave": "marco_nivel.6.escolha",
+"aba": "principal",
+"bloco": "marcos",
+"celula": "BL59",
+"provas": {
+"BG59": "6",
+"BL58": "Marco"
+},
+"tipo": "texto",
+"parte": "entrada"
+},
+{
+"chave": "marco_nivel.6.detalhe",
+"aba": "principal",
+"bloco": "marcos",
+"celula": "BR59",
+"provas": {
+"BG59": "6",
+"BL58": "Marco"
+},
+"tipo": "texto",
+"parte": "entrada"
+},
+{
+"chave": "marco_nivel.10.escolha",
+"aba": "principal",
+"bloco": "marcos",
+"celula": "BL60",
+"provas": {
+"BG60": "10",
+"BL58": "Marco"
+},
+"tipo": "texto",
+"parte": "entrada"
+},
+{
+"chave": "marco_nivel.10.detalhe",
+"aba": "principal",
+"bloco": "marcos",
+"celula": "BR60",
+"provas": {
+"BG60": "10",
+"BL58": "Marco"
+},
+"tipo": "texto",
+"parte": "entrada"
+},
+{
+"chave": "marco_nivel.14.escolha",
+"aba": "principal",
+"bloco": "marcos",
+"celula": "BL61",
+"provas": {
+"BG61": "14",
+"BL58": "Marco"
+},
+"tipo": "texto",
+"parte": "entrada"
+},
+{
+"chave": "marco_nivel.14.detalhe",
+"aba": "principal",
+"bloco": "marcos",
+"celula": "BR61",
+"provas": {
+"BG61": "14",
+"BL58": "Marco"
+},
+"tipo": "texto",
+"parte": "entrada"
+},
+{
+"chave": "marco_nivel.18.escolha",
+"aba": "principal",
+"bloco": "marcos",
+"celula": "BL62",
+"provas": {
+"BG62": "18",
+"BL58": "Marco"
+},
+"tipo": "texto",
+"parte": "entrada"
+},
+{
+"chave": "marco_nivel.18.detalhe",
+"aba": "principal",
+"bloco": "marcos",
+"celula": "BR62",
+"provas": {
+"BG62": "18",
+"BL58": "Marco"
+},
+"tipo": "texto",
+"parte": "entrada"
+},
+{
+"chave": "marco_nivel.22.escolha",
+"aba": "principal",
+"bloco": "marcos",
+"celula": "BL63",
+"provas": {
+"BG63": "22",
+"BL58": "Marco"
+},
+"tipo": "texto",
+"parte": "entrada"
+},
+{
+"chave": "marco_nivel.22.detalhe",
+"aba": "principal",
+"bloco": "marcos",
+"celula": "BR63",
+"provas": {
+"BG63": "22",
+"BL58": "Marco"
+},
+"tipo": "texto",
+"parte": "entrada"
+},
+{
+"chave": "marco_nivel.26.escolha",
+"aba": "principal",
+"bloco": "marcos",
+"celula": "BL64",
+"provas": {
+"BG64": "26",
+"BL58": "Marco"
+},
+"tipo": "texto",
+"parte": "entrada"
+},
+{
+"chave": "marco_nivel.26.detalhe",
+"aba": "principal",
+"bloco": "marcos",
+"celula": "BR64",
+"provas": {
+"BG64": "26",
+"BL58": "Marco"
+},
+"tipo": "texto",
+"parte": "entrada"
+},
+{
+"chave": "marco_nivel.30.escolha",
+"aba": "principal",
+"bloco": "marcos",
+"celula": "BL65",
+"provas": {
+"BG65": "30",
+"BL58": "Marco"
+},
+"tipo": "texto",
+"parte": "entrada"
+},
+{
+"chave": "marco_nivel.30.detalhe",
+"aba": "principal",
+"bloco": "marcos",
+"celula": "BR65",
+"provas": {
+"BG65": "30",
+"BL58": "Marco"
+},
+"tipo": "texto",
+"parte": "entrada"
+},
+{
+"chave": "ienes.saldo",
+"aba": "principal",
+"bloco": "ienes",
+"celula": "BG55",
+"provas": {
+"BG54": "Saldo atual",
+"BG58": "Nível"
+},
+"tipo": "dinheiro",
+"parte": "resultado"
+},
+{
+"chave": "em_uso.principal",
+"aba": "pessoal",
+"bloco": "em_uso",
+"celula": "AA7",
+"provas": {
+"AA6": "Mão principal",
+"AA14": "Carga / limite"
+},
+"tipo": "texto",
+"parte": "entrada"
+},
+{
+"chave": "em_uso.secundaria",
+"aba": "pessoal",
+"bloco": "em_uso",
+"celula": "AH7",
+"provas": {
+"AH6": "Mão secundária",
+"AA14": "Carga / limite"
+},
+"tipo": "texto",
+"parte": "entrada"
+},
+{
+"chave": "em_uso.vestindo",
+"aba": "pessoal",
+"bloco": "em_uso",
+"celula": "AO7",
+"provas": {
+"AO6": "Vestindo",
+"AA14": "Carga / limite"
+},
+"tipo": "texto",
+"parte": "entrada"
+},
+{
+"chave": "carga",
+"aba": "pessoal",
+"bloco": "carga",
+"celula": "AA15",
+"provas": {
+"AA14": "Carga / limite",
+"AA20": "Equipável"
+},
+"tipo": "texto",
+"parte": "resultado"
+},
+{
+"chave": "carga.ajuste_limite",
+"aba": "pessoal",
+"bloco": "carga",
+"celula": "AH15",
+"provas": {
+"AH14": "Ajuste de carga",
+"AA20": "Equipável"
+},
+"tipo": "numero",
+"parte": "entrada"
+},
+{
+"chave": "origem.conferida",
+"aba": "pessoal",
+"bloco": "origem",
+"celula": "C53",
+"provas": {
+"C52": "Origem",
+"C56": "Ofício de reparo",
+"D59": "Marcante",
+"D83": "Menor 1",
+"D105": "Menor 2"
+},
+"tipo": "texto",
+"parte": "resultado"
+},
+{
+"chave": "origem.rota",
+"aba": "pessoal",
+"bloco": "origem",
+"celula": "Q53",
+"provas": {
+"Q52": "Rota de criação",
+"C56": "Ofício de reparo",
+"D59": "Marcante",
+"D83": "Menor 1",
+"D105": "Menor 2"
+},
+"tipo": "texto",
+"parte": "resultado"
+},
+{
+"chave": "origem.oficio_compativel",
+"aba": "pessoal",
+"bloco": "origem",
+"celula": "C57",
+"provas": {
+"C56": "Ofício de reparo",
+"D59": "Marcante",
+"D83": "Menor 1",
+"D105": "Menor 2"
+},
+"tipo": "texto",
+"parte": "entrada"
+},
+{
+"chave": "origem.ce4",
+"aba": "pessoal",
+"bloco": "origem",
+"celula": "K57",
+"provas": {
+"K56": "Talento de Categoria de Efeito 4",
+"C56": "Ofício de reparo",
+"D59": "Marcante",
+"D83": "Menor 1",
+"D105": "Menor 2"
+},
+"tipo": "texto",
+"parte": "entrada"
+},
+{
+"chave": "origem.marcante",
+"aba": "pessoal",
+"bloco": "origem",
+"celula": "C60",
+"provas": {
+"D59": "Marcante",
+"C56": "Ofício de reparo",
+"D83": "Menor 1",
+"D105": "Menor 2"
+},
+"tipo": "texto",
+"parte": "entrada"
+},
+{
+"chave": "origem.menor_1",
+"aba": "pessoal",
+"bloco": "origem",
+"celula": "C84",
+"provas": {
+"D83": "Menor 1",
+"C56": "Ofício de reparo",
+"D59": "Marcante",
+"D105": "Menor 2"
+},
+"tipo": "texto",
+"parte": "entrada"
+},
+{
+"chave": "origem.menor_2",
+"aba": "pessoal",
+"bloco": "origem",
+"celula": "C106",
+"provas": {
+"D105": "Menor 2",
+"C56": "Ofício de reparo",
+"D59": "Marcante",
+"D83": "Menor 1"
+},
+"tipo": "texto",
+"parte": "entrada"
+},
+{
+"chave": "treino_grupo.lamina_longa",
+"aba": "pessoal",
+"bloco": "treino_em_armas",
+"celula": "AA38",
+"provas": {
+"AB38": "Lâmina longa"
+},
+"tipo": "caixa",
+"parte": "entrada"
+},
+{
+"chave": "treino_arma.espada_longa",
+"aba": "pessoal",
+"bloco": "treino_em_armas",
+"celula": "AA39",
+"provas": {
+"AB39": "Espada Longa"
+},
+"tipo": "caixa",
+"parte": "entrada"
+},
+{
+"chave": "treino_arma.espadao",
+"aba": "pessoal",
+"bloco": "treino_em_armas",
+"celula": "AA40",
+"provas": {
+"AB40": "Espadão"
+},
+"tipo": "caixa",
+"parte": "entrada"
+},
+{
+"chave": "treino_arma.katana",
+"aba": "pessoal",
+"bloco": "treino_em_armas",
+"celula": "AA41",
+"provas": {
+"AB41": "Katana"
+},
+"tipo": "caixa",
+"parte": "entrada"
+},
+{
+"chave": "treino_arma.machete",
+"aba": "pessoal",
+"bloco": "treino_em_armas",
+"celula": "AA42",
+"provas": {
+"AB42": "Machete"
+},
+"tipo": "caixa",
+"parte": "entrada"
+},
+{
+"chave": "treino_arma.nodachi",
+"aba": "pessoal",
+"bloco": "treino_em_armas",
+"celula": "AA43",
+"provas": {
+"AB43": "Nodachi"
+},
+"tipo": "caixa",
+"parte": "entrada"
+},
+{
+"chave": "treino_arma.odachi",
+"aba": "pessoal",
+"bloco": "treino_em_armas",
+"celula": "AA44",
+"provas": {
+"AB44": "Odachi"
+},
+"tipo": "caixa",
+"parte": "entrada"
+},
+{
+"chave": "treino_arma.rapieira",
+"aba": "pessoal",
+"bloco": "treino_em_armas",
+"celula": "AA45",
+"provas": {
+"AB45": "Rapieira"
+},
+"tipo": "caixa",
+"parte": "entrada"
+},
+{
+"chave": "treino_arma.wakizashi",
+"aba": "pessoal",
+"bloco": "treino_em_armas",
+"celula": "AA46",
+"provas": {
+"AB46": "Wakizashi"
+},
+"tipo": "caixa",
+"parte": "entrada"
+},
+{
+"chave": "treino_grupo.machado",
+"aba": "pessoal",
+"bloco": "treino_em_armas",
+"celula": "AA47",
+"provas": {
+"AB47": "Machado"
+},
+"tipo": "caixa",
+"parte": "entrada"
+},
+{
+"chave": "treino_arma.machadinha",
+"aba": "pessoal",
+"bloco": "treino_em_armas",
+"celula": "AA48",
+"provas": {
+"AB48": "Machadinha"
+},
+"tipo": "caixa",
+"parte": "entrada"
+},
+{
+"chave": "treino_arma.machado",
+"aba": "pessoal",
+"bloco": "treino_em_armas",
+"celula": "AA49",
+"provas": {
+"AB49": "Machado"
+},
+"tipo": "caixa",
+"parte": "entrada"
+},
+{
+"chave": "treino_arma.machado_de_guerra",
+"aba": "pessoal",
+"bloco": "treino_em_armas",
+"celula": "AA50",
+"provas": {
+"AB50": "Machado de Guerra"
+},
+"tipo": "caixa",
+"parte": "entrada"
+},
+{
+"chave": "treino_grupo.arma_de_fogo",
+"aba": "pessoal",
+"bloco": "treino_em_armas",
+"celula": "AE38",
+"provas": {
+"AF38": "Arma de fogo"
+},
+"tipo": "caixa",
+"parte": "entrada"
+},
+{
+"chave": "treino_arma.espingarda",
+"aba": "pessoal",
+"bloco": "treino_em_armas",
+"celula": "AE39",
+"provas": {
+"AF39": "Espingarda"
+},
+"tipo": "caixa",
+"parte": "entrada"
+},
+{
+"chave": "treino_arma.metralhadora_pesada",
+"aba": "pessoal",
+"bloco": "treino_em_armas",
+"celula": "AE40",
+"provas": {
+"AF40": "Metralhadora Pesada"
+},
+"tipo": "caixa",
+"parte": "entrada"
+},
+{
+"chave": "treino_arma.pistola",
+"aba": "pessoal",
+"bloco": "treino_em_armas",
+"celula": "AE41",
+"provas": {
+"AF41": "Pistola"
+},
+"tipo": "caixa",
+"parte": "entrada"
+},
+{
+"chave": "treino_arma.revolver",
+"aba": "pessoal",
+"bloco": "treino_em_armas",
+"celula": "AE42",
+"provas": {
+"AF42": "Revólver"
+},
+"tipo": "caixa",
+"parte": "entrada"
+},
+{
+"chave": "treino_arma.rifle",
+"aba": "pessoal",
+"bloco": "treino_em_armas",
+"celula": "AE43",
+"provas": {
+"AF43": "Rifle"
+},
+"tipo": "caixa",
+"parte": "entrada"
+},
+{
+"chave": "treino_arma.rifle_de_precisao",
+"aba": "pessoal",
+"bloco": "treino_em_armas",
+"celula": "AE44",
+"provas": {
+"AF44": "Rifle de Precisão"
+},
+"tipo": "caixa",
+"parte": "entrada"
+},
+{
+"chave": "treino_arma.submetralhadora",
+"aba": "pessoal",
+"bloco": "treino_em_armas",
+"celula": "AE45",
+"provas": {
+"AF45": "Submetralhadora"
+},
+"tipo": "caixa",
+"parte": "entrada"
+},
+{
+"chave": "treino_grupo.arremesso",
+"aba": "pessoal",
+"bloco": "treino_em_armas",
+"celula": "AE46",
+"provas": {
+"AF46": "Arremesso"
+},
+"tipo": "caixa",
+"parte": "entrada"
+},
+{
+"chave": "treino_arma.chakram",
+"aba": "pessoal",
+"bloco": "treino_em_armas",
+"celula": "AE47",
+"provas": {
+"AF47": "Chakram"
+},
+"tipo": "caixa",
+"parte": "entrada"
+},
+{
+"chave": "treino_arma.kunai",
+"aba": "pessoal",
+"bloco": "treino_em_armas",
+"celula": "AE48",
+"provas": {
+"AF48": "Kunai"
+},
+"tipo": "caixa",
+"parte": "entrada"
+},
+{
+"chave": "treino_arma.shuriken",
+"aba": "pessoal",
+"bloco": "treino_em_armas",
+"celula": "AE49",
+"provas": {
+"AF49": "Shuriken"
+},
+"tipo": "caixa",
+"parte": "entrada"
+},
+{
+"chave": "treino_arma.tessen",
+"aba": "pessoal",
+"bloco": "treino_em_armas",
+"celula": "AE50",
+"provas": {
+"AF50": "Tessen"
+},
+"tipo": "caixa",
+"parte": "entrada"
+},
+{
+"chave": "treino_grupo.porrete",
+"aba": "pessoal",
+"bloco": "treino_em_armas",
+"celula": "AI38",
+"provas": {
+"AJ38": "Porrete"
+},
+"tipo": "caixa",
+"parte": "entrada"
+},
+{
+"chave": "treino_arma.bastao",
+"aba": "pessoal",
+"bloco": "treino_em_armas",
+"celula": "AI39",
+"provas": {
+"AJ39": "Bastão"
+},
+"tipo": "caixa",
+"parte": "entrada"
+},
+{
+"chave": "treino_arma.bo",
+"aba": "pessoal",
+"bloco": "treino_em_armas",
+"celula": "AI40",
+"provas": {
+"AJ40": "Bō"
+},
+"tipo": "caixa",
+"parte": "entrada"
+},
+{
+"chave": "treino_arma.cassetete",
+"aba": "pessoal",
+"bloco": "treino_em_armas",
+"celula": "AI41",
+"provas": {
+"AJ41": "Cassetete"
+},
+"tipo": "caixa",
+"parte": "entrada"
+},
+{
+"chave": "treino_arma.nunchaku",
+"aba": "pessoal",
+"bloco": "treino_em_armas",
+"celula": "AI42",
+"provas": {
+"AJ42": "Nunchaku"
+},
+"tipo": "caixa",
+"parte": "entrada"
+},
+{
+"chave": "treino_arma.tonfa",
+"aba": "pessoal",
+"bloco": "treino_em_armas",
+"celula": "AI43",
+"provas": {
+"AJ43": "Tonfa"
+},
+"tipo": "caixa",
+"parte": "entrada"
+},
+{
+"chave": "treino_grupo.ceifa",
+"aba": "pessoal",
+"bloco": "treino_em_armas",
+"celula": "AI44",
+"provas": {
+"AJ44": "Ceifa"
+},
+"tipo": "caixa",
+"parte": "entrada"
+},
+{
+"chave": "treino_arma.foice",
+"aba": "pessoal",
+"bloco": "treino_em_armas",
+"celula": "AI45",
+"provas": {
+"AJ45": "Foice"
+},
+"tipo": "caixa",
+"parte": "entrada"
+},
+{
+"chave": "treino_arma.kama",
+"aba": "pessoal",
+"bloco": "treino_em_armas",
+"celula": "AI46",
+"provas": {
+"AJ46": "Kama"
+},
+"tipo": "caixa",
+"parte": "entrada"
+},
+{
+"chave": "treino_arma.kusarigama",
+"aba": "pessoal",
+"bloco": "treino_em_armas",
+"celula": "AI47",
+"provas": {
+"AJ47": "Kusarigama"
+},
+"tipo": "caixa",
+"parte": "entrada"
+},
+{
+"chave": "treino_grupo.balestra",
+"aba": "pessoal",
+"bloco": "treino_em_armas",
+"celula": "AI48",
+"provas": {
+"AJ48": "Balestra"
+},
+"tipo": "caixa",
+"parte": "entrada"
+},
+{
+"chave": "treino_arma.besta",
+"aba": "pessoal",
+"bloco": "treino_em_armas",
+"celula": "AI49",
+"provas": {
+"AJ49": "Besta"
+},
+"tipo": "caixa",
+"parte": "entrada"
+},
+{
+"chave": "treino_arma.besta_de_uma_mao",
+"aba": "pessoal",
+"bloco": "treino_em_armas",
+"celula": "AI50",
+"provas": {
+"AJ50": "Besta de Uma Mão"
+},
+"tipo": "caixa",
+"parte": "entrada"
+},
+{
+"chave": "treino_grupo.lamina_curta",
+"aba": "pessoal",
+"bloco": "treino_em_armas",
+"celula": "AM38",
+"provas": {
+"AN38": "Lâmina curta"
+},
+"tipo": "caixa",
+"parte": "entrada"
+},
+{
+"chave": "treino_arma.canivete",
+"aba": "pessoal",
+"bloco": "treino_em_armas",
+"celula": "AM39",
+"provas": {
+"AN39": "Canivete"
+},
+"tipo": "caixa",
+"parte": "entrada"
+},
+{
+"chave": "treino_arma.faca",
+"aba": "pessoal",
+"bloco": "treino_em_armas",
+"celula": "AM40",
+"provas": {
+"AN40": "Faca"
+},
+"tipo": "caixa",
+"parte": "entrada"
+},
+{
+"chave": "treino_arma.punhal",
+"aba": "pessoal",
+"bloco": "treino_em_armas",
+"celula": "AM41",
+"provas": {
+"AN41": "Punhal"
+},
+"tipo": "caixa",
+"parte": "entrada"
+},
+{
+"chave": "treino_arma.sai",
+"aba": "pessoal",
+"bloco": "treino_em_armas",
+"celula": "AM42",
+"provas": {
+"AN42": "Sai"
+},
+"tipo": "caixa",
+"parte": "entrada"
+},
+{
+"chave": "treino_arma.tanto",
+"aba": "pessoal",
+"bloco": "treino_em_armas",
+"celula": "AM43",
+"provas": {
+"AN43": "Tanto"
+},
+"tipo": "caixa",
+"parte": "entrada"
+},
+{
+"chave": "treino_grupo.flexivel",
+"aba": "pessoal",
+"bloco": "treino_em_armas",
+"celula": "AM44",
+"provas": {
+"AN44": "Flexível"
+},
+"tipo": "caixa",
+"parte": "entrada"
+},
+{
+"chave": "treino_arma.chicote",
+"aba": "pessoal",
+"bloco": "treino_em_armas",
+"celula": "AM45",
+"provas": {
+"AN45": "Chicote"
+},
+"tipo": "caixa",
+"parte": "entrada"
+},
+{
+"chave": "treino_arma.corrente",
+"aba": "pessoal",
+"bloco": "treino_em_armas",
+"celula": "AM46",
+"provas": {
+"AN46": "Corrente"
+},
+"tipo": "caixa",
+"parte": "entrada"
+},
+{
+"chave": "treino_arma.manriki",
+"aba": "pessoal",
+"bloco": "treino_em_armas",
+"celula": "AM47",
+"provas": {
+"AN47": "Manriki"
+},
+"tipo": "caixa",
+"parte": "entrada"
+},
+{
+"chave": "treino_grupo.manopla",
+"aba": "pessoal",
+"bloco": "treino_em_armas",
+"celula": "AM48",
+"provas": {
+"AN48": "Manopla"
+},
+"tipo": "caixa",
+"parte": "entrada"
+},
+{
+"chave": "treino_arma.soqueira",
+"aba": "pessoal",
+"bloco": "treino_em_armas",
+"celula": "AM49",
+"provas": {
+"AN49": "Soqueira"
+},
+"tipo": "caixa",
+"parte": "entrada"
+},
+{
+"chave": "treino_arma.tekko",
+"aba": "pessoal",
+"bloco": "treino_em_armas",
+"celula": "AM50",
+"provas": {
+"AN50": "Tekko"
+},
+"tipo": "caixa",
+"parte": "entrada"
+},
+{
+"chave": "treino_grupo.massa",
+"aba": "pessoal",
+"bloco": "treino_em_armas",
+"celula": "AR38",
+"provas": {
+"AS38": "Massa"
+},
+"tipo": "caixa",
+"parte": "entrada"
+},
+{
+"chave": "treino_arma.kanabo",
+"aba": "pessoal",
+"bloco": "treino_em_armas",
+"celula": "AR39",
+"provas": {
+"AS39": "Kanabō"
+},
+"tipo": "caixa",
+"parte": "entrada"
+},
+{
+"chave": "treino_arma.marreta",
+"aba": "pessoal",
+"bloco": "treino_em_armas",
+"celula": "AR40",
+"provas": {
+"AS40": "Marreta"
+},
+"tipo": "caixa",
+"parte": "entrada"
+},
+{
+"chave": "treino_arma.maul",
+"aba": "pessoal",
+"bloco": "treino_em_armas",
+"celula": "AR41",
+"provas": {
+"AS41": "Maul"
+},
+"tipo": "caixa",
+"parte": "entrada"
+},
+{
+"chave": "treino_arma.maca",
+"aba": "pessoal",
+"bloco": "treino_em_armas",
+"celula": "AR42",
+"provas": {
+"AS42": "Maça"
+},
+"tipo": "caixa",
+"parte": "entrada"
+},
+{
+"chave": "treino_arma.taco",
+"aba": "pessoal",
+"bloco": "treino_em_armas",
+"celula": "AR43",
+"provas": {
+"AS43": "Taco"
+},
+"tipo": "caixa",
+"parte": "entrada"
+},
+{
+"chave": "treino_grupo.armas_longas",
+"aba": "pessoal",
+"bloco": "treino_em_armas",
+"celula": "AR44",
+"provas": {
+"AS44": "Armas longas"
+},
+"tipo": "caixa",
+"parte": "entrada"
+},
+{
+"chave": "treino_arma.lanca",
+"aba": "pessoal",
+"bloco": "treino_em_armas",
+"celula": "AR45",
+"provas": {
+"AS45": "Lança"
+},
+"tipo": "caixa",
+"parte": "entrada"
+},
+{
+"chave": "treino_arma.naginata",
+"aba": "pessoal",
+"bloco": "treino_em_armas",
+"celula": "AR46",
+"provas": {
+"AS46": "Naginata"
+},
+"tipo": "caixa",
+"parte": "entrada"
+},
+{
+"chave": "treino_arma.yari",
+"aba": "pessoal",
+"bloco": "treino_em_armas",
+"celula": "AR47",
+"provas": {
+"AS47": "Yari"
+},
+"tipo": "caixa",
+"parte": "entrada"
+},
+{
+"chave": "treino_grupo.yumi",
+"aba": "pessoal",
+"bloco": "treino_em_armas",
+"celula": "AR48",
+"provas": {
+"AS48": "Yumi"
+},
+"tipo": "caixa",
+"parte": "entrada"
+},
+{
+"chave": "treino_arma.daikyu",
+"aba": "pessoal",
+"bloco": "treino_em_armas",
+"celula": "AR49",
+"provas": {
+"AS49": "Daikyū"
+},
+"tipo": "caixa",
+"parte": "entrada"
+},
+{
+"chave": "treino_arma.hankyu",
+"aba": "pessoal",
+"bloco": "treino_em_armas",
+"celula": "AR50",
+"provas": {
+"AS50": "Hankyū"
+},
+"tipo": "caixa",
+"parte": "entrada"
+},
+{
+"chave": "xp.anterior",
+"aba": "missoes",
+"bloco": "xp",
+"celula": "C5",
+"provas": {
+"C4": "XP anterior",
+"C6": "Caderno de campo"
+},
+"tipo": "inteiro",
+"parte": "entrada"
+},
+{
+"chave": "xp.total",
+"aba": "missoes",
+"bloco": "xp",
+"celula": "E5",
+"provas": {
+"E4": "XP total",
+"C6": "Caderno de campo"
+},
+"tipo": "inteiro",
+"parte": "resultado"
+},
+{
+"chave": "xp.nivel",
+"aba": "missoes",
+"bloco": "xp",
+"celula": "F5",
+"provas": {
+"F4": "Nível atual",
+"C6": "Caderno de campo"
+},
+"tipo": "inteiro",
+"parte": "resultado"
+}
+]
+}
