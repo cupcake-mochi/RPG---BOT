@@ -207,7 +207,6 @@ class NativeEnglishMenus(unittest.IsolatedAsyncioTestCase):
                 for module in MODULOS:await bot.load_extension('closure_bot.cogs.'+module)
             _,T=arvore_e_tradutor();translator=T()
             payload=[await c.get_translated_payload(bot.tree,translator) for c in bot.tree.get_commands()]
-            Path('/tmp/guias-slash-publico.json').write_text(json.dumps(payload,ensure_ascii=False,indent=2))
             def walk(items):
                 names=[c.get('name_localizations',{}).get('en-US',c['name']) for c in items]
                 self.assertEqual(len(names),len(set(names)),names)

@@ -105,7 +105,11 @@ class ConferenciasServicoTeste(unittest.IsolatedAsyncioTestCase):
         entrou=asyncio.Event(); liberar=asyncio.Event()
         async def segurar(): entrou.set(); await liberar.wait()
         a=asyncio.create_task(self.s.fila.executar(('outro',),('outra','pessoa'),segurar))
-        await entrou.wait(); t=asyncio.create_task(self.conferir()); await asyncio.sleep(.02)
+        await entrou.wait()
+        t=asyncio.create_task(self.conferir())
+        async with asyncio.timeout(10):
+            while len(self.s.fila.pedidos) < 2:
+                await asyncio.sleep(.01)
         await self.b('trocar_arquivo',self.m,self.pid,conexao=self.cid,arquivo='arquivo_descartavel_sintetico_002',contrato='analise-12',revisao=1,pedido='trocar')
         liberar.set(); await a
         with self.assertRaises(Conflito): await t
@@ -245,7 +249,10 @@ class ConferenciasServicoTeste(unittest.IsolatedAsyncioTestCase):
         async def esperar(): entrou.set(); await liberar.wait()
         self.token_hook=esperar
         a=asyncio.create_task(self.conferir()); await entrou.wait()
-        b=asyncio.create_task(self.conferir()); await asyncio.sleep(.02)
+        b=asyncio.create_task(self.conferir())
+        async with asyncio.timeout(10):
+            while not any(p.clientes == 2 for p in self.s.fila.pedidos.values()):
+                await asyncio.sleep(.01)
         a.cancel()
         with self.assertRaises(asyncio.CancelledError): await a
         liberar.set(); self.assertEqual((await b)['dominios_conferidos'],2)
