@@ -13,10 +13,11 @@
     escolherModelo:['Selecionar modelo no Google','Select template on Google'],
     pedirModelo:['Escolha a ficha oficial com a mesma conta Google da ficha cadastrada. Na volta, clique em Atualizar versão da ficha.','Choose the official sheet using the Google account that owns your registered sheet. When you return, select Upgrade sheet version.'],
     incompativel:['Formato ou edição desconhecida. Confira','Unknown format or edition. Check'],
-    incompleta:['A transferência ficou incompleta ou uma das fichas mudou. A anterior continua em uso.','The transfer is incomplete or one of the sheets changed. The previous sheet is still in use.'],
+    incompleta:['A transferência ficou incompleta ou uma das fichas mudou. A anterior continua em uso. Guarde as duas e peça ajuda ao mestre antes de trocar o link.','The transfer is incomplete or one of the sheets changed. The previous sheet is still in use. Keep both copies and ask the GM for help before changing the link.'],
     trocada:['A Carteira já usa a cópia nova.','The Wallet now uses the new copy.'],
     velha:['Abrir anterior','Open previous sheet'],nova:['Abrir cópia','Open copy'],
-    conferirCopia:['Confira os retratos e as abas próprias. Imagens soltas, comentários e histórico podem ficar só na anterior. Depois da troca, selecione a cor de novo, revise o ajuste manual de Porte Incomum e compartilhe o novo link com quem precisar.','Review portraits and personal tabs. Floating images, comments and history may remain only in the previous file. After switching, reselect the colour, check any manual Porte Incomum adjustment and share the new link as needed.'],
+    conferirCopia:['Abra as duas fichas e compare os retratos e as abas que você criou. Imagens soltas, comentários e histórico podem ficar só na anterior.','Open both sheets and compare portraits and any tabs you added. Floating images, comments and history may remain only in the previous file.'],
+    aposTroca:['Depois da troca, escolha a cor de novo em Ficha Principal!AS28. Se você já somava Porte Incomum à mão em Ficha Pessoal!AH15, retire só essa parcela. Mantenha os outros ajustes. Compartilhe o novo link com quem precisar.','After switching, reselect the colour in Ficha Principal!AS28. If you manually added Porte Incomum in Ficha Pessoal!AH15, subtract just that bonus. Keep all other adjustments. Share the new link as needed.'],
     revisarCampos:['Diferenças que ficaram só na anterior','Differences kept only in the previous sheet'],
     alertasCopia:['Revise estas fórmulas ou escolhas de menu na cópia','Review these formulas or dropdown selections in the copy'],
     compartilhada:['Acesso anterior','Previous access'],
@@ -123,7 +124,11 @@
       link.target='_blank';link.rel='noopener noreferrer';
       review.append(link,document.createTextNode(' '));
     }
-    if(d.estado!=='conferida')return write(t(d.estado));
+    if(d.estado!=='conferida'){
+      write(t(d.estado));
+      if(d.estado==='trocada')write(t('aposTroca'));
+      return;
+    }
     write(d.de+' → '+d.para);
     write(t('totalMigrado'));
     for(const [nome,n] of Object.entries(d.campos))write(nome+' · '+n);
@@ -134,6 +139,7 @@
       review.append(details);
     }
     write(t('conferirCopia'));
+    write(t('aposTroca'));
     offer('usarCopia',{usar:d.operacao});
   }
   on('migrar',()=>{

@@ -212,6 +212,24 @@ class Servico(IsolatedAsyncioTestCase):
         self.assertEqual((await self.rodar())["estado"], "conferida")
         self.google.lote.assert_awaited_once()
 
+    async def test_interrupcao_ao_copiar_aba_nao_repete_nem_troca(self):
+        self.fichas[self.fonte.arquivo]["Notas"] = mg.Aba(101, (10, 2), {}, {})
+        self.google.copiar_aba = AsyncMock(side_effect=TimeoutError)
+        with self.assertRaises(TimeoutError):
+            await self.rodar()
+        self.assertEqual((await self.rodar())["estado"], "incompleta")
+        self.google.copiar_aba.assert_awaited_once()
+        self.google.lote.assert_not_awaited()
+        self.assertFalse(self.trocada)
+
+    async def test_falha_antes_de_gravar_lote_bloqueia_confirmacao(self):
+        self.google.lote.side_effect = TimeoutError
+        with self.assertRaises(TimeoutError):
+            await self.rodar()
+        self.assertEqual((await self.rodar(self.ref.operacao))["estado"], "incompleta")
+        self.google.lote.assert_awaited_once()
+        self.assertFalse(self.trocada)
+
     async def test_edicao_em_qualquer_ficha_impede_troca(self):
         await self.rodar()
         for ficha in self.fichas.values():
