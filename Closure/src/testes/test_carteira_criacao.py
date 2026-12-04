@@ -478,6 +478,13 @@ class WebCriacao(WebFixture, unittest.IsolatedAsyncioTestCase):
         await self.oauth("google")
         self.assertEqual(self.s["fase"], "revisar")
 
+    async def test_mudanca_do_modelo_apos_revisao_impede_copia(self):
+        await self.ate_revisar()
+        with patch.object(Cadastro, "modelo_criacao", return_value=F1):
+            r = await self.confirmar()
+        self.assertEqual(r.status, 409)
+        self.assertEqual(self.prov.drive.posts(), [])
+
     async def test_pagina_nao_recebe_token_nem_escolhe_outro_arquivo(self):
         await self.ate_revisar()
         r = await self.client.get("/api/picker", params={"ticket": self.ticket})

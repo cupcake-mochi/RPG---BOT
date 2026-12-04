@@ -151,8 +151,6 @@ class Fluxos:
             r, d = self._sessao(ticket, cookie, fases=("processando_google", "picker", "validando"))
             if d["acao"] != "criar":
                 raise ErroFluxo("etapa")
-            if d["modelo_arquivo"] != self.c.modelo_criacao(membro):
-                raise Conflito("O modelo mudou durante a confirmação.")
             d.pop("google", None); d.pop("previa", None)
             d["aviso"] = aviso
             r.update(fase="google", estado=None, provedor=None, conexao=None)
@@ -317,6 +315,8 @@ class Fluxos:
                 raise ErroFluxo("etapa")
             if (membro.servidor, membro.usuario, membro.presente) != (r["servidor"], r["usuario"], True):
                 raise AcessoNegado("A participação no servidor mudou.")
+            if d["modelo_arquivo"] != self.c.modelo_criacao(membro):
+                raise Conflito("O modelo mudou durante a confirmação.")
             g = self.google(ticket, cookie)
             atual = self.c.db.execute("SELECT * FROM conexoes WHERE usuario=? AND conta_hash=? AND cliente_hash=?",
                                       (membro.usuario, digest(g["conta"]), digest(self.cliente))).fetchone()
