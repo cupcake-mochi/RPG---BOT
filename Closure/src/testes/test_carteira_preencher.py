@@ -177,7 +177,8 @@ class Servico(Base):
             with self.assertRaises(ErroProvedor):
                 await self.s._enviar("x", F1, {"requests": []})
         self.assertEqual(self.g.req, [])
-        self.assertEqual(len(preencher.IDS_OFICIAIS), 2)
+        self.assertEqual(len(preencher.IDS_OFICIAIS), 3)
+        self.assertIn(preencher.ID_CICLO_2026, preencher.IDS_OFICIAIS)
 
     async def test_arquivo_fora_do_alcance(self):
         for campo, valor in (("autorizado", False), ("lixeira", True)):

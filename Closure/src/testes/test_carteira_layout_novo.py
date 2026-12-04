@@ -1,5 +1,6 @@
 """OAuth, cópia, diário e análise usando respostas locais da ficha 2026."""
 import unittest
+import json
 from dataclasses import replace
 from pathlib import Path
 from unittest.mock import patch
@@ -14,12 +15,14 @@ from carteira_viva.modelos import ID_CICLO_2026
 from carteira_viva.motor import Motor
 from carteira_viva.permissoes import Membro
 from carteira_viva.provedores import ErroProvedor, Provedores
+from carteira_viva.preencher import Preencher, Mudou, cp
+from carteira_viva.preencher_nova import grupo, FONTES, GRADES
 from closure_bot.ficha_nova.leitor import mapa, posicao, VERSAO
 from testes.test_carteira_banco import Fixtures
 from testes.test_carteira_criacao import COPIA, Drive
 from testes.test_carteira_provedores import configuracao
 from testes.test_carteira_web import ProvedorFicticio
-from testes.test_ficha_nova import abas
+from testes.test_ficha_nova import abas, por
 
 
 class DriveNovo(Drive):
@@ -27,13 +30,55 @@ class DriveNovo(Drive):
         super().__init__()
         self.abas = abas()
         self.alterar = False
+        self.celulas = {}
+        for c in mapa()["campos"]:
+            g = grupo(c)
+            if not g:
+                continue
+            k = c["chave"]
+            v = {}
+            cond = {}
+            if g == "treinos":
+                cond = {"type": "BOOLEAN"}
+                v = {"boolValue": False}
+            elif g == "atributos" or k in FONTES:
+                cond = {"type": "ONE_OF_RANGE", "values": [{"userEnteredValue": "=" + FONTES.get(k, FONTES.get(g))}]}
+            elif k in ("origem", "grau"):
+                cond = {"type": "ONE_OF_LIST", "values": [{"userEnteredValue": "Latente" if k == "origem" else "Grau 4"}]}
+            self.celulas[c["aba"], c["celula"]] = {"userEnteredValue": v, "dataValidation": {"condition": cond}}
 
     async def handle_async_request(self, r):
         if r.url.host != "sheets.googleapis.com":
             return await super().handle_async_request(r)
         self.req.append(r)
         obj = {"spreadsheetId": r.url.path.split("/")[3]}
-        if r.url.path.endswith("/values:batchGet"):
+        if r.method == "POST":
+            assert r.url.path.endswith(COPIA + ":batchUpdate")
+            for req in json.loads(r.content)["requests"]:
+                update = req["updateCells"]
+                rg = update["range"]
+                aba = next(k for k, a in mapa()["abas"].items() if a["gid"] == rg["sheetId"])
+                cel = cp._letras(rg["startColumnIndex"] + 1) + str(rg["startRowIndex"] + 1)
+                novo = update["rows"][0]["values"][0]["userEnteredValue"]
+                self.celulas[aba, cel]["userEnteredValue"] = novo
+                por(self.abas, aba, cel, str(next(iter(novo.values()))))
+            self.extra["version"] = str(int(self.extra.get("version", "1")) + 1)
+            return httpx.Response(200, json={"spreadsheetId": COPIA})
+        if "dataValidation" in r.url.params.get("fields", ""):
+            obj["sheets"] = []
+            for a in GRADES:
+                meta = mapa()["abas"][a]
+                y, x = posicao(GRADES[a].split(":")[1])
+                grade = [{"values": [{} for _ in range(x+1)]} for _ in range(y+1)]
+                for (aba, cel), v in self.celulas.items():
+                    if aba == a:
+                        l, c = posicao(cel)
+                        grade[l]["values"][c] = v
+                obj["sheets"].append({"properties": {"sheetId": meta["gid"], "title": meta["titulo"]},
+                                      "data": [{"rowData": grade}]})
+        elif r.url.path.endswith("/values:batchGet") and "valueRenderOption" not in r.url.params:
+            obj["valueRanges"] = [{"range": f, "values": [["3"]]} for f in r.url.params.get_list("ranges")]
+        elif r.url.path.endswith("/values:batchGet"):
             assert r.url.params["valueRenderOption"] == "FORMATTED_VALUE"
             assert r.url.params.get_list("ranges") == list(faixas_nova().values())
             if self.alterar:
@@ -101,3 +146,28 @@ class CarteiraNova(Fixtures, unittest.IsolatedAsyncioTestCase):
         self.assertEqual(previa["sinais"], ["automacoes_nao_verificadas"])
         self.assertFalse(self.cfg.pode_atualizar("222"))
         self.assertFalse(self.cfg.pode_ficha_nova("223"))
+
+    async def test_preencher_relendo_o_destino_e_checando_confirmacao(self):
+        cartao = await self.criar()
+        preencher = Preencher(self.s, self.p)
+        args = "111", "222", cartao["id"]
+        st = await preencher.estado(*args)
+        self.assertEqual(sum(map(len, st["nova"].values())), 65)
+        self.assertEqual(st["nova"]["origem"]["origem"]["menu"], ["Latente"])
+        base = st["bases"]["identidade"]
+        async def salvar(b, valor, confirmados=()):
+            return await preencher.salvar(*args, "identidade", base=b, dados={"nome": valor}, confirmados=confirmados)
+        st = await salvar(base, "=A1")
+        self.assertEqual(self.drive.celulas["principal", "AO25"]["userEnteredValue"], {"stringValue": "=A1"})
+        self.assertFalse((await salvar(base, "=A1"))["gravou"])
+        with self.assertRaises(Mudou):
+            await salvar(base, "Bia")
+        with self.assertRaises(cp.JaPreenchido):
+            await salvar(st["bases"]["identidade"], "Bia")
+        st = await salvar(st["bases"]["identidade"], "Bia", ["nome"])
+        self.assertEqual(st["nova"]["identidade"]["nome"]["valor"], "Bia")
+        st = await preencher.salvar(*args, "atributos", base=st["bases"]["atributos"], dados={"atributo.forca.base": 3})
+        self.assertEqual(st["nova"]["atributos"]["atributo.forca.base"]["valor"], 3)
+        self.drive.celulas["principal", "AO25"]["userEnteredValue"] = {"formulaValue": "=A1"}
+        with self.assertRaises(cp.Recusa):
+            await preencher.estado(*args)

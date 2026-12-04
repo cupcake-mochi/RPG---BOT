@@ -18,6 +18,7 @@ from . import criacao_plano as cp
 from .banco import digest
 from .criacao_plano import MAPA, PESSOAL, Escrita, Plano
 from .modelos import OFICIAIS, ID_CICLO_2026
+from . import preencher_nova
 from .provedores import ARQUIVO, ErroProvedor
 from .segredos import Conflito, ErroCarteira, json_bytes
 
@@ -109,6 +110,8 @@ def base_do_passo(passo, lido):
 
 def descrever(ficha, arquivo):
     """O que a página mostra. Menus e limites são os da própria planilha, agora."""
+    if isinstance(ficha, preencher_nova.Nova):
+        return ficha.descrever(arquivo)
     lido = ficha.lido
     escolhas = {c["chave"]: str(lido.de(c["aba"], c["celula"])) for c in MAPA["escolhas"]}
     leituras = {k: str(lido.de("FICHA", c)) for k, c in MAPA["leituras"].items()}
@@ -148,6 +151,8 @@ def _lista(v):
 
 
 def planejar(passo, ficha, dados, confirmados):
+    if isinstance(ficha, preencher_nova.Nova):
+        return ficha.planejar(passo, dados, confirmados)
     lido = ficha.lido
     if type(dados) is not dict or any(type(k) is not str for k in dados):
         raise ErroCarteira("Campos inesperados.")
@@ -218,13 +223,19 @@ class Preencher:
         await self.p.observar_arquivo(token.acesso, ref.arquivo)
         return ref, cred, token.acesso
 
-    async def _ler(self, cred, acesso, arquivo):
+    async def _ler(self, cred, acesso, arquivo, usuario=None):
         # Três leituras por vez, dentro do limite por conta do Google (a escrita tem cota própria).
         await self.c.cotas.esperar(digest(cred.conta))
         meta = await self.p._json(SHEETS + arquivo + "?" + urlencode({
             "fields": "spreadsheetId,sheets(properties(sheetId,title,gridProperties(rowCount)))"}), acesso)
         folhas = [s["properties"] for s in meta.get("sheets", [])]
         linhas = {p["title"]: p.get("gridProperties", {}).get("rowCount") for p in folhas}
+        if "Ficha Principal" in linhas and self.p.cfg.pode_ficha_nova(usuario):
+            from closure_bot.ficha_leitor import FichaIlegivel
+            try:
+                return await preencher_nova.ler(self.p, acesso, arquivo)
+            except FichaIlegivel:
+                raise ErroProvedor("formato") from None
         if meta.get("spreadsheetId") != arquivo or not set(ABAS) <= set(linhas) or type(linhas["ANALISE"]) is not int:
             raise ErroProvedor("formato")
         return await self._valores(cred, acesso, arquivo, folhas, linhas["ANALISE"])
@@ -277,7 +288,7 @@ class Preencher:
     async def estado(self, servidor, usuario, pid):
         async def ler():
             ref, cred, acesso = await self._abrir(servidor, usuario, pid)
-            ficha = await self._ler(cred, acesso, ref.arquivo)
+            ficha = await self._ler(cred, acesso, ref.arquivo, usuario)
             await self.c._banco("conferir_preencher", await self.c._membro(servidor, usuario), ref)
             return descrever(ficha, ref.arquivo)
         return await self.c.fila.executar(("preencher", servidor, usuario, pid), (servidor, usuario), ler)
@@ -304,8 +315,9 @@ class Preencher:
                                           gravar, prazo=PRAZO, espera=ESPERA)
 
     async def _gravar(self, ref, cred, acesso, passo, dados, base, confirmados):
-        ficha = await self._ler(cred, acesso, ref.arquivo)
-        if base != base_do_passo(passo, ficha.lido):
+        ficha = await self._ler(cred, acesso, ref.arquivo, ref.ator)
+        nova = isinstance(ficha, preencher_nova.Nova)
+        if base != (ficha.bases[passo] if nova else base_do_passo(passo, ficha.lido)):
             # Repetição de um pedido que já entrou não é conflito.
             try:
                 feito = not planejar(passo, ficha, dados, confirmados).escritas
@@ -316,17 +328,27 @@ class Preencher:
         plano = planejar(passo, ficha, dados, confirmados)
         avisos = list(plano.avisos)
         if plano.escritas:
-            if ficha.exportacao == "exportando":
+            if not nova and ficha.exportacao == "exportando":
                 raise cp.Recusa("A ficha está no meio de uma exportação pro bot. Termine a exportação "
                                 "(caixa Bot na CARTEIRA) e salve de novo.")
-            marcar_exportacao(ficha, plano)
+            if not nova:
+                marcar_exportacao(ficha, plano)
             # Autorização de agora, não a da abertura: quem saiu do servidor não escreve.
             membro = await self.c._membro(ref.servidor, ref.ator)
             await self.c._banco("marcar_preenchimento", membro, ref, passo)
             try:
+                if nova and await self.p.versao_arquivo(acesso, ref.arquivo) != ficha.versao:
+                    raise ErroProvedor("alterada")
                 erro = await self._enviar(acesso, ref.arquivo, cp.pedido(plano, ficha.abas))
                 if erro == "escrita_incerta":
                     await asyncio.sleep(RELER)
+                if nova:
+                    ficha = await self._ler(cred, acesso, ref.arquivo, ref.ator)
+                    if not isinstance(ficha, preencher_nova.Nova) or any(
+                        ficha.valores.get((e.aba, e.celula)) != e.valor for e in plano.escritas
+                    ):
+                        raise ErroProvedor(erro or "escrita_incerta")
+                    return descrever(ficha, ref.arquivo) | {"avisos": avisos, "gravou": True}
                 ficha = await self._valores(cred, acesso, ref.arquivo, ficha.folhas, ficha.fim)
                 if any(ficha.lido.de(e.aba, e.celula) != e.valor for e in plano.escritas):
                     raise ErroProvedor(erro or "escrita_incerta")
