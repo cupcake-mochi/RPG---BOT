@@ -1,11 +1,11 @@
 {
   "sistema": "Ciclo Maldito",
   "versao_sistema": "v0.379",
-  "edicao_livro": "R68",
-  "commit": "d475b94f1a3034bcb649c1d688d2061951b58dce",
-  "data_commit": "2026-11-14T15:02:37-03:00",
-  "texto_sha256": "d52c4c1f9de2d817c1743718e2517045e04ac2eeeee56685a5fded916836c95c",
-  "sincronizado_em": "2026-11-19T09:25:27-03:00",
+  "edicao_livro": "R76",
+  "commit": null,
+  "data_commit": null,
+  "texto_sha256": "b683008a592f2133b822e073ddf4a44163623f210f2a4f0b1dd43c697bace5a9",
+  "sincronizado_em": "2026-12-04T20:30:20-03:00",
   "blocos": 576,
   "capitulos": [
     {
@@ -85,13 +85,13 @@
     },
     {
       "numero": 16,
-      "titulo": "Invocações em campo",
-      "blocos": 31
+      "titulo": "Construir invocações",
+      "blocos": 30
     },
     {
       "numero": 17,
-      "titulo": "Construir invocações",
-      "blocos": 30
+      "titulo": "Invocações em campo",
+      "blocos": 31
     },
     {
       "numero": 18,
@@ -115,7 +115,7 @@
     }
   ],
   "arquivos": {
-    "livro.jsonl": "sistema/05-material/livro/ciclo-maldito-r41/LIVRO-COMPLETO.md",
+    "livro.jsonl": "livro-diagramado-r76/LIVRO-COMPLETO.md",
     "catalogos.json": "sistema/05-material/gerador-ficha/dados.js"
   },
   "compatibilidade": {
@@ -123,5 +123,15 @@
     "edicao": "R52",
     "sha256": "aae5f32e6879ba9f401915b8f3446a0fc8cbdf88eca5c4c500f778828faa5094",
     "uso": "contas históricas dos formatos anteriores ao R53; fora da busca do livro atual"
+  },
+  "commit_catalogos": "d475b94f1a3034bcb649c1d688d2061951b58dce",
+  "data_commit_catalogos": "2026-11-14T15:02:37-03:00",
+  "commit_livro": null,
+  "fonte_livro": {
+    "tipo": "entrega_local_aprovada",
+    "pasta": "livro-diagramado-r76",
+    "edicao": "R76",
+    "texto_sha256": "b683008a592f2133b822e073ddf4a44163623f210f2a4f0b1dd43c697bace5a9",
+    "pdf_sha256": "28d63422cee2891a97964ab1fd308f578a01109a6ac0334b14e3d65728e8368d"
   }
 }
