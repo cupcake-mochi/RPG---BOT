@@ -1,21 +1,25 @@
 """Conferência da ficha nova sobre o que o leitor provou. Parcial de propósito: nunca devolve "aprovada".
 
-Ainda sem leitura: Configurações (bônus e regras da campanha), missões uma a uma e inventário. Feitiços, invocações e o
-resto da Ficha Amaldiçoada são lidos, mas a conta deles é a da própria ficha: o bot repassa o aviso, não refaz.
-Por isso conta que não bate vira pendência: pode ser bônus das Configurações, que o bot ainda não lê.
+Feitiços, invocações e o resto da Ficha Amaldiçoada são lidos, mas a conta deles é a da própria ficha: o bot repassa o
+aviso, não refaz. Missões, inventário e Configurações ficam em registros.py. Conta que não bate vira pendência: o bot
+refaz com os bônus ligados, mas quem diz se o bônus vale é o mestre.
 """
 from __future__ import annotations
 
 import re
+import unicodedata
+from dataclasses import replace
 
-from ..ficha_corretor import (LIVRO, Problema, Referencias, RegrasDaCampanha, Resultado, classificar_aviso, conferir_contas,
-                              conferir_nomes)
+from ..ficha_corretor import (ANCORA, LIVRO, ROTULO, Problema, Referencias, RegrasDaCampanha, Resultado, classificar_aviso,
+                              conferir_contas, conferir_nomes)
 from ..ficha_testes import ATRIBUTOS, atributo
 from .leitor import Leitura
+from .registros import Bonus, conferir_bonus, conferir_cadastros, conferir_inventario, conferir_missoes, conferir_regras
 
-FALTA_LER = ("Configurações (bônus, regras da campanha e conteúdo próprio): ainda não leio na ficha nova",
-             "Missões uma a uma, equipamento guardado, itens e treino em armas: ainda não confiro na ficha nova")
+FALTA_LER = ("Ienes e salário: ainda não confiro na ficha nova",
+             "Conteúdo próprio e textos criados com o mestre: leio, mas só o mestre aprova")
 TR_LIVRES = 2
+CAIXA_DO_BONUS = {"vida_max": "Vida máxima", "energia_max": "PE máximo", "integridade_max": "Integridade máxima", "protecao": "Proteção", "defesa": "Defesa"}
 
 
 def conferir_nova(leitura: Leitura, ref: Referencias, regras: RegrasDaCampanha = LIVRO) -> Resultado:
@@ -32,14 +36,23 @@ def conferir_nova(leitura: Leitura, ref: Referencias, regras: RegrasDaCampanha =
     for chave, onde in leitura.invalidos.items():
         r.pendencias.append(Problema("formato", chave, "valor do tipo certo", onde))
 
-    r.problemas += conferir_nomes(f, ref, r.conferidos)
+    proprios = conferir_cadastros(leitura, r)
+    for p in conferir_nomes(f, ref, r.conferidos):
+        if p.regra == "nome" and (p.campo, p.encontrado) in proprios:
+            r.pendencias.append(Problema("registro", p.campo, "", f"{p.encontrado} é cadastro próprio: só vale com o ok do mestre"))
+        else:
+            r.problemas.append(p)
+    bonus = conferir_bonus(leitura, r)
+    rolada = conferir_regras(leitura, regras, r)
     nivel = v("nivel")
     if "nivel" in f and isinstance(nivel, int) and 1 <= nivel <= 30:
-        _contas(leitura, ref, regras, r)
-        _treinos(f, ref, r, nivel)
+        _contas(leitura, ref, replace(regras, vida_por_nivel="rolada") if rolada else regras, r, bonus)
+        _treinos(f, ref, r, nivel, bonus)
         _marcos(f, r, nivel)
     else:
         r.nao_conferido.append("contas: nível vazio ou fora de 1 a 30")
+    conferir_missoes(leitura, r)
+    conferir_inventario(leitura, ref, r, bonus)
     for chave in ("aviso.pontos_disponiveis", "aviso.escolhas_de_pericia"):
         if v(chave) and (tipo := classificar_aviso(chave, v(chave))):
             destino = {"erro": r.problemas, "pendente": r.pendencias, "nota": r.notas}[tipo]
@@ -54,7 +67,7 @@ def conferir_nova(leitura: Leitura, ref: Referencias, regras: RegrasDaCampanha =
     return r
 
 
-def _contas(leitura, ref, regras, r) -> None:
+def _contas(leitura, ref, regras, r, bonus) -> None:
     f = leitura.ficha
     precisa = [f"atributo.{a}.{p}" for a in ATRIBUTOS for p in ("base", "corpo")] + [
         "em_uso.principal", "em_uso.secundaria", "em_uso.vestindo", "vida_max", "energia_max", "integridade_max", "defesa", "protecao"]
@@ -69,14 +82,54 @@ def _contas(leitura, ref, regras, r) -> None:
             f.get(f"atributo.{a}.ajuste") and f[f"atributo.{a}.ajuste"].valor not in ("", 0) for a in ATRIBUTOS):
         r.nao_conferido.append("vida, PE, Integridade e Defesa: há ajuste escrito à mão; confira com o mestre")
         return
-    contas, pulou = conferir_contas(f, ref, regras, r.conferidos, r.pendencias)
+    certos = []
+    contas, pulou = conferir_contas(f, ref, regras, certos, r.pendencias)
     r.nao_conferido += pulou
-    for p in contas:
-        r.pendencias.append(Problema(p.regra, p.campo, p.esperado + " pela conta base do livro (bônus das Configurações não entram aqui)",
-                                     p.encontrado, p.ancora))
+    erros = {p.campo: p for p in contas}
+    r.conferidos += _com_bonus(f, erros, certos, bonus, r)
+    for p in erros.values():
+        r.pendencias.append(Problema(p.regra, p.campo, p.esperado + " pela conta do livro com os bônus ligados", p.encontrado, p.ancora))
 
 
-def _treinos(f, ref, r, nivel) -> None:
+def _com_bonus(f, erros, certos, bonus, r) -> list[str]:
+    """Refaz com o bônus as caixas que têm um. O bônus de Proteção também anda a Defesa, que soma a Proteção."""
+    da_protecao = 0
+    for chave, caixa in CAIXA_DO_BONUS.items():
+        if caixa not in bonus and not (chave == "defesa" and da_protecao != 0):
+            continue
+        rotulo = ROTULO.get(chave, chave)
+        feito = [c for c in certos if re.fullmatch(re.escape(rotulo) + r" -?\d+", c)]
+        base = feito[0].rpartition(" ")[2] if feito else erros[chave].esperado if chave in erros else ""
+        certos = [c for c in certos if c not in feito]
+        erros.pop(chave, None)
+        if chave == "defesa" and da_protecao is None:
+            r.nao_conferido.append("Defesa depende da Proteção, que ficou sem conferência")
+            continue
+        if not re.fullmatch(r"-?\d+", base):  # metade da vida, sem Integridade, Defesa 0, sem Caminho do livro
+            r.nao_conferido.append(f"{rotulo}: tem bônus ligado e a conta de base é especial; confira com o mestre")
+            continue
+        com = bonus.aplicar(caixa, int(base) + (da_protecao if chave == "defesa" else 0))
+        if com is None:
+            if chave == "protecao":
+                da_protecao = None
+            r.nao_conferido.append(f"{rotulo}: duas trocas ligadas na mesma caixa")
+            continue
+        if chave == "protecao":
+            da_protecao = com - int(base)
+        if f[chave].valor == com:
+            certos.append(f"{rotulo} {f[chave].valor} (com bônus)")
+        else:
+            erros[chave] = Problema("conta", chave, f"{com.normalize():f}", str(f[chave].valor) or "vazio", ANCORA.get(chave, ""))
+    return certos
+
+
+def _slug(texto) -> str:
+    texto = unicodedata.normalize("NFKD", texto).encode("ascii", "ignore").decode().lower()
+    return re.sub(r"[^a-z0-9]+", "_", texto).strip("_")
+
+
+def _treinos(f, ref, r, nivel, bonus) -> None:
+    do_bonus = {f"{_slug(tipo)}.{_slug(nome)}": caixa for caixa in {*bonus.somas, *bonus.trocas} for tipo, _, nome in [caixa.partition(" · ")] if nome}
     maestria = ref.magia.maestria[nivel] if ref.magia else None
     if maestria is None or "maestria" not in f:
         r.nao_conferido.append("perícias, ofícios e TR: faltou a Maestria")
@@ -102,6 +155,10 @@ def _treinos(f, ref, r, nivel) -> None:
         esperado = total.valor + (pecas.get("ajuste") or 0)
         if pecas["treino"]:
             esperado += maestria + (maestria // 2 if pecas.get("especialista") else 0)
+        if base in do_bonus:
+            esperado = bonus.aplicar(do_bonus[base], esperado)
+            if esperado is None:
+                continue
         if pecas["bonus"] != esperado:
             divergentes.append(f"{base}: a ficha mostra {pecas['bonus']}, a conta dá {esperado}")
     if divergentes:

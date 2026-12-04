@@ -1,8 +1,529 @@
-,呪,,記録  /  MISSÕES E XP,,,IDENTIFICAÇÃO,,,,Tipo,XP,Adicional,Fator,Desconto,Parcela,XP acumulado,Nível,
-,,,Ciclo Maldito,,,Teste do Bot,,,,Curta,50,"1,25x","1,25",3ª · 50%,"0,5",0,2,
-,,,,,,テステ・ド・ボト,,,,Padrão,100,"1,50x","1,5",4ª · 25%,"0,25",200,3,
+,呪,,記録  /  MISSÕES E XP,,,IDENTIFICAÇÃO,,,,Tipo,XP,Adicional,Fator,Desconto,Parcela,XP acumulado,Nível
+,,,Ciclo Maldito,,,Teste do Bot,,,,Curta,50,"1,25x","1,25",3ª · 50%,"0,5",0,2
+,,,,,,テステ・ド・ボト,,,,Padrão,100,"1,50x","1,5",4ª · 25%,"0,25",200,3
 ,,XP anterior,,XP total,Nível atual,Falta para o nível 11,Feito do limiar,,,Longa,200,2x,2,"5ª · 12,5%","0,125",500,4,Feito · missão
-,,3700,,3700,10,700,FALSE,,,Final de arco,300,,,"6ª · 6,25%","0,0625",800,5,
-,,Caderno de campo,,,,,,,,Solo simples,75,,,7ª ou mais,0,1300,6,
-,,Missão,,Tipo de missão,Adicional,Desconto,XP recebido,,,Solo complexa,150,,,Falha · metade,"0,5",1800,7,
-,,Missões 001–025,,,,,Vazio · 0/25,,,,,,,3ª · 50% · falha,"0,25",2300,8,Data · salário
+,,3700,,4125,10,275,FALSE,,,Final de arco,300,,,"6ª · 6,25%","0,0625",800,5
+,,Caderno de campo,,,,,,,,Solo simples,75,,,7ª ou mais,0,1300,6
+,,Missão,,Tipo de missão,Adicional,Desconto,XP recebido,,,Solo complexa,150,,,Falha · metade,"0,5",1800,7
+,,Missões 001–025,,,5 missões registradas,,Em uso · 5/25,,,,,,,3ª · 50% · falha,"0,25",2300,8,Data · salário
+,,Missão Um,,Padrão,,,100,,,,,,,4ª · 25% · falha,"0,125",3000,9
+,,Missão Dois,,Longa,"1,50x",3ª · 50%,150,,,,,,,"5ª · 12,5% · falha","0,0625",3700,10
+,,Missão Três,,Curta,,"6ª · 6,25%",0,,,,,,,"6ª · 6,25% · falha","0,03125",4400,11
+,,,,Solo simples,,,75,,,,,,,,,5300,12
+,,Só o nome,,,,,,,,,,,,,,6200,13
+,,,,,,,,,,,,,,,,7100,14
+,,,,,,,,,,,,,,,,8200,15
+,,,,,,,,,,,,,,,,9300,16
+,,,,,,,,,,,,,,,,10400,17
+,,,,,,,,,,,,,,,,11700,18
+,,,,,,,,,,,,,,,,13000,19
+,,,,,,,,,,,,,,,,14300,20
+,,,,,,,,,,,,,,,,15700,21
+,,,,,,,,,,,,,,,,17200,22
+,,,,,,,,,,,,,,,,18700,23
+,,,,,,,,,,,,,,,,20400,24
+,,,,,,,,,,,,,,,,22100,25
+,,,,,,,,,,,,,,,,23800,26
+,,,,,,,,,,,,,,,,25500,27
+,,,,,,,,,,,,,,,,27200,28
+,,,,,,,,,,,,,,,,28900,29
+,,,,,,,,,,,,,,,,30600,30
+
+
+
+,,Missões 026–050,,,,,Vazio · 0/25,,,https://kroki.io/vega/png/eNrNlE2P0zAQhv-KZa6RFX-N7d5WEZfV7okDEohDRLLbaENStSkIqv3vvOM0pZXgAKpUcsnr-XL8ZMYH-a1rprVcGeMLuW675_UkVwF6UzdNNzzLVVnIej-Nu-5HK1dyGIdWFvJLvX3ZydXHg5y-b9i-qVGlkO3weWywPkBN7ZZF9uD9te73HPkoqBRaqyAqEUhFoQN01MoKE7EMUSXhrDLsD0oLH2AgD0WEII93UB5eGxBOSRhCAbLw6QSHtwh9FNpzHQdd8XZOGK5jNBzCOsQlJFTzTlzcG9hIkfCEVVROvhbyqev7s48f9n0P627aji_t-aHeRB2qoOXJ-X7GeorAd6SL5xRZ1ZvzSttxPzS_6tyP3fAbN57in9gbg-NawsGzMswq09AOEJ1niB70CACEKwG4mnH7En6fGFREootMCv_rryjdvb0Lyf6ZklGObgTGagZT4vwP8wnRLqyJTeBC0JZ7zHF_fgAia0AEaREeR5yd5mxONOnKDYSty4vH3ghUcDxLPFWJAUAlPrfmXtEYQDdP3jt0VB44DzKaDCSchu0xIi_HmzJwtL12E12ScrcklS-pI6usMy00Fx1p5TZaaLmFFUZ0IZVjmRQi9VVJWVXeEo13ihY0WWc0jl0zGsfX-YKGL5sjHFzV8YQnxzMeHsz_vZE-vf4Eauwbkw,,"2,5",675,,charttype,line
+,,,,,,,,,,https://kroki.io/vega/png/eNrNlU1v2zAMhv-KoF0NwZKor9xWYzkM6WmHARt2MBavMeraQeJs2IL-972UkzQFugEtCqS--LVIUdQjUt7LX-1yXMmZMa6Qq6a9WY1yFqDX9XLZ9jdyVhay3o3Dtv3TyJnsh76RhbyrN7dbOfu6l-PvNY-va0QpZNN_H5b43kONzYZFtuD9s-527HktfCm0VkFUIngVhQ7QUSsrTMRniCoJssqwPSgtXMCAd1Dew8nhHZSD1Qa4-ySMRwBvYdMJBmfhei204zgEXfFyJAzHMRoGYQl-CROqaSUO7gzGvPLCeXxFRfK-kD_arjtLvt91HUa342a4bc439e69cURGnoyfJ6wnD-SRHj0nz6pen0faDLt--RDn49D2T5jxFC9ibwy2az02npVhVpmGJkAkxxAd6HkAEFQCcDXhdiXsLjGoiIkUmRTO61mUrubJhvBvSkaRvxAYa7A14jpZCOIyMqycAwGjsdcF1wWKKAHDQlguHgqTLnlCFF-eQPFQGC9ODKsQl3hOh7AsMg0iJ0xs1JwCnxAf3rNOY-7n5oP_72mUjx660NkEYgTcyIn3DpWYv-by1Oh5mpr9E4o497hDgWpvIGE0PB4j5mV_Uwb2tq9dt2-IVL4XD6yyzrRw_fkDrVxBR1p0ZIVb4Ugq-zIp7opXJWVVeUk0aCB_RJN1RkNsmtDk1j-i4fvtAAd_h3jCk_0ZD27B9NYL6dv9X-9bPAU,,"2,5","664,601",,xmin,0
+,,,,,,,,,,https://kroki.io/vega/png/eNrNlE2P0zAQhv-KZa6RFdvjrxyJ4IDYEwcOiENEsttoQ1K1KQiq_e-84zSlK4HQopW6vnjseT3JPPbMUX7v23kjK2NcITddf7eZZRVgb5u27cc7WZWFbA7ztO9_drKS4zR2spBfm939XlafjnL-seX9bYMohezGL1OL9RHW3O3YyB7M35rhwMob4UuhtQqiFsGrKHSAHbWywkQsQ1RJkFWG_UFp4QI2vIPlPUQOc1AOXhsg90kYjwDewqcTHM5CeiO04zgEu-bPkTAcx2g4hCXoEg7Uy5c4uDPY88oL57GKiuRDIW_7Ybj4-fEwDNjdz7vpvrtM6pWxztMbeXZ-XLCeFfiP9GiclXWzvYy0mw5j-zvOu6kf_-DGKP6LvTFI13okni3DrDINTYBIjiE60PMAIKgE4HrB7Ur4XWJQEQcpMinc15MoRZvextd_p2QU-WuB4axsRH7vl4kiLG_44bgnpvmvxxBeyGMIxNlxgSSD24WVuCg0X7tGLdFSRB_wOHLtOCDSQJK40Azvx4hzWW_KwGr73O-hfDTomqRyvzmxynamhbbiT7Qse1ZatLJCta2kspZJQamflZRV5TXROFJ-RZPtjIbYtaAh7swrGu4bJzjouvGMJ-sZD7pLeukP6fPDL1kjEeg,,"0,25","664,601",,xmax,"11,5"
+,,,,,,,,,,,,11,"664,601",,ymin,0
+,,,,,,,,,,,,"2,5","664,601",,ymax,675
+,,,,,,,,,,,,"2,5","637,343",,color,#6A7E71
+,,,,,,,,,,,,"7,15","637,343",,linewidth,"1,7"
+,,,,,,,,,,,,"2,5","637,343"
+,,,,,,,,,,,,"2,5","610,085"
+,,,,,,,,,,,,"7,15","610,085"
+,,,,,,,,,,,,"2,5","610,085"
+,,,,,,,,,,,,"2,5","582,826",Mizuki · Claro · rosa e magenta,#C21163
+,,,,,,,,,,,,"7,15","582,826",Mizuki · Escuro · ameixa e rosa,#B370AF
+,,,,,,,,,,,,"2,5","582,826",Noite · Claro · gelo e violeta,#6A4B88
+,,,,,,,,,,,,"2,5","555,568",Noite · Escuro · roxo e lilás,#8373B9
+,,,,,,,,,,,,"7,15","555,568",Blush · Claro · rosa e coral,#C01316
+,,,,,,,,,,,,"2,5","555,568",Blush · Escuro · cinza rosado,#A17F81
+,,,,,,,,,,,,"2,5","528,309",Crepúsculo · Claro · creme e coral,#B47D16
+,,,,,,,,,,,,"0,25","528,309",Crepúsculo · Escuro · ameixa e rosa,#D458A5
+,,,,,,,,,,,,11,"528,309",Alfazema · Claro · creme e azul,#A58308
+,,,,,,,,,,,,"2,5","528,309",Alfazema · Escuro · marrom e azul,#A57E7E
+,,,,,,,,,,,,"2,5","501,051",Meia-Noite · Claro · gelo e azul,#0E60C5
+,,,,,,,,,,,,"7,15","501,051",Meia-Noite · Escuro · azul profundo,#3C61EF
+,,,,,,,,,,,,"2,5","501,051",Pôr do Sol · Claro · creme e laranja,#AB8009
+,,,,,,,,,,,,"2,5","473,792",Pôr do Sol · Escuro · vinho e laranja,#F54934
+,,,,,,,,,,,,"7,15","473,792",Sálvia · Claro · areia e ocre,#9F7234
+,,Missões 051–075,,,,,Vazio · 0/25,,,,,"2,5","473,792",Sálvia · Escuro · verde e areia,#7D8D5C
+,,,,,,,,,,,,"2,5","446,534",Recife · Claro · menta e coral,#0E9795
+,,,,,,,,,,,,"7,15","446,534",Recife · Escuro · vinho e coral,#DD4E4E
+,,,,,,,,,,,,"2,5","446,534",Vinho · Claro · creme e vermelho,#C27111
+,,,,,,,,,,,,"2,5","419,275",Vinho · Escuro · vinho e carmim,#EE4766
+,,,,,,,,,,,,"7,15","419,275",Neon · Claro · creme e pink,#B37D25
+,,,,,,,,,,,,"2,5","419,275",Neon · Escuro · roxo e pink,#9637F4
+,,,,,,,,,,,,"2,5","392,017",Oceano Profundo · Claro · menta e azul,#0F9882
+,,,,,,,,,,,,"0,25","392,017",Oceano Profundo · Escuro · marinho e azul,#5469D7
+,,,,,,,,,,,,11,"392,017",Tropical · Claro · creme e laranja,#9C871B
+,,,,,,,,,,,,"2,5","392,017",Tropical · Escuro · petróleo e coral,#1194B0
+,,,,,,,,,,,,"2,5","364,758",Obsidiana · Claro · marfim e bronze,#8E7A45
+,,,,,,,,,,,,"7,15","364,758",Obsidiana · Escuro · carvão e bronze,#9D817A
+,,,,,,,,,,,,"2,5","364,758",Brasa · Claro · pêssego e vinho,#C7360C
+,,,,,,,,,,,,"2,5","337,5",Brasa · Escuro · vinho e vermelho,#F34B39
+,,,,,,,,,,,,"7,15","337,5",Sangue · Claro · rosa e carmim,#BD1717
+,,,,,,,,,,,,"2,5","337,5",Sangue · Escuro · marinho e carmim,#5049E3
+,,,,,,,,,,,,"2,5","310,242",Abismo · Claro · gelo e petróleo,#3B9290
+,,,,,,,,,,,,"7,15","310,242",Abismo · Escuro · roxo e azul,#7B51F2
+,,,,,,,,,,,,"2,5","310,242",Arcano · Claro · creme e violeta,#A88223
+,,,,,,,,,,,,"2,5","282,983",Arcano · Escuro · índigo e violeta,#5D3EF1
+,,,,,,,,,,,,"7,15","282,983",Rubi · Claro · rosa e vinho,#C01352
+,,,,,,,,,,,,"2,5","282,983",Rubi · Escuro · vinho e pink,#ED3F80
+,,,,,,,,,,,,"2,5","255,725",Ardósia · Claro · areia e cinza,#98753B
+,,,,,,,,,,,,"0,25","255,725",Ardósia · Escuro · azulado e taupe,#7788A4
+,,,,,,,,,,,,11,"255,725",Musgo · Claro · menta e verde,#259A5F
+,,Missões 076–100,,,,,Vazio · 0/25,,,,,"2,5","255,725",Musgo · Escuro · verde floresta,#63953A
+,,,,,,,,,,,,"2,5","228,466",Terra · Claro · areia e marrom,#847650
+,,,,,,,,,,,,"7,15","228,466",Terra · Escuro · verde e marrom,#6A9075
+,,,,,,,,,,,,"2,5","228,466",Eclipse · Claro · pêssego e marinho,#B15922
+,,,,,,,,,,,,"2,5","201,208",Eclipse · Escuro · carvão e azul,#90848E
+,,,,,,,,,,,,"7,15","201,208",Oliva · Claro · areia e verde,#9B7538
+,,,,,,,,,,,,"2,5","201,208",Oliva · Escuro · verde oliva,#798E61
+,,,,,,,,,,,,"2,5","173,949",Púrpura Real · Claro · lilás e púrpura,#8414C0
+,,,,,,,,,,,,"7,15","173,949",Púrpura Real · Escuro · púrpura intenso,#B83BF0
+,,,,,,,,,,,,"2,5","173,949",Céu de Verão · Claro · areia e azul,#8E7A45
+,,,,,,,,,,,,"2,5","146,691",Céu de Verão · Escuro · marinho e azul,#488AD1
+,,,,,,,,,,,,"7,15","146,691",Cerâmica · Claro · creme e terracota,#B27E0D
+,,,,,,,,,,,,"2,5","146,691",Cerâmica · Escuro · petróleo e coral,#22987A
+,,,,,,,,,,,,"2,5","119,432",Algodão-Doce · Claro · rosa e vermelho,#B32121
+,,,,,,,,,,,,"0,25","119,432",Algodão-Doce · Escuro · ameixa e rosa,#A370A7
+,,,,,,,,,,,,11,"119,432",Eucalipto · Claro · gelo e verde,#5C9637
+,,,,,,,,,,,,"2,5","119,432",Eucalipto · Escuro · verde e menta,#5D9280
+,,,,,,,,,,,,"2,5","92,174",Pêssego · Claro · creme e laranja,#AC8009
+,,,,,,,,,,,,"7,15","92,174",Pêssego · Escuro · vinho e pêssego,#F44B19
+,,,,,,,,,,,,"2,5","92,174",Outono · Claro · creme e laranja,#A38424
+,,,,,,,,,,,,"2,5","64,915",Outono · Escuro · marinho e coral,#7184BB
+,,,,,,,,,,,,"7,15","64,915",Aquarela · Claro · menta e lavanda,#0D9C3F
+,,,,,,,,,,,,"2,5","64,915",Aquarela · Escuro · índigo e lavanda,#374EF5
+,,,,,,,,,,,,"2,5","37,657",Natal · Claro · creme e vermelho,#A0850F
+,,,,,,,,,,,,"7,15","37,657",Natal · Escuro · vinho e vermelho,#D36359
+,,,,,,,,,,,,"2,5","37,657",Halloween · Claro · pêssego e roxo,#C05D16
+,,Missões 101–125,,,,,Vazio · 0/25,,,,,"2,5","10,399",Halloween · Escuro · índigo e roxo,#806AB7
+,,,,,,,,,,,,"7,15","10,399",Páscoa · Claro · creme e verde,#69941B
+,,,,,,,,,,,,"2,5","10,399",Páscoa · Escuro · vinho e menta,#DC4CA2
+,,,,,,,,,,,,"2,5",0,Réveillon · Claro · marfim e coral,#9E861A
+,,,,,,,,,,,,,,Réveillon · Escuro · carvão e coral,#9A8376
+,,,,,,,,,,,,,,Carnaval · Claro · creme e rosa,#958917
+,,,,,,,,,,,,,,Carnaval · Escuro · marinho e rosa,#618CA9
+,,,,,,,,,,,,,,Ano Novo Chinês · Claro · creme e laranja,#C5710E
+,,,,,,,,,,,,,,Ano Novo Chinês · Escuro · vinho e laranja,#DD514E
+,,,,,,,,,,,,,,Tanabata · Claro · creme e marinho,#8B8C1C
+,,,,,,,,,,,,,,Tanabata · Escuro · marinho e azul,#3769F4
+,,,,,,,,,,,,,,Hanami · Claro · marfim e verde,#908937
+,,,,,,,,,,,,,,Hanami · Escuro · vinho e menta,#C56760
+,,,,,,,,,,,,,,Obon · Claro · marfim e laranja,#A98124
+,,,,,,,,,,,,,,Obon · Escuro · verde e coral,#5D9541
+,,,,,,,,,,,,,,Setsubun · Claro · creme e ferrugem,#AC8009
+,,,,,,,,,,,,,,Setsubun · Escuro · ameixa e vermelho,#F326C5
+,,,,,,,,,,,,,,Kitsune · Claro · creme e âmbar,#A18507
+,,,,,,,,,,,,,,Kitsune · Escuro · marrom e laranja,#DA650B
+,,,,,,,,,,,,,,Tengu · Claro · marfim e vinho,#93873D
+,,,,,,,,,,,,,,Tengu · Escuro · vinho e vermelho,#F53737
+,,,,,,,,,,,,,,Yuki-Onna · Claro · gelo e azul,#0C78C7
+,,,,,,,,,,,,,,Yuki-Onna · Escuro · marinho e gelo,#3886F3
+,,,,,,,,,,,,,,Kappa · Claro · menta e índigo,#289696
+,,,,,,,,,,,,,,Kappa · Escuro · índigo e azul,#4A53E2
+,,,,,,,,,,,,,,Nekomata · Claro · marfim e laranja,#847B4F
+,,Missões 126–150,,,,,Vazio · 0/25,,,,,,,Nekomata · Escuro · ameixa e laranja,#E637D6
+,,,,,,,,,,,,,,Ryu · Claro · marfim e bronze,#A08528
+,,,,,,,,,,,,,,Ryu · Escuro · marinho e dourado,#848797
+,,,,,,,,,,,,,,Kirin · Claro · creme e âmbar,#9F8509
+,,,,,,,,,,,,,,Kirin · Escuro · vinho e âmbar,#F44837
+,,,,,,,,,,,,,,Kyuubi · Claro · creme e laranja,#A4840C
+,,,,,,,,,,,,,,Kyuubi · Escuro · vinho e laranja,#F14D32
+,,,,,,,,,,,,,,Baku · Claro · gelo e índigo,#49478D
+,,,,,,,,,,,,,,Baku · Escuro · marinho e lilás,#476AE4
+,,,,,,,,,,,,,,Jorogumo · Claro · rosa e magenta,#BE0D95
+,,,,,,,,,,,,,,Jorogumo · Escuro · índigo e magenta,#4D45F2
+,,,,,,,,,,,,,,Tanuki · Claro · pêssego e terracota,#AD5026
+,,,,,,,,,,,,,,Tanuki · Escuro · petróleo e terracota,#1F90C6
+,,,,,,,,,,,,,,Nurarihyon · Claro · gelo e âmbar,#7A5D5A
+,,,,,,,,,,,,,,Nurarihyon · Escuro · carvão e âmbar,#9F807D
+,,,,,,,,,,,,,,Momotaro · Claro · creme e laranja,#938911
+,,,,,,,,,,,,,,Momotaro · Escuro · marrom e pêssego,#DA6616
+,,,,,,,,,,,,,,Urashima Tarō · Claro · marfim e turquesa,#72825F
+,,,,,,,,,,,,,,Urashima Tarō · Escuro · marinho e turquesa,#7388B1
+,,,,,,,,,,,,,,Kaguya-Hime · Claro · areia e índigo,#8E7345
+,,,,,,,,,,,,,,Kaguya-Hime · Escuro · marinho e lavanda,#5367D8
+,,,,,,,,,,,,,,Amaterasu · Claro · creme e laranja,#B67C0E
+,,,,,,,,,,,,,,Amaterasu · Escuro · vinho e laranja,#F1423B
+,,,,,,,,,,,,,,Vazio Infinito · Claro · gelo e azul,#1212C2
+,,,,,,,,,,,,,,Vazio Infinito · Escuro · índigo e azul,#6152D9
+,,,,,,,,,,,,,,Santuário Malévolo · Claro · pêssego e roxo,#C9410A
+,,Missões 151–175,,,,,Vazio · 0/25,,,,,,,Santuário Malévolo · Escuro · roxo e violeta,#AB3CD6
+,,,,,,,,,,,,,,Dez Sombras · Claro · pêssego e roxo,#B74621
+,,,,,,,,,,,,,,Dez Sombras · Escuro · roxo e lilás,#896BC1
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+,,Missões 176–200,,,,,Vazio · 0/25
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+,,Missões 201–225,,,,,Vazio · 0/25
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+,,Missões 226–250,,,,,Vazio · 0/25
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+,,Missões 251–275,,,,,Vazio · 0/25
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+,,Missões 276–300,,,,,Vazio · 0/25
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+,,Missões 301–325,,,,,Vazio · 0/25
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+,,Missões 326–350,,,,,Vazio · 0/25
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+,,Missões 351–375,,,,,Vazio · 0/25
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+,,Missões 376–400,,,,,Vazio · 0/25
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+,,Missões 401–425,,,,,Vazio · 0/25
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+,,Missões 426–450,,,,,Vazio · 0/25
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+,,Missões 451–475,,,,,Vazio · 0/25
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+,,Missões 476–500,,,1 missão registrada,,Em uso · 1/25
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+,,Missão Quinhentos,,Padrão,,,100
+
+,◇

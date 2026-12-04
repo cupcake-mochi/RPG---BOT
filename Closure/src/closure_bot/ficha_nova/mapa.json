@@ -20,6 +20,10 @@
 "invocacoes": {
 "titulo": "Fichas de Invocações",
 "gid": 815107
+},
+"configuracoes": {
+"titulo": "Configurações",
+"gid": 816281
 }
 },
 "ancoras": {
@@ -85,6 +89,25 @@
 "F221": "Quarteto 2*",
 "F433": "Quarteto 3*",
 "F645": "Quarteto 4*"
+},
+"configuracoes": {
+"C13": "Bônus e mudanças",
+"C15": "Usar",
+"C47": "Regras de campanha",
+"C65": "XP por nível",
+"C99": "Registro de vida rolada",
+"C133": "Famílias de invocações",
+"C144": "Famílias da técnica",
+"C152": "Cadastros gerais",
+"C530": "Caminho e Trilha",
+"C590": "Formas",
+"C636": "Famílias*",
+"C709": "Tipos de dano",
+"C852": "Aptidões e Bênçãos",
+"C990": "Talentos",
+"C1118": "Tipos de entidade",
+"C1259": "Talentos de entidade",
+"B1540": "◇"
 }
 },
 "campos": [
@@ -4107,6 +4130,7681 @@
 }
 ],
 "moldes": [
+{
+"nome": "em_uso",
+"aba": "pessoal",
+"campos": [
+[
+"em_uso.principal.detalhe",
+"AA8",
+"texto",
+"resultado"
+],
+[
+"em_uso.principal.treino",
+"AA10",
+"texto",
+"aviso"
+],
+[
+"em_uso.principal.forca",
+"AA11",
+"texto",
+"aviso"
+],
+[
+"em_uso.secundaria.detalhe",
+"AH8",
+"texto",
+"resultado"
+],
+[
+"em_uso.secundaria.treino",
+"AH10",
+"texto",
+"aviso"
+],
+[
+"em_uso.secundaria.forca",
+"AH11",
+"texto",
+"aviso"
+],
+[
+"em_uso.vestindo.detalhe",
+"AO8",
+"texto",
+"resultado"
+],
+[
+"em_uso.vestindo.grau",
+"AO10",
+"texto",
+"aviso"
+],
+[
+"em_uso.vestindo.forca",
+"AO11",
+"texto",
+"aviso"
+],
+[
+"em_uso.situacao_do_traje",
+"AR15",
+"texto",
+"entrada"
+],
+[
+"carga.forca_exigida",
+"AM15",
+"texto",
+"aviso"
+]
+],
+"provas": {
+"AA6": "Mão principal",
+"AH6": "Mão secundária",
+"AO6": "Vestindo",
+"AA14": "Carga / limite",
+"AM14": "Força exigida",
+"AR14": "Situação do traje",
+"AA20": "Equipável"
+},
+"copias": [
+{
+"prefixo": "",
+"bloco": "em_uso",
+"n": "",
+"dl": 0,
+"dc": 0
+}
+]
+},
+{
+"nome": "equipaveis",
+"aba": "pessoal",
+"campos": [
+[
+"equipavel.1.nome",
+"AA21",
+"texto",
+"entrada"
+],
+[
+"equipavel.1.quantidade",
+"AD21",
+"numero",
+"entrada"
+],
+[
+"equipavel.1.categoria",
+"AF21",
+"texto",
+"resultado"
+],
+[
+"equipavel.1.maos",
+"AH21",
+"texto",
+"resultado"
+],
+[
+"equipavel.1.dado",
+"AI21",
+"texto",
+"resultado"
+],
+[
+"equipavel.1.propriedades",
+"AJ21",
+"texto",
+"resultado"
+],
+[
+"equipavel.1.forca",
+"AN21",
+"texto",
+"resultado"
+],
+[
+"equipavel.1.volume",
+"AO21",
+"numero",
+"resultado"
+],
+[
+"equipavel.1.grau",
+"AP21",
+"texto",
+"entrada"
+],
+[
+"equipavel.1.estigma",
+"AR21",
+"texto",
+"entrada"
+],
+[
+"equipavel.1.desgaste",
+"AU21",
+"texto",
+"entrada"
+],
+[
+"equipavel.2.nome",
+"AA22",
+"texto",
+"entrada"
+],
+[
+"equipavel.2.quantidade",
+"AD22",
+"numero",
+"entrada"
+],
+[
+"equipavel.2.categoria",
+"AF22",
+"texto",
+"resultado"
+],
+[
+"equipavel.2.maos",
+"AH22",
+"texto",
+"resultado"
+],
+[
+"equipavel.2.dado",
+"AI22",
+"texto",
+"resultado"
+],
+[
+"equipavel.2.propriedades",
+"AJ22",
+"texto",
+"resultado"
+],
+[
+"equipavel.2.forca",
+"AN22",
+"texto",
+"resultado"
+],
+[
+"equipavel.2.volume",
+"AO22",
+"numero",
+"resultado"
+],
+[
+"equipavel.2.grau",
+"AP22",
+"texto",
+"entrada"
+],
+[
+"equipavel.2.estigma",
+"AR22",
+"texto",
+"entrada"
+],
+[
+"equipavel.2.desgaste",
+"AU22",
+"texto",
+"entrada"
+],
+[
+"equipavel.3.nome",
+"AA23",
+"texto",
+"entrada"
+],
+[
+"equipavel.3.quantidade",
+"AD23",
+"numero",
+"entrada"
+],
+[
+"equipavel.3.categoria",
+"AF23",
+"texto",
+"resultado"
+],
+[
+"equipavel.3.maos",
+"AH23",
+"texto",
+"resultado"
+],
+[
+"equipavel.3.dado",
+"AI23",
+"texto",
+"resultado"
+],
+[
+"equipavel.3.propriedades",
+"AJ23",
+"texto",
+"resultado"
+],
+[
+"equipavel.3.forca",
+"AN23",
+"texto",
+"resultado"
+],
+[
+"equipavel.3.volume",
+"AO23",
+"numero",
+"resultado"
+],
+[
+"equipavel.3.grau",
+"AP23",
+"texto",
+"entrada"
+],
+[
+"equipavel.3.estigma",
+"AR23",
+"texto",
+"entrada"
+],
+[
+"equipavel.3.desgaste",
+"AU23",
+"texto",
+"entrada"
+],
+[
+"equipavel.4.nome",
+"AA24",
+"texto",
+"entrada"
+],
+[
+"equipavel.4.quantidade",
+"AD24",
+"numero",
+"entrada"
+],
+[
+"equipavel.4.categoria",
+"AF24",
+"texto",
+"resultado"
+],
+[
+"equipavel.4.maos",
+"AH24",
+"texto",
+"resultado"
+],
+[
+"equipavel.4.dado",
+"AI24",
+"texto",
+"resultado"
+],
+[
+"equipavel.4.propriedades",
+"AJ24",
+"texto",
+"resultado"
+],
+[
+"equipavel.4.forca",
+"AN24",
+"texto",
+"resultado"
+],
+[
+"equipavel.4.volume",
+"AO24",
+"numero",
+"resultado"
+],
+[
+"equipavel.4.grau",
+"AP24",
+"texto",
+"entrada"
+],
+[
+"equipavel.4.estigma",
+"AR24",
+"texto",
+"entrada"
+],
+[
+"equipavel.4.desgaste",
+"AU24",
+"texto",
+"entrada"
+],
+[
+"equipavel.5.nome",
+"AA25",
+"texto",
+"entrada"
+],
+[
+"equipavel.5.quantidade",
+"AD25",
+"numero",
+"entrada"
+],
+[
+"equipavel.5.categoria",
+"AF25",
+"texto",
+"resultado"
+],
+[
+"equipavel.5.maos",
+"AH25",
+"texto",
+"resultado"
+],
+[
+"equipavel.5.dado",
+"AI25",
+"texto",
+"resultado"
+],
+[
+"equipavel.5.propriedades",
+"AJ25",
+"texto",
+"resultado"
+],
+[
+"equipavel.5.forca",
+"AN25",
+"texto",
+"resultado"
+],
+[
+"equipavel.5.volume",
+"AO25",
+"numero",
+"resultado"
+],
+[
+"equipavel.5.grau",
+"AP25",
+"texto",
+"entrada"
+],
+[
+"equipavel.5.estigma",
+"AR25",
+"texto",
+"entrada"
+],
+[
+"equipavel.5.desgaste",
+"AU25",
+"texto",
+"entrada"
+],
+[
+"equipavel.6.nome",
+"AA26",
+"texto",
+"entrada"
+],
+[
+"equipavel.6.quantidade",
+"AD26",
+"numero",
+"entrada"
+],
+[
+"equipavel.6.categoria",
+"AF26",
+"texto",
+"resultado"
+],
+[
+"equipavel.6.maos",
+"AH26",
+"texto",
+"resultado"
+],
+[
+"equipavel.6.dado",
+"AI26",
+"texto",
+"resultado"
+],
+[
+"equipavel.6.propriedades",
+"AJ26",
+"texto",
+"resultado"
+],
+[
+"equipavel.6.forca",
+"AN26",
+"texto",
+"resultado"
+],
+[
+"equipavel.6.volume",
+"AO26",
+"numero",
+"resultado"
+],
+[
+"equipavel.6.grau",
+"AP26",
+"texto",
+"entrada"
+],
+[
+"equipavel.6.estigma",
+"AR26",
+"texto",
+"entrada"
+],
+[
+"equipavel.6.desgaste",
+"AU26",
+"texto",
+"entrada"
+],
+[
+"equipavel.7.nome",
+"AA27",
+"texto",
+"entrada"
+],
+[
+"equipavel.7.quantidade",
+"AD27",
+"numero",
+"entrada"
+],
+[
+"equipavel.7.categoria",
+"AF27",
+"texto",
+"resultado"
+],
+[
+"equipavel.7.maos",
+"AH27",
+"texto",
+"resultado"
+],
+[
+"equipavel.7.dado",
+"AI27",
+"texto",
+"resultado"
+],
+[
+"equipavel.7.propriedades",
+"AJ27",
+"texto",
+"resultado"
+],
+[
+"equipavel.7.forca",
+"AN27",
+"texto",
+"resultado"
+],
+[
+"equipavel.7.volume",
+"AO27",
+"numero",
+"resultado"
+],
+[
+"equipavel.7.grau",
+"AP27",
+"texto",
+"entrada"
+],
+[
+"equipavel.7.estigma",
+"AR27",
+"texto",
+"entrada"
+],
+[
+"equipavel.7.desgaste",
+"AU27",
+"texto",
+"entrada"
+],
+[
+"equipavel.8.nome",
+"AA28",
+"texto",
+"entrada"
+],
+[
+"equipavel.8.quantidade",
+"AD28",
+"numero",
+"entrada"
+],
+[
+"equipavel.8.categoria",
+"AF28",
+"texto",
+"resultado"
+],
+[
+"equipavel.8.maos",
+"AH28",
+"texto",
+"resultado"
+],
+[
+"equipavel.8.dado",
+"AI28",
+"texto",
+"resultado"
+],
+[
+"equipavel.8.propriedades",
+"AJ28",
+"texto",
+"resultado"
+],
+[
+"equipavel.8.forca",
+"AN28",
+"texto",
+"resultado"
+],
+[
+"equipavel.8.volume",
+"AO28",
+"numero",
+"resultado"
+],
+[
+"equipavel.8.grau",
+"AP28",
+"texto",
+"entrada"
+],
+[
+"equipavel.8.estigma",
+"AR28",
+"texto",
+"entrada"
+],
+[
+"equipavel.8.desgaste",
+"AU28",
+"texto",
+"entrada"
+]
+],
+"provas": {
+"AA20": "Equipável",
+"AD20": "Quantidade",
+"AF20": "Categoria",
+"AH20": "Mãos",
+"AI20": "Dado",
+"AJ20": "Propriedades",
+"AN20": "Força",
+"AO20": "Volume",
+"AP20": "Grau",
+"AR20": "Estigma",
+"AU20": "Desgaste",
+"AA29": "Equipáveis de escrita livre"
+},
+"copias": [
+{
+"prefixo": "",
+"bloco": "equipáveis",
+"n": "",
+"dl": 0,
+"dc": 0
+}
+]
+},
+{
+"nome": "equipaveis_livres",
+"aba": "pessoal",
+"campos": [
+[
+"equipavel_livre.1.nome",
+"AA30",
+"texto",
+"entrada"
+],
+[
+"equipavel_livre.1.quantidade",
+"AD30",
+"numero",
+"entrada"
+],
+[
+"equipavel_livre.1.categoria",
+"AF30",
+"texto",
+"entrada"
+],
+[
+"equipavel_livre.1.maos",
+"AH30",
+"texto",
+"entrada"
+],
+[
+"equipavel_livre.1.dado",
+"AI30",
+"texto",
+"entrada"
+],
+[
+"equipavel_livre.1.propriedades",
+"AJ30",
+"texto",
+"entrada"
+],
+[
+"equipavel_livre.1.forca",
+"AN30",
+"texto",
+"entrada"
+],
+[
+"equipavel_livre.1.volume",
+"AO30",
+"numero",
+"entrada"
+],
+[
+"equipavel_livre.1.grau",
+"AP30",
+"texto",
+"entrada"
+],
+[
+"equipavel_livre.1.estigma",
+"AR30",
+"texto",
+"entrada"
+],
+[
+"equipavel_livre.1.desgaste",
+"AU30",
+"texto",
+"entrada"
+],
+[
+"equipavel_livre.2.nome",
+"AA31",
+"texto",
+"entrada"
+],
+[
+"equipavel_livre.2.quantidade",
+"AD31",
+"numero",
+"entrada"
+],
+[
+"equipavel_livre.2.categoria",
+"AF31",
+"texto",
+"entrada"
+],
+[
+"equipavel_livre.2.maos",
+"AH31",
+"texto",
+"entrada"
+],
+[
+"equipavel_livre.2.dado",
+"AI31",
+"texto",
+"entrada"
+],
+[
+"equipavel_livre.2.propriedades",
+"AJ31",
+"texto",
+"entrada"
+],
+[
+"equipavel_livre.2.forca",
+"AN31",
+"texto",
+"entrada"
+],
+[
+"equipavel_livre.2.volume",
+"AO31",
+"numero",
+"entrada"
+],
+[
+"equipavel_livre.2.grau",
+"AP31",
+"texto",
+"entrada"
+],
+[
+"equipavel_livre.2.estigma",
+"AR31",
+"texto",
+"entrada"
+],
+[
+"equipavel_livre.2.desgaste",
+"AU31",
+"texto",
+"entrada"
+],
+[
+"equipavel_livre.3.nome",
+"AA32",
+"texto",
+"entrada"
+],
+[
+"equipavel_livre.3.quantidade",
+"AD32",
+"numero",
+"entrada"
+],
+[
+"equipavel_livre.3.categoria",
+"AF32",
+"texto",
+"entrada"
+],
+[
+"equipavel_livre.3.maos",
+"AH32",
+"texto",
+"entrada"
+],
+[
+"equipavel_livre.3.dado",
+"AI32",
+"texto",
+"entrada"
+],
+[
+"equipavel_livre.3.propriedades",
+"AJ32",
+"texto",
+"entrada"
+],
+[
+"equipavel_livre.3.forca",
+"AN32",
+"texto",
+"entrada"
+],
+[
+"equipavel_livre.3.volume",
+"AO32",
+"numero",
+"entrada"
+],
+[
+"equipavel_livre.3.grau",
+"AP32",
+"texto",
+"entrada"
+],
+[
+"equipavel_livre.3.estigma",
+"AR32",
+"texto",
+"entrada"
+],
+[
+"equipavel_livre.3.desgaste",
+"AU32",
+"texto",
+"entrada"
+],
+[
+"equipavel_livre.4.nome",
+"AA33",
+"texto",
+"entrada"
+],
+[
+"equipavel_livre.4.quantidade",
+"AD33",
+"numero",
+"entrada"
+],
+[
+"equipavel_livre.4.categoria",
+"AF33",
+"texto",
+"entrada"
+],
+[
+"equipavel_livre.4.maos",
+"AH33",
+"texto",
+"entrada"
+],
+[
+"equipavel_livre.4.dado",
+"AI33",
+"texto",
+"entrada"
+],
+[
+"equipavel_livre.4.propriedades",
+"AJ33",
+"texto",
+"entrada"
+],
+[
+"equipavel_livre.4.forca",
+"AN33",
+"texto",
+"entrada"
+],
+[
+"equipavel_livre.4.volume",
+"AO33",
+"numero",
+"entrada"
+],
+[
+"equipavel_livre.4.grau",
+"AP33",
+"texto",
+"entrada"
+],
+[
+"equipavel_livre.4.estigma",
+"AR33",
+"texto",
+"entrada"
+],
+[
+"equipavel_livre.4.desgaste",
+"AU33",
+"texto",
+"entrada"
+],
+[
+"equipavel_livre.5.nome",
+"AA34",
+"texto",
+"entrada"
+],
+[
+"equipavel_livre.5.quantidade",
+"AD34",
+"numero",
+"entrada"
+],
+[
+"equipavel_livre.5.categoria",
+"AF34",
+"texto",
+"entrada"
+],
+[
+"equipavel_livre.5.maos",
+"AH34",
+"texto",
+"entrada"
+],
+[
+"equipavel_livre.5.dado",
+"AI34",
+"texto",
+"entrada"
+],
+[
+"equipavel_livre.5.propriedades",
+"AJ34",
+"texto",
+"entrada"
+],
+[
+"equipavel_livre.5.forca",
+"AN34",
+"texto",
+"entrada"
+],
+[
+"equipavel_livre.5.volume",
+"AO34",
+"numero",
+"entrada"
+],
+[
+"equipavel_livre.5.grau",
+"AP34",
+"texto",
+"entrada"
+],
+[
+"equipavel_livre.5.estigma",
+"AR34",
+"texto",
+"entrada"
+],
+[
+"equipavel_livre.5.desgaste",
+"AU34",
+"texto",
+"entrada"
+],
+[
+"equipavel_livre.6.nome",
+"AA35",
+"texto",
+"entrada"
+],
+[
+"equipavel_livre.6.quantidade",
+"AD35",
+"numero",
+"entrada"
+],
+[
+"equipavel_livre.6.categoria",
+"AF35",
+"texto",
+"entrada"
+],
+[
+"equipavel_livre.6.maos",
+"AH35",
+"texto",
+"entrada"
+],
+[
+"equipavel_livre.6.dado",
+"AI35",
+"texto",
+"entrada"
+],
+[
+"equipavel_livre.6.propriedades",
+"AJ35",
+"texto",
+"entrada"
+],
+[
+"equipavel_livre.6.forca",
+"AN35",
+"texto",
+"entrada"
+],
+[
+"equipavel_livre.6.volume",
+"AO35",
+"numero",
+"entrada"
+],
+[
+"equipavel_livre.6.grau",
+"AP35",
+"texto",
+"entrada"
+],
+[
+"equipavel_livre.6.estigma",
+"AR35",
+"texto",
+"entrada"
+],
+[
+"equipavel_livre.6.desgaste",
+"AU35",
+"texto",
+"entrada"
+]
+],
+"provas": {
+"AA20": "Equipável",
+"AD20": "Quantidade",
+"AF20": "Categoria",
+"AH20": "Mãos",
+"AI20": "Dado",
+"AJ20": "Propriedades",
+"AN20": "Força",
+"AO20": "Volume",
+"AP20": "Grau",
+"AR20": "Estigma",
+"AU20": "Desgaste",
+"AA29": "Equipáveis de escrita livre",
+"AA36": "Ler propriedades"
+},
+"copias": [
+{
+"prefixo": "",
+"bloco": "equipáveis livres",
+"n": "",
+"dl": 0,
+"dc": 0
+}
+]
+},
+{
+"nome": "itens",
+"aba": "pessoal",
+"campos": [
+[
+"item.1.nome",
+"AA54",
+"texto",
+"entrada"
+],
+[
+"item.1.quantidade",
+"AE54",
+"inteiro",
+"entrada"
+],
+[
+"item.1.volume",
+"AF54",
+"numero",
+"resultado"
+],
+[
+"item.2.nome",
+"AA55",
+"texto",
+"entrada"
+],
+[
+"item.2.quantidade",
+"AE55",
+"inteiro",
+"entrada"
+],
+[
+"item.2.volume",
+"AF55",
+"numero",
+"resultado"
+],
+[
+"item.3.nome",
+"AA56",
+"texto",
+"entrada"
+],
+[
+"item.3.quantidade",
+"AE56",
+"inteiro",
+"entrada"
+],
+[
+"item.3.volume",
+"AF56",
+"numero",
+"resultado"
+],
+[
+"item.4.nome",
+"AA57",
+"texto",
+"entrada"
+],
+[
+"item.4.quantidade",
+"AE57",
+"inteiro",
+"entrada"
+],
+[
+"item.4.volume",
+"AF57",
+"numero",
+"resultado"
+],
+[
+"item.5.nome",
+"AA58",
+"texto",
+"entrada"
+],
+[
+"item.5.quantidade",
+"AE58",
+"inteiro",
+"entrada"
+],
+[
+"item.5.volume",
+"AF58",
+"numero",
+"resultado"
+],
+[
+"item.6.nome",
+"AA59",
+"texto",
+"entrada"
+],
+[
+"item.6.quantidade",
+"AE59",
+"inteiro",
+"entrada"
+],
+[
+"item.6.volume",
+"AF59",
+"numero",
+"resultado"
+],
+[
+"item.7.nome",
+"AA60",
+"texto",
+"entrada"
+],
+[
+"item.7.quantidade",
+"AE60",
+"inteiro",
+"entrada"
+],
+[
+"item.7.volume",
+"AF60",
+"numero",
+"resultado"
+],
+[
+"item.8.nome",
+"AA61",
+"texto",
+"entrada"
+],
+[
+"item.8.quantidade",
+"AE61",
+"inteiro",
+"entrada"
+],
+[
+"item.8.volume",
+"AF61",
+"numero",
+"resultado"
+],
+[
+"item.9.nome",
+"AA62",
+"texto",
+"entrada"
+],
+[
+"item.9.quantidade",
+"AE62",
+"inteiro",
+"entrada"
+],
+[
+"item.9.volume",
+"AF62",
+"numero",
+"resultado"
+],
+[
+"item.10.nome",
+"AA63",
+"texto",
+"entrada"
+],
+[
+"item.10.quantidade",
+"AE63",
+"inteiro",
+"entrada"
+],
+[
+"item.10.volume",
+"AF63",
+"numero",
+"resultado"
+],
+[
+"item.11.nome",
+"AA64",
+"texto",
+"entrada"
+],
+[
+"item.11.quantidade",
+"AE64",
+"inteiro",
+"entrada"
+],
+[
+"item.11.volume",
+"AF64",
+"numero",
+"resultado"
+],
+[
+"item.12.nome",
+"AA65",
+"texto",
+"entrada"
+],
+[
+"item.12.quantidade",
+"AE65",
+"inteiro",
+"entrada"
+],
+[
+"item.12.volume",
+"AF65",
+"numero",
+"resultado"
+]
+],
+"provas": {
+"AB52": "Itens do catálogo",
+"AJ52": "Itens de escrita livre",
+"AA53": "Item",
+"AE53": "Quantidade",
+"AF53": "Volume",
+"AI53": "Item ou descrição",
+"AM53": "Quantidade",
+"AN53": "Volume por unidade",
+"AP53": "Item ou descrição",
+"AT53": "Quantidade",
+"AU53": "Volume por unidade",
+"C56": "Ofício de reparo",
+"D59": "Marcante",
+"D83": "Menor 1"
+},
+"copias": [
+{
+"prefixo": "",
+"bloco": "itens",
+"n": "",
+"dl": 0,
+"dc": 0
+}
+]
+},
+{
+"nome": "itens_livres",
+"aba": "pessoal",
+"campos": [
+[
+"item_livre.1.nome",
+"AI54",
+"texto",
+"entrada"
+],
+[
+"item_livre.1.quantidade",
+"AM54",
+"inteiro",
+"entrada"
+],
+[
+"item_livre.1.volume",
+"AN54",
+"numero",
+"entrada"
+],
+[
+"item_livre.2.nome",
+"AI55",
+"texto",
+"entrada"
+],
+[
+"item_livre.2.quantidade",
+"AM55",
+"inteiro",
+"entrada"
+],
+[
+"item_livre.2.volume",
+"AN55",
+"numero",
+"entrada"
+],
+[
+"item_livre.3.nome",
+"AI56",
+"texto",
+"entrada"
+],
+[
+"item_livre.3.quantidade",
+"AM56",
+"inteiro",
+"entrada"
+],
+[
+"item_livre.3.volume",
+"AN56",
+"numero",
+"entrada"
+],
+[
+"item_livre.4.nome",
+"AI57",
+"texto",
+"entrada"
+],
+[
+"item_livre.4.quantidade",
+"AM57",
+"inteiro",
+"entrada"
+],
+[
+"item_livre.4.volume",
+"AN57",
+"numero",
+"entrada"
+],
+[
+"item_livre.5.nome",
+"AI58",
+"texto",
+"entrada"
+],
+[
+"item_livre.5.quantidade",
+"AM58",
+"inteiro",
+"entrada"
+],
+[
+"item_livre.5.volume",
+"AN58",
+"numero",
+"entrada"
+],
+[
+"item_livre.6.nome",
+"AI59",
+"texto",
+"entrada"
+],
+[
+"item_livre.6.quantidade",
+"AM59",
+"inteiro",
+"entrada"
+],
+[
+"item_livre.6.volume",
+"AN59",
+"numero",
+"entrada"
+],
+[
+"item_livre.7.nome",
+"AI60",
+"texto",
+"entrada"
+],
+[
+"item_livre.7.quantidade",
+"AM60",
+"inteiro",
+"entrada"
+],
+[
+"item_livre.7.volume",
+"AN60",
+"numero",
+"entrada"
+],
+[
+"item_livre.8.nome",
+"AI61",
+"texto",
+"entrada"
+],
+[
+"item_livre.8.quantidade",
+"AM61",
+"inteiro",
+"entrada"
+],
+[
+"item_livre.8.volume",
+"AN61",
+"numero",
+"entrada"
+],
+[
+"item_livre.9.nome",
+"AI62",
+"texto",
+"entrada"
+],
+[
+"item_livre.9.quantidade",
+"AM62",
+"inteiro",
+"entrada"
+],
+[
+"item_livre.9.volume",
+"AN62",
+"numero",
+"entrada"
+],
+[
+"item_livre.10.nome",
+"AI63",
+"texto",
+"entrada"
+],
+[
+"item_livre.10.quantidade",
+"AM63",
+"inteiro",
+"entrada"
+],
+[
+"item_livre.10.volume",
+"AN63",
+"numero",
+"entrada"
+],
+[
+"item_livre.11.nome",
+"AP54",
+"texto",
+"entrada"
+],
+[
+"item_livre.11.quantidade",
+"AT54",
+"inteiro",
+"entrada"
+],
+[
+"item_livre.11.volume",
+"AU54",
+"numero",
+"entrada"
+],
+[
+"item_livre.12.nome",
+"AP55",
+"texto",
+"entrada"
+],
+[
+"item_livre.12.quantidade",
+"AT55",
+"inteiro",
+"entrada"
+],
+[
+"item_livre.12.volume",
+"AU55",
+"numero",
+"entrada"
+],
+[
+"item_livre.13.nome",
+"AP56",
+"texto",
+"entrada"
+],
+[
+"item_livre.13.quantidade",
+"AT56",
+"inteiro",
+"entrada"
+],
+[
+"item_livre.13.volume",
+"AU56",
+"numero",
+"entrada"
+],
+[
+"item_livre.14.nome",
+"AP57",
+"texto",
+"entrada"
+],
+[
+"item_livre.14.quantidade",
+"AT57",
+"inteiro",
+"entrada"
+],
+[
+"item_livre.14.volume",
+"AU57",
+"numero",
+"entrada"
+],
+[
+"item_livre.15.nome",
+"AP58",
+"texto",
+"entrada"
+],
+[
+"item_livre.15.quantidade",
+"AT58",
+"inteiro",
+"entrada"
+],
+[
+"item_livre.15.volume",
+"AU58",
+"numero",
+"entrada"
+],
+[
+"item_livre.16.nome",
+"AP59",
+"texto",
+"entrada"
+],
+[
+"item_livre.16.quantidade",
+"AT59",
+"inteiro",
+"entrada"
+],
+[
+"item_livre.16.volume",
+"AU59",
+"numero",
+"entrada"
+],
+[
+"item_livre.17.nome",
+"AP60",
+"texto",
+"entrada"
+],
+[
+"item_livre.17.quantidade",
+"AT60",
+"inteiro",
+"entrada"
+],
+[
+"item_livre.17.volume",
+"AU60",
+"numero",
+"entrada"
+],
+[
+"item_livre.18.nome",
+"AP61",
+"texto",
+"entrada"
+],
+[
+"item_livre.18.quantidade",
+"AT61",
+"inteiro",
+"entrada"
+],
+[
+"item_livre.18.volume",
+"AU61",
+"numero",
+"entrada"
+],
+[
+"item_livre.19.nome",
+"AP62",
+"texto",
+"entrada"
+],
+[
+"item_livre.19.quantidade",
+"AT62",
+"inteiro",
+"entrada"
+],
+[
+"item_livre.19.volume",
+"AU62",
+"numero",
+"entrada"
+],
+[
+"item_livre.20.nome",
+"AP63",
+"texto",
+"entrada"
+],
+[
+"item_livre.20.quantidade",
+"AT63",
+"inteiro",
+"entrada"
+],
+[
+"item_livre.20.volume",
+"AU63",
+"numero",
+"entrada"
+]
+],
+"provas": {
+"AB52": "Itens do catálogo",
+"AJ52": "Itens de escrita livre",
+"AA53": "Item",
+"AE53": "Quantidade",
+"AF53": "Volume",
+"AI53": "Item ou descrição",
+"AM53": "Quantidade",
+"AN53": "Volume por unidade",
+"AP53": "Item ou descrição",
+"AT53": "Quantidade",
+"AU53": "Volume por unidade",
+"C56": "Ofício de reparo",
+"D59": "Marcante",
+"D83": "Menor 1"
+},
+"copias": [
+{
+"prefixo": "",
+"bloco": "itens livres",
+"n": "",
+"dl": 0,
+"dc": 0
+}
+]
+},
+{
+"nome": "identidade_pessoal",
+"aba": "pessoal",
+"campos": [
+[
+"pessoal.idade",
+"J11",
+"texto",
+"entrada"
+],
+[
+"pessoal.altura",
+"O11",
+"texto",
+"entrada"
+],
+[
+"pessoal.genero",
+"T11",
+"texto",
+"entrada"
+],
+[
+"pessoal.olhos",
+"J15",
+"texto",
+"entrada"
+],
+[
+"pessoal.cabelo",
+"O15",
+"texto",
+"entrada"
+],
+[
+"pessoal.pele",
+"T15",
+"texto",
+"entrada"
+],
+[
+"pessoal.traco",
+"J18",
+"texto",
+"entrada"
+],
+[
+"pessoal.aparencia",
+"C22",
+"texto",
+"entrada"
+],
+[
+"pessoal.cicatrizes",
+"N22",
+"texto",
+"entrada"
+],
+[
+"pessoal.personalidade",
+"C27",
+"texto",
+"entrada"
+],
+[
+"pessoal.lacos",
+"N27",
+"texto",
+"entrada"
+],
+[
+"pessoal.historia",
+"C36",
+"texto",
+"entrada"
+],
+[
+"pessoal.legados",
+"C46",
+"texto",
+"entrada"
+]
+],
+"provas": {
+"J10": "Idade",
+"O10": "Altura",
+"T10": "Gênero",
+"J14": "Olhos",
+"O14": "Cabelo",
+"T14": "Pele",
+"J17": "Traço",
+"D21": "Aparência",
+"O21": "Cicatrizes",
+"D26": "Personalidade",
+"O26": "Laços e anotações",
+"D35": "História",
+"D45": "Legados de história",
+"C52": "Origem"
+},
+"copias": [
+{
+"prefixo": "",
+"bloco": "identidade",
+"n": "",
+"dl": 0,
+"dc": 0
+}
+]
+},
+{
+"nome": "missoes",
+"aba": "missoes",
+"campos": [
+[
+"1.nome",
+"C9",
+"texto",
+"entrada"
+],
+[
+"1.tipo",
+"E9",
+"texto",
+"entrada"
+],
+[
+"1.adicional",
+"F9",
+"texto",
+"entrada"
+],
+[
+"1.desconto",
+"G9",
+"texto",
+"entrada"
+],
+[
+"1.xp",
+"H9",
+"inteiro",
+"resultado"
+],
+[
+"1.data",
+"S9",
+"texto",
+"entrada"
+],
+[
+"2.nome",
+"C10",
+"texto",
+"entrada"
+],
+[
+"2.tipo",
+"E10",
+"texto",
+"entrada"
+],
+[
+"2.adicional",
+"F10",
+"texto",
+"entrada"
+],
+[
+"2.desconto",
+"G10",
+"texto",
+"entrada"
+],
+[
+"2.xp",
+"H10",
+"inteiro",
+"resultado"
+],
+[
+"2.data",
+"S10",
+"texto",
+"entrada"
+],
+[
+"3.nome",
+"C11",
+"texto",
+"entrada"
+],
+[
+"3.tipo",
+"E11",
+"texto",
+"entrada"
+],
+[
+"3.adicional",
+"F11",
+"texto",
+"entrada"
+],
+[
+"3.desconto",
+"G11",
+"texto",
+"entrada"
+],
+[
+"3.xp",
+"H11",
+"inteiro",
+"resultado"
+],
+[
+"3.data",
+"S11",
+"texto",
+"entrada"
+],
+[
+"4.nome",
+"C12",
+"texto",
+"entrada"
+],
+[
+"4.tipo",
+"E12",
+"texto",
+"entrada"
+],
+[
+"4.adicional",
+"F12",
+"texto",
+"entrada"
+],
+[
+"4.desconto",
+"G12",
+"texto",
+"entrada"
+],
+[
+"4.xp",
+"H12",
+"inteiro",
+"resultado"
+],
+[
+"4.data",
+"S12",
+"texto",
+"entrada"
+],
+[
+"5.nome",
+"C13",
+"texto",
+"entrada"
+],
+[
+"5.tipo",
+"E13",
+"texto",
+"entrada"
+],
+[
+"5.adicional",
+"F13",
+"texto",
+"entrada"
+],
+[
+"5.desconto",
+"G13",
+"texto",
+"entrada"
+],
+[
+"5.xp",
+"H13",
+"inteiro",
+"resultado"
+],
+[
+"5.data",
+"S13",
+"texto",
+"entrada"
+],
+[
+"6.nome",
+"C14",
+"texto",
+"entrada"
+],
+[
+"6.tipo",
+"E14",
+"texto",
+"entrada"
+],
+[
+"6.adicional",
+"F14",
+"texto",
+"entrada"
+],
+[
+"6.desconto",
+"G14",
+"texto",
+"entrada"
+],
+[
+"6.xp",
+"H14",
+"inteiro",
+"resultado"
+],
+[
+"6.data",
+"S14",
+"texto",
+"entrada"
+],
+[
+"7.nome",
+"C15",
+"texto",
+"entrada"
+],
+[
+"7.tipo",
+"E15",
+"texto",
+"entrada"
+],
+[
+"7.adicional",
+"F15",
+"texto",
+"entrada"
+],
+[
+"7.desconto",
+"G15",
+"texto",
+"entrada"
+],
+[
+"7.xp",
+"H15",
+"inteiro",
+"resultado"
+],
+[
+"7.data",
+"S15",
+"texto",
+"entrada"
+],
+[
+"8.nome",
+"C16",
+"texto",
+"entrada"
+],
+[
+"8.tipo",
+"E16",
+"texto",
+"entrada"
+],
+[
+"8.adicional",
+"F16",
+"texto",
+"entrada"
+],
+[
+"8.desconto",
+"G16",
+"texto",
+"entrada"
+],
+[
+"8.xp",
+"H16",
+"inteiro",
+"resultado"
+],
+[
+"8.data",
+"S16",
+"texto",
+"entrada"
+],
+[
+"9.nome",
+"C17",
+"texto",
+"entrada"
+],
+[
+"9.tipo",
+"E17",
+"texto",
+"entrada"
+],
+[
+"9.adicional",
+"F17",
+"texto",
+"entrada"
+],
+[
+"9.desconto",
+"G17",
+"texto",
+"entrada"
+],
+[
+"9.xp",
+"H17",
+"inteiro",
+"resultado"
+],
+[
+"9.data",
+"S17",
+"texto",
+"entrada"
+],
+[
+"10.nome",
+"C18",
+"texto",
+"entrada"
+],
+[
+"10.tipo",
+"E18",
+"texto",
+"entrada"
+],
+[
+"10.adicional",
+"F18",
+"texto",
+"entrada"
+],
+[
+"10.desconto",
+"G18",
+"texto",
+"entrada"
+],
+[
+"10.xp",
+"H18",
+"inteiro",
+"resultado"
+],
+[
+"10.data",
+"S18",
+"texto",
+"entrada"
+],
+[
+"11.nome",
+"C19",
+"texto",
+"entrada"
+],
+[
+"11.tipo",
+"E19",
+"texto",
+"entrada"
+],
+[
+"11.adicional",
+"F19",
+"texto",
+"entrada"
+],
+[
+"11.desconto",
+"G19",
+"texto",
+"entrada"
+],
+[
+"11.xp",
+"H19",
+"inteiro",
+"resultado"
+],
+[
+"11.data",
+"S19",
+"texto",
+"entrada"
+],
+[
+"12.nome",
+"C20",
+"texto",
+"entrada"
+],
+[
+"12.tipo",
+"E20",
+"texto",
+"entrada"
+],
+[
+"12.adicional",
+"F20",
+"texto",
+"entrada"
+],
+[
+"12.desconto",
+"G20",
+"texto",
+"entrada"
+],
+[
+"12.xp",
+"H20",
+"inteiro",
+"resultado"
+],
+[
+"12.data",
+"S20",
+"texto",
+"entrada"
+],
+[
+"13.nome",
+"C21",
+"texto",
+"entrada"
+],
+[
+"13.tipo",
+"E21",
+"texto",
+"entrada"
+],
+[
+"13.adicional",
+"F21",
+"texto",
+"entrada"
+],
+[
+"13.desconto",
+"G21",
+"texto",
+"entrada"
+],
+[
+"13.xp",
+"H21",
+"inteiro",
+"resultado"
+],
+[
+"13.data",
+"S21",
+"texto",
+"entrada"
+],
+[
+"14.nome",
+"C22",
+"texto",
+"entrada"
+],
+[
+"14.tipo",
+"E22",
+"texto",
+"entrada"
+],
+[
+"14.adicional",
+"F22",
+"texto",
+"entrada"
+],
+[
+"14.desconto",
+"G22",
+"texto",
+"entrada"
+],
+[
+"14.xp",
+"H22",
+"inteiro",
+"resultado"
+],
+[
+"14.data",
+"S22",
+"texto",
+"entrada"
+],
+[
+"15.nome",
+"C23",
+"texto",
+"entrada"
+],
+[
+"15.tipo",
+"E23",
+"texto",
+"entrada"
+],
+[
+"15.adicional",
+"F23",
+"texto",
+"entrada"
+],
+[
+"15.desconto",
+"G23",
+"texto",
+"entrada"
+],
+[
+"15.xp",
+"H23",
+"inteiro",
+"resultado"
+],
+[
+"15.data",
+"S23",
+"texto",
+"entrada"
+],
+[
+"16.nome",
+"C24",
+"texto",
+"entrada"
+],
+[
+"16.tipo",
+"E24",
+"texto",
+"entrada"
+],
+[
+"16.adicional",
+"F24",
+"texto",
+"entrada"
+],
+[
+"16.desconto",
+"G24",
+"texto",
+"entrada"
+],
+[
+"16.xp",
+"H24",
+"inteiro",
+"resultado"
+],
+[
+"16.data",
+"S24",
+"texto",
+"entrada"
+],
+[
+"17.nome",
+"C25",
+"texto",
+"entrada"
+],
+[
+"17.tipo",
+"E25",
+"texto",
+"entrada"
+],
+[
+"17.adicional",
+"F25",
+"texto",
+"entrada"
+],
+[
+"17.desconto",
+"G25",
+"texto",
+"entrada"
+],
+[
+"17.xp",
+"H25",
+"inteiro",
+"resultado"
+],
+[
+"17.data",
+"S25",
+"texto",
+"entrada"
+],
+[
+"18.nome",
+"C26",
+"texto",
+"entrada"
+],
+[
+"18.tipo",
+"E26",
+"texto",
+"entrada"
+],
+[
+"18.adicional",
+"F26",
+"texto",
+"entrada"
+],
+[
+"18.desconto",
+"G26",
+"texto",
+"entrada"
+],
+[
+"18.xp",
+"H26",
+"inteiro",
+"resultado"
+],
+[
+"18.data",
+"S26",
+"texto",
+"entrada"
+],
+[
+"19.nome",
+"C27",
+"texto",
+"entrada"
+],
+[
+"19.tipo",
+"E27",
+"texto",
+"entrada"
+],
+[
+"19.adicional",
+"F27",
+"texto",
+"entrada"
+],
+[
+"19.desconto",
+"G27",
+"texto",
+"entrada"
+],
+[
+"19.xp",
+"H27",
+"inteiro",
+"resultado"
+],
+[
+"19.data",
+"S27",
+"texto",
+"entrada"
+],
+[
+"20.nome",
+"C28",
+"texto",
+"entrada"
+],
+[
+"20.tipo",
+"E28",
+"texto",
+"entrada"
+],
+[
+"20.adicional",
+"F28",
+"texto",
+"entrada"
+],
+[
+"20.desconto",
+"G28",
+"texto",
+"entrada"
+],
+[
+"20.xp",
+"H28",
+"inteiro",
+"resultado"
+],
+[
+"20.data",
+"S28",
+"texto",
+"entrada"
+],
+[
+"21.nome",
+"C29",
+"texto",
+"entrada"
+],
+[
+"21.tipo",
+"E29",
+"texto",
+"entrada"
+],
+[
+"21.adicional",
+"F29",
+"texto",
+"entrada"
+],
+[
+"21.desconto",
+"G29",
+"texto",
+"entrada"
+],
+[
+"21.xp",
+"H29",
+"inteiro",
+"resultado"
+],
+[
+"21.data",
+"S29",
+"texto",
+"entrada"
+],
+[
+"22.nome",
+"C30",
+"texto",
+"entrada"
+],
+[
+"22.tipo",
+"E30",
+"texto",
+"entrada"
+],
+[
+"22.adicional",
+"F30",
+"texto",
+"entrada"
+],
+[
+"22.desconto",
+"G30",
+"texto",
+"entrada"
+],
+[
+"22.xp",
+"H30",
+"inteiro",
+"resultado"
+],
+[
+"22.data",
+"S30",
+"texto",
+"entrada"
+],
+[
+"23.nome",
+"C31",
+"texto",
+"entrada"
+],
+[
+"23.tipo",
+"E31",
+"texto",
+"entrada"
+],
+[
+"23.adicional",
+"F31",
+"texto",
+"entrada"
+],
+[
+"23.desconto",
+"G31",
+"texto",
+"entrada"
+],
+[
+"23.xp",
+"H31",
+"inteiro",
+"resultado"
+],
+[
+"23.data",
+"S31",
+"texto",
+"entrada"
+],
+[
+"24.nome",
+"C32",
+"texto",
+"entrada"
+],
+[
+"24.tipo",
+"E32",
+"texto",
+"entrada"
+],
+[
+"24.adicional",
+"F32",
+"texto",
+"entrada"
+],
+[
+"24.desconto",
+"G32",
+"texto",
+"entrada"
+],
+[
+"24.xp",
+"H32",
+"inteiro",
+"resultado"
+],
+[
+"24.data",
+"S32",
+"texto",
+"entrada"
+],
+[
+"25.nome",
+"C33",
+"texto",
+"entrada"
+],
+[
+"25.tipo",
+"E33",
+"texto",
+"entrada"
+],
+[
+"25.adicional",
+"F33",
+"texto",
+"entrada"
+],
+[
+"25.desconto",
+"G33",
+"texto",
+"entrada"
+],
+[
+"25.xp",
+"H33",
+"inteiro",
+"resultado"
+],
+[
+"25.data",
+"S33",
+"texto",
+"entrada"
+]
+],
+"provas": {
+"C8": "Missões {n}"
+},
+"copias": [
+{
+"prefixo": "missoes.1",
+"bloco": "missões 001–025",
+"n": "001–025",
+"dl": 0,
+"dc": 0,
+"provas": {
+"C7": "Missão",
+"E7": "Tipo de missão",
+"F7": "Adicional",
+"G7": "Desconto",
+"H7": "XP recebido",
+"S8": "Data · salário",
+"C34": "Missões 026–050"
+}
+},
+{
+"prefixo": "missoes.2",
+"bloco": "missões 026–050",
+"n": "026–050",
+"dl": 26,
+"dc": 0,
+"provas": {
+"C7": "Missão",
+"E7": "Tipo de missão",
+"F7": "Adicional",
+"G7": "Desconto",
+"H7": "XP recebido",
+"S8": "Data · salário",
+"C60": "Missões 051–075"
+}
+},
+{
+"prefixo": "missoes.3",
+"bloco": "missões 051–075",
+"n": "051–075",
+"dl": 52,
+"dc": 0,
+"provas": {
+"C7": "Missão",
+"E7": "Tipo de missão",
+"F7": "Adicional",
+"G7": "Desconto",
+"H7": "XP recebido",
+"S8": "Data · salário",
+"C86": "Missões 076–100"
+}
+},
+{
+"prefixo": "missoes.4",
+"bloco": "missões 076–100",
+"n": "076–100",
+"dl": 78,
+"dc": 0,
+"provas": {
+"C7": "Missão",
+"E7": "Tipo de missão",
+"F7": "Adicional",
+"G7": "Desconto",
+"H7": "XP recebido",
+"S8": "Data · salário",
+"C112": "Missões 101–125"
+}
+},
+{
+"prefixo": "missoes.5",
+"bloco": "missões 101–125",
+"n": "101–125",
+"dl": 104,
+"dc": 0,
+"provas": {
+"C7": "Missão",
+"E7": "Tipo de missão",
+"F7": "Adicional",
+"G7": "Desconto",
+"H7": "XP recebido",
+"S8": "Data · salário",
+"C138": "Missões 126–150"
+}
+},
+{
+"prefixo": "missoes.6",
+"bloco": "missões 126–150",
+"n": "126–150",
+"dl": 130,
+"dc": 0,
+"provas": {
+"C7": "Missão",
+"E7": "Tipo de missão",
+"F7": "Adicional",
+"G7": "Desconto",
+"H7": "XP recebido",
+"S8": "Data · salário",
+"C164": "Missões 151–175"
+}
+},
+{
+"prefixo": "missoes.7",
+"bloco": "missões 151–175",
+"n": "151–175",
+"dl": 156,
+"dc": 0,
+"provas": {
+"C7": "Missão",
+"E7": "Tipo de missão",
+"F7": "Adicional",
+"G7": "Desconto",
+"H7": "XP recebido",
+"S8": "Data · salário",
+"C190": "Missões 176–200"
+}
+},
+{
+"prefixo": "missoes.8",
+"bloco": "missões 176–200",
+"n": "176–200",
+"dl": 182,
+"dc": 0,
+"provas": {
+"C7": "Missão",
+"E7": "Tipo de missão",
+"F7": "Adicional",
+"G7": "Desconto",
+"H7": "XP recebido",
+"S8": "Data · salário",
+"C216": "Missões 201–225"
+}
+},
+{
+"prefixo": "missoes.9",
+"bloco": "missões 201–225",
+"n": "201–225",
+"dl": 208,
+"dc": 0,
+"provas": {
+"C7": "Missão",
+"E7": "Tipo de missão",
+"F7": "Adicional",
+"G7": "Desconto",
+"H7": "XP recebido",
+"S8": "Data · salário",
+"C242": "Missões 226–250"
+}
+},
+{
+"prefixo": "missoes.10",
+"bloco": "missões 226–250",
+"n": "226–250",
+"dl": 234,
+"dc": 0,
+"provas": {
+"C7": "Missão",
+"E7": "Tipo de missão",
+"F7": "Adicional",
+"G7": "Desconto",
+"H7": "XP recebido",
+"S8": "Data · salário",
+"C268": "Missões 251–275"
+}
+},
+{
+"prefixo": "missoes.11",
+"bloco": "missões 251–275",
+"n": "251–275",
+"dl": 260,
+"dc": 0,
+"provas": {
+"C7": "Missão",
+"E7": "Tipo de missão",
+"F7": "Adicional",
+"G7": "Desconto",
+"H7": "XP recebido",
+"S8": "Data · salário",
+"C294": "Missões 276–300"
+}
+},
+{
+"prefixo": "missoes.12",
+"bloco": "missões 276–300",
+"n": "276–300",
+"dl": 286,
+"dc": 0,
+"provas": {
+"C7": "Missão",
+"E7": "Tipo de missão",
+"F7": "Adicional",
+"G7": "Desconto",
+"H7": "XP recebido",
+"S8": "Data · salário",
+"C320": "Missões 301–325"
+}
+},
+{
+"prefixo": "missoes.13",
+"bloco": "missões 301–325",
+"n": "301–325",
+"dl": 312,
+"dc": 0,
+"provas": {
+"C7": "Missão",
+"E7": "Tipo de missão",
+"F7": "Adicional",
+"G7": "Desconto",
+"H7": "XP recebido",
+"S8": "Data · salário",
+"C346": "Missões 326–350"
+}
+},
+{
+"prefixo": "missoes.14",
+"bloco": "missões 326–350",
+"n": "326–350",
+"dl": 338,
+"dc": 0,
+"provas": {
+"C7": "Missão",
+"E7": "Tipo de missão",
+"F7": "Adicional",
+"G7": "Desconto",
+"H7": "XP recebido",
+"S8": "Data · salário",
+"C372": "Missões 351–375"
+}
+},
+{
+"prefixo": "missoes.15",
+"bloco": "missões 351–375",
+"n": "351–375",
+"dl": 364,
+"dc": 0,
+"provas": {
+"C7": "Missão",
+"E7": "Tipo de missão",
+"F7": "Adicional",
+"G7": "Desconto",
+"H7": "XP recebido",
+"S8": "Data · salário",
+"C398": "Missões 376–400"
+}
+},
+{
+"prefixo": "missoes.16",
+"bloco": "missões 376–400",
+"n": "376–400",
+"dl": 390,
+"dc": 0,
+"provas": {
+"C7": "Missão",
+"E7": "Tipo de missão",
+"F7": "Adicional",
+"G7": "Desconto",
+"H7": "XP recebido",
+"S8": "Data · salário",
+"C424": "Missões 401–425"
+}
+},
+{
+"prefixo": "missoes.17",
+"bloco": "missões 401–425",
+"n": "401–425",
+"dl": 416,
+"dc": 0,
+"provas": {
+"C7": "Missão",
+"E7": "Tipo de missão",
+"F7": "Adicional",
+"G7": "Desconto",
+"H7": "XP recebido",
+"S8": "Data · salário",
+"C450": "Missões 426–450"
+}
+},
+{
+"prefixo": "missoes.18",
+"bloco": "missões 426–450",
+"n": "426–450",
+"dl": 442,
+"dc": 0,
+"provas": {
+"C7": "Missão",
+"E7": "Tipo de missão",
+"F7": "Adicional",
+"G7": "Desconto",
+"H7": "XP recebido",
+"S8": "Data · salário",
+"C476": "Missões 451–475"
+}
+},
+{
+"prefixo": "missoes.19",
+"bloco": "missões 451–475",
+"n": "451–475",
+"dl": 468,
+"dc": 0,
+"provas": {
+"C7": "Missão",
+"E7": "Tipo de missão",
+"F7": "Adicional",
+"G7": "Desconto",
+"H7": "XP recebido",
+"S8": "Data · salário",
+"C502": "Missões 476–500"
+}
+},
+{
+"prefixo": "missoes.20",
+"bloco": "missões 476–500",
+"n": "476–500",
+"dl": 494,
+"dc": 0,
+"provas": {
+"C7": "Missão",
+"E7": "Tipo de missão",
+"F7": "Adicional",
+"G7": "Desconto",
+"H7": "XP recebido",
+"S8": "Data · salário",
+"B529": "◇"
+}
+}
+]
+},
+{
+"nome": "limiar",
+"aba": "missoes",
+"campos": [
+[
+"xp.falta",
+"G5",
+"texto",
+"aviso"
+],
+[
+"xp.feito",
+"H5",
+"caixa",
+"entrada"
+],
+[
+"xp.feito.missao",
+"S5",
+"inteiro",
+"entrada"
+]
+],
+"provas": {
+"C4": "XP anterior",
+"E4": "XP total",
+"F4": "Nível atual",
+"S4": "Feito · missão",
+"C6": "Caderno de campo"
+},
+"copias": [
+{
+"prefixo": "",
+"bloco": "xp",
+"n": "",
+"dl": 0,
+"dc": 0
+}
+]
+},
+{
+"nome": "efeitos",
+"aba": "configuracoes",
+"campos": [
+[
+"efeito.1.ligado",
+"C16",
+"caixa",
+"entrada"
+],
+[
+"efeito.1.caixa",
+"D16",
+"texto",
+"entrada"
+],
+[
+"efeito.1.como",
+"G16",
+"texto",
+"entrada"
+],
+[
+"efeito.1.valor",
+"I16",
+"numero",
+"entrada"
+],
+[
+"efeito.1.tipo_de_fonte",
+"L16",
+"texto",
+"entrada"
+],
+[
+"efeito.1.fonte",
+"N16",
+"texto",
+"entrada"
+],
+[
+"efeito.2.ligado",
+"C17",
+"caixa",
+"entrada"
+],
+[
+"efeito.2.caixa",
+"D17",
+"texto",
+"entrada"
+],
+[
+"efeito.2.como",
+"G17",
+"texto",
+"entrada"
+],
+[
+"efeito.2.valor",
+"I17",
+"numero",
+"entrada"
+],
+[
+"efeito.2.tipo_de_fonte",
+"L17",
+"texto",
+"entrada"
+],
+[
+"efeito.2.fonte",
+"N17",
+"texto",
+"entrada"
+],
+[
+"efeito.3.ligado",
+"C18",
+"caixa",
+"entrada"
+],
+[
+"efeito.3.caixa",
+"D18",
+"texto",
+"entrada"
+],
+[
+"efeito.3.como",
+"G18",
+"texto",
+"entrada"
+],
+[
+"efeito.3.valor",
+"I18",
+"numero",
+"entrada"
+],
+[
+"efeito.3.tipo_de_fonte",
+"L18",
+"texto",
+"entrada"
+],
+[
+"efeito.3.fonte",
+"N18",
+"texto",
+"entrada"
+],
+[
+"efeito.4.ligado",
+"C19",
+"caixa",
+"entrada"
+],
+[
+"efeito.4.caixa",
+"D19",
+"texto",
+"entrada"
+],
+[
+"efeito.4.como",
+"G19",
+"texto",
+"entrada"
+],
+[
+"efeito.4.valor",
+"I19",
+"numero",
+"entrada"
+],
+[
+"efeito.4.tipo_de_fonte",
+"L19",
+"texto",
+"entrada"
+],
+[
+"efeito.4.fonte",
+"N19",
+"texto",
+"entrada"
+],
+[
+"efeito.5.ligado",
+"C20",
+"caixa",
+"entrada"
+],
+[
+"efeito.5.caixa",
+"D20",
+"texto",
+"entrada"
+],
+[
+"efeito.5.como",
+"G20",
+"texto",
+"entrada"
+],
+[
+"efeito.5.valor",
+"I20",
+"numero",
+"entrada"
+],
+[
+"efeito.5.tipo_de_fonte",
+"L20",
+"texto",
+"entrada"
+],
+[
+"efeito.5.fonte",
+"N20",
+"texto",
+"entrada"
+],
+[
+"efeito.6.ligado",
+"C21",
+"caixa",
+"entrada"
+],
+[
+"efeito.6.caixa",
+"D21",
+"texto",
+"entrada"
+],
+[
+"efeito.6.como",
+"G21",
+"texto",
+"entrada"
+],
+[
+"efeito.6.valor",
+"I21",
+"numero",
+"entrada"
+],
+[
+"efeito.6.tipo_de_fonte",
+"L21",
+"texto",
+"entrada"
+],
+[
+"efeito.6.fonte",
+"N21",
+"texto",
+"entrada"
+],
+[
+"efeito.7.ligado",
+"C22",
+"caixa",
+"entrada"
+],
+[
+"efeito.7.caixa",
+"D22",
+"texto",
+"entrada"
+],
+[
+"efeito.7.como",
+"G22",
+"texto",
+"entrada"
+],
+[
+"efeito.7.valor",
+"I22",
+"numero",
+"entrada"
+],
+[
+"efeito.7.tipo_de_fonte",
+"L22",
+"texto",
+"entrada"
+],
+[
+"efeito.7.fonte",
+"N22",
+"texto",
+"entrada"
+],
+[
+"efeito.8.ligado",
+"C23",
+"caixa",
+"entrada"
+],
+[
+"efeito.8.caixa",
+"D23",
+"texto",
+"entrada"
+],
+[
+"efeito.8.como",
+"G23",
+"texto",
+"entrada"
+],
+[
+"efeito.8.valor",
+"I23",
+"numero",
+"entrada"
+],
+[
+"efeito.8.tipo_de_fonte",
+"L23",
+"texto",
+"entrada"
+],
+[
+"efeito.8.fonte",
+"N23",
+"texto",
+"entrada"
+],
+[
+"efeito.9.ligado",
+"C24",
+"caixa",
+"entrada"
+],
+[
+"efeito.9.caixa",
+"D24",
+"texto",
+"entrada"
+],
+[
+"efeito.9.como",
+"G24",
+"texto",
+"entrada"
+],
+[
+"efeito.9.valor",
+"I24",
+"numero",
+"entrada"
+],
+[
+"efeito.9.tipo_de_fonte",
+"L24",
+"texto",
+"entrada"
+],
+[
+"efeito.9.fonte",
+"N24",
+"texto",
+"entrada"
+],
+[
+"efeito.10.ligado",
+"C25",
+"caixa",
+"entrada"
+],
+[
+"efeito.10.caixa",
+"D25",
+"texto",
+"entrada"
+],
+[
+"efeito.10.como",
+"G25",
+"texto",
+"entrada"
+],
+[
+"efeito.10.valor",
+"I25",
+"numero",
+"entrada"
+],
+[
+"efeito.10.tipo_de_fonte",
+"L25",
+"texto",
+"entrada"
+],
+[
+"efeito.10.fonte",
+"N25",
+"texto",
+"entrada"
+],
+[
+"efeito.11.ligado",
+"C26",
+"caixa",
+"entrada"
+],
+[
+"efeito.11.caixa",
+"D26",
+"texto",
+"entrada"
+],
+[
+"efeito.11.como",
+"G26",
+"texto",
+"entrada"
+],
+[
+"efeito.11.valor",
+"I26",
+"numero",
+"entrada"
+],
+[
+"efeito.11.tipo_de_fonte",
+"L26",
+"texto",
+"entrada"
+],
+[
+"efeito.11.fonte",
+"N26",
+"texto",
+"entrada"
+],
+[
+"efeito.12.ligado",
+"C27",
+"caixa",
+"entrada"
+],
+[
+"efeito.12.caixa",
+"D27",
+"texto",
+"entrada"
+],
+[
+"efeito.12.como",
+"G27",
+"texto",
+"entrada"
+],
+[
+"efeito.12.valor",
+"I27",
+"numero",
+"entrada"
+],
+[
+"efeito.12.tipo_de_fonte",
+"L27",
+"texto",
+"entrada"
+],
+[
+"efeito.12.fonte",
+"N27",
+"texto",
+"entrada"
+],
+[
+"efeito.13.ligado",
+"C28",
+"caixa",
+"entrada"
+],
+[
+"efeito.13.caixa",
+"D28",
+"texto",
+"entrada"
+],
+[
+"efeito.13.como",
+"G28",
+"texto",
+"entrada"
+],
+[
+"efeito.13.valor",
+"I28",
+"numero",
+"entrada"
+],
+[
+"efeito.13.tipo_de_fonte",
+"L28",
+"texto",
+"entrada"
+],
+[
+"efeito.13.fonte",
+"N28",
+"texto",
+"entrada"
+],
+[
+"efeito.14.ligado",
+"C29",
+"caixa",
+"entrada"
+],
+[
+"efeito.14.caixa",
+"D29",
+"texto",
+"entrada"
+],
+[
+"efeito.14.como",
+"G29",
+"texto",
+"entrada"
+],
+[
+"efeito.14.valor",
+"I29",
+"numero",
+"entrada"
+],
+[
+"efeito.14.tipo_de_fonte",
+"L29",
+"texto",
+"entrada"
+],
+[
+"efeito.14.fonte",
+"N29",
+"texto",
+"entrada"
+],
+[
+"efeito.15.ligado",
+"C30",
+"caixa",
+"entrada"
+],
+[
+"efeito.15.caixa",
+"D30",
+"texto",
+"entrada"
+],
+[
+"efeito.15.como",
+"G30",
+"texto",
+"entrada"
+],
+[
+"efeito.15.valor",
+"I30",
+"numero",
+"entrada"
+],
+[
+"efeito.15.tipo_de_fonte",
+"L30",
+"texto",
+"entrada"
+],
+[
+"efeito.15.fonte",
+"N30",
+"texto",
+"entrada"
+],
+[
+"efeito.16.ligado",
+"C31",
+"caixa",
+"entrada"
+],
+[
+"efeito.16.caixa",
+"D31",
+"texto",
+"entrada"
+],
+[
+"efeito.16.como",
+"G31",
+"texto",
+"entrada"
+],
+[
+"efeito.16.valor",
+"I31",
+"numero",
+"entrada"
+],
+[
+"efeito.16.tipo_de_fonte",
+"L31",
+"texto",
+"entrada"
+],
+[
+"efeito.16.fonte",
+"N31",
+"texto",
+"entrada"
+],
+[
+"efeito.17.ligado",
+"C32",
+"caixa",
+"entrada"
+],
+[
+"efeito.17.caixa",
+"D32",
+"texto",
+"entrada"
+],
+[
+"efeito.17.como",
+"G32",
+"texto",
+"entrada"
+],
+[
+"efeito.17.valor",
+"I32",
+"numero",
+"entrada"
+],
+[
+"efeito.17.tipo_de_fonte",
+"L32",
+"texto",
+"entrada"
+],
+[
+"efeito.17.fonte",
+"N32",
+"texto",
+"entrada"
+],
+[
+"efeito.18.ligado",
+"C33",
+"caixa",
+"entrada"
+],
+[
+"efeito.18.caixa",
+"D33",
+"texto",
+"entrada"
+],
+[
+"efeito.18.como",
+"G33",
+"texto",
+"entrada"
+],
+[
+"efeito.18.valor",
+"I33",
+"numero",
+"entrada"
+],
+[
+"efeito.18.tipo_de_fonte",
+"L33",
+"texto",
+"entrada"
+],
+[
+"efeito.18.fonte",
+"N33",
+"texto",
+"entrada"
+],
+[
+"efeito.19.ligado",
+"C34",
+"caixa",
+"entrada"
+],
+[
+"efeito.19.caixa",
+"D34",
+"texto",
+"entrada"
+],
+[
+"efeito.19.como",
+"G34",
+"texto",
+"entrada"
+],
+[
+"efeito.19.valor",
+"I34",
+"numero",
+"entrada"
+],
+[
+"efeito.19.tipo_de_fonte",
+"L34",
+"texto",
+"entrada"
+],
+[
+"efeito.19.fonte",
+"N34",
+"texto",
+"entrada"
+],
+[
+"efeito.20.ligado",
+"C35",
+"caixa",
+"entrada"
+],
+[
+"efeito.20.caixa",
+"D35",
+"texto",
+"entrada"
+],
+[
+"efeito.20.como",
+"G35",
+"texto",
+"entrada"
+],
+[
+"efeito.20.valor",
+"I35",
+"numero",
+"entrada"
+],
+[
+"efeito.20.tipo_de_fonte",
+"L35",
+"texto",
+"entrada"
+],
+[
+"efeito.20.fonte",
+"N35",
+"texto",
+"entrada"
+],
+[
+"efeito.21.ligado",
+"C36",
+"caixa",
+"entrada"
+],
+[
+"efeito.21.caixa",
+"D36",
+"texto",
+"entrada"
+],
+[
+"efeito.21.como",
+"G36",
+"texto",
+"entrada"
+],
+[
+"efeito.21.valor",
+"I36",
+"numero",
+"entrada"
+],
+[
+"efeito.21.tipo_de_fonte",
+"L36",
+"texto",
+"entrada"
+],
+[
+"efeito.21.fonte",
+"N36",
+"texto",
+"entrada"
+],
+[
+"efeito.22.ligado",
+"C37",
+"caixa",
+"entrada"
+],
+[
+"efeito.22.caixa",
+"D37",
+"texto",
+"entrada"
+],
+[
+"efeito.22.como",
+"G37",
+"texto",
+"entrada"
+],
+[
+"efeito.22.valor",
+"I37",
+"numero",
+"entrada"
+],
+[
+"efeito.22.tipo_de_fonte",
+"L37",
+"texto",
+"entrada"
+],
+[
+"efeito.22.fonte",
+"N37",
+"texto",
+"entrada"
+],
+[
+"efeito.23.ligado",
+"C38",
+"caixa",
+"entrada"
+],
+[
+"efeito.23.caixa",
+"D38",
+"texto",
+"entrada"
+],
+[
+"efeito.23.como",
+"G38",
+"texto",
+"entrada"
+],
+[
+"efeito.23.valor",
+"I38",
+"numero",
+"entrada"
+],
+[
+"efeito.23.tipo_de_fonte",
+"L38",
+"texto",
+"entrada"
+],
+[
+"efeito.23.fonte",
+"N38",
+"texto",
+"entrada"
+],
+[
+"efeito.24.ligado",
+"C39",
+"caixa",
+"entrada"
+],
+[
+"efeito.24.caixa",
+"D39",
+"texto",
+"entrada"
+],
+[
+"efeito.24.como",
+"G39",
+"texto",
+"entrada"
+],
+[
+"efeito.24.valor",
+"I39",
+"numero",
+"entrada"
+],
+[
+"efeito.24.tipo_de_fonte",
+"L39",
+"texto",
+"entrada"
+],
+[
+"efeito.24.fonte",
+"N39",
+"texto",
+"entrada"
+],
+[
+"efeito.25.ligado",
+"C40",
+"caixa",
+"entrada"
+],
+[
+"efeito.25.caixa",
+"D40",
+"texto",
+"entrada"
+],
+[
+"efeito.25.como",
+"G40",
+"texto",
+"entrada"
+],
+[
+"efeito.25.valor",
+"I40",
+"numero",
+"entrada"
+],
+[
+"efeito.25.tipo_de_fonte",
+"L40",
+"texto",
+"entrada"
+],
+[
+"efeito.25.fonte",
+"N40",
+"texto",
+"entrada"
+],
+[
+"efeito.26.ligado",
+"C41",
+"caixa",
+"entrada"
+],
+[
+"efeito.26.caixa",
+"D41",
+"texto",
+"entrada"
+],
+[
+"efeito.26.como",
+"G41",
+"texto",
+"entrada"
+],
+[
+"efeito.26.valor",
+"I41",
+"numero",
+"entrada"
+],
+[
+"efeito.26.tipo_de_fonte",
+"L41",
+"texto",
+"entrada"
+],
+[
+"efeito.26.fonte",
+"N41",
+"texto",
+"entrada"
+],
+[
+"efeito.27.ligado",
+"C42",
+"caixa",
+"entrada"
+],
+[
+"efeito.27.caixa",
+"D42",
+"texto",
+"entrada"
+],
+[
+"efeito.27.como",
+"G42",
+"texto",
+"entrada"
+],
+[
+"efeito.27.valor",
+"I42",
+"numero",
+"entrada"
+],
+[
+"efeito.27.tipo_de_fonte",
+"L42",
+"texto",
+"entrada"
+],
+[
+"efeito.27.fonte",
+"N42",
+"texto",
+"entrada"
+],
+[
+"efeito.28.ligado",
+"C43",
+"caixa",
+"entrada"
+],
+[
+"efeito.28.caixa",
+"D43",
+"texto",
+"entrada"
+],
+[
+"efeito.28.como",
+"G43",
+"texto",
+"entrada"
+],
+[
+"efeito.28.valor",
+"I43",
+"numero",
+"entrada"
+],
+[
+"efeito.28.tipo_de_fonte",
+"L43",
+"texto",
+"entrada"
+],
+[
+"efeito.28.fonte",
+"N43",
+"texto",
+"entrada"
+],
+[
+"efeito.29.ligado",
+"C44",
+"caixa",
+"entrada"
+],
+[
+"efeito.29.caixa",
+"D44",
+"texto",
+"entrada"
+],
+[
+"efeito.29.como",
+"G44",
+"texto",
+"entrada"
+],
+[
+"efeito.29.valor",
+"I44",
+"numero",
+"entrada"
+],
+[
+"efeito.29.tipo_de_fonte",
+"L44",
+"texto",
+"entrada"
+],
+[
+"efeito.29.fonte",
+"N44",
+"texto",
+"entrada"
+],
+[
+"efeito.30.ligado",
+"C45",
+"caixa",
+"entrada"
+],
+[
+"efeito.30.caixa",
+"D45",
+"texto",
+"entrada"
+],
+[
+"efeito.30.como",
+"G45",
+"texto",
+"entrada"
+],
+[
+"efeito.30.valor",
+"I45",
+"numero",
+"entrada"
+],
+[
+"efeito.30.tipo_de_fonte",
+"L45",
+"texto",
+"entrada"
+],
+[
+"efeito.30.fonte",
+"N45",
+"texto",
+"entrada"
+]
+],
+"provas": {
+"C15": "Usar",
+"D15": "Caixa afetada",
+"G15": "Operação",
+"I15": "Valor",
+"L15": "Tipo de fonte",
+"N15": "Fonte ou motivo",
+"C47": "Regras de campanha"
+},
+"copias": [
+{
+"prefixo": "",
+"bloco": "bônus",
+"n": "",
+"dl": 0,
+"dc": 0
+}
+]
+},
+{
+"nome": "efeitos_resumo",
+"aba": "configuracoes",
+"campos": [
+[
+"efeitos.resumo",
+"I13",
+"texto",
+"aviso"
+]
+],
+"provas": {
+"C13": "Bônus e mudanças"
+},
+"copias": [
+{
+"prefixo": "",
+"bloco": "bônus",
+"n": "",
+"dl": 0,
+"dc": 0
+}
+]
+},
+{
+"nome": "regras",
+"aba": "configuracoes",
+"campos": [
+[
+"regra.nivel_inicial",
+"L50",
+"texto",
+"resultado"
+],
+[
+"regra.nivel_inicial.livro",
+"G50",
+"inteiro",
+"resultado"
+],
+[
+"regra.nivel_inicial.campanha",
+"I50",
+"inteiro",
+"entrada"
+],
+[
+"regra.nivel_inicial.motivo",
+"N50",
+"texto",
+"entrada"
+],
+[
+"regra.atributos_pontos",
+"L51",
+"texto",
+"resultado"
+],
+[
+"regra.atributos_pontos.livro",
+"G51",
+"inteiro",
+"resultado"
+],
+[
+"regra.atributos_pontos.campanha",
+"I51",
+"inteiro",
+"entrada"
+],
+[
+"regra.atributos_pontos.motivo",
+"N51",
+"texto",
+"entrada"
+],
+[
+"regra.atributos_teto_criacao",
+"L52",
+"texto",
+"resultado"
+],
+[
+"regra.atributos_teto_criacao.livro",
+"G52",
+"inteiro",
+"resultado"
+],
+[
+"regra.atributos_teto_criacao.campanha",
+"I52",
+"inteiro",
+"entrada"
+],
+[
+"regra.atributos_teto_criacao.motivo",
+"N52",
+"texto",
+"entrada"
+],
+[
+"regra.atributos_teto",
+"L53",
+"texto",
+"resultado"
+],
+[
+"regra.atributos_teto.livro",
+"G53",
+"inteiro",
+"resultado"
+],
+[
+"regra.atributos_teto.campanha",
+"I53",
+"inteiro",
+"entrada"
+],
+[
+"regra.atributos_teto.motivo",
+"N53",
+"texto",
+"entrada"
+],
+[
+"regra.pericias_com_oficio",
+"L54",
+"texto",
+"resultado"
+],
+[
+"regra.pericias_com_oficio.livro",
+"G54",
+"inteiro",
+"resultado"
+],
+[
+"regra.pericias_com_oficio.campanha",
+"I54",
+"inteiro",
+"entrada"
+],
+[
+"regra.pericias_com_oficio.motivo",
+"N54",
+"texto",
+"entrada"
+],
+[
+"regra.oficios_criacao",
+"L55",
+"texto",
+"resultado"
+],
+[
+"regra.oficios_criacao.livro",
+"G55",
+"inteiro",
+"resultado"
+],
+[
+"regra.oficios_criacao.campanha",
+"I55",
+"inteiro",
+"entrada"
+],
+[
+"regra.oficios_criacao.motivo",
+"N55",
+"texto",
+"entrada"
+],
+[
+"regra.pericias_sem_oficio",
+"L56",
+"texto",
+"resultado"
+],
+[
+"regra.pericias_sem_oficio.livro",
+"G56",
+"inteiro",
+"resultado"
+],
+[
+"regra.pericias_sem_oficio.campanha",
+"I56",
+"inteiro",
+"entrada"
+],
+[
+"regra.pericias_sem_oficio.motivo",
+"N56",
+"texto",
+"entrada"
+],
+[
+"regra.deslocamento_base",
+"L57",
+"texto",
+"resultado"
+],
+[
+"regra.deslocamento_base.livro",
+"G57",
+"numero",
+"resultado"
+],
+[
+"regra.deslocamento_base.campanha",
+"I57",
+"numero",
+"entrada"
+],
+[
+"regra.deslocamento_base.motivo",
+"N57",
+"texto",
+"entrada"
+],
+[
+"regra.morrendo_aguentar",
+"L58",
+"texto",
+"resultado"
+],
+[
+"regra.morrendo_aguentar.livro",
+"G58",
+"porcento",
+"resultado"
+],
+[
+"regra.morrendo_aguentar.campanha",
+"I58",
+"porcento",
+"entrada"
+],
+[
+"regra.morrendo_aguentar.motivo",
+"N58",
+"texto",
+"entrada"
+],
+[
+"regra.morrendo_insistir_1",
+"L59",
+"texto",
+"resultado"
+],
+[
+"regra.morrendo_insistir_1.livro",
+"G59",
+"porcento",
+"resultado"
+],
+[
+"regra.morrendo_insistir_1.campanha",
+"I59",
+"porcento",
+"entrada"
+],
+[
+"regra.morrendo_insistir_1.motivo",
+"N59",
+"texto",
+"entrada"
+],
+[
+"regra.morrendo_insistir_2",
+"L60",
+"texto",
+"resultado"
+],
+[
+"regra.morrendo_insistir_2.livro",
+"G60",
+"porcento",
+"resultado"
+],
+[
+"regra.morrendo_insistir_2.campanha",
+"I60",
+"porcento",
+"entrada"
+],
+[
+"regra.morrendo_insistir_2.motivo",
+"N60",
+"texto",
+"entrada"
+],
+[
+"regra.morrendo_teto",
+"L61",
+"texto",
+"resultado"
+],
+[
+"regra.morrendo_teto.livro",
+"G61",
+"inteiro",
+"resultado"
+],
+[
+"regra.morrendo_teto.campanha",
+"I61",
+"inteiro",
+"entrada"
+],
+[
+"regra.morrendo_teto.motivo",
+"N61",
+"texto",
+"entrada"
+],
+[
+"regra.morrendo_prazo",
+"L62",
+"texto",
+"resultado"
+],
+[
+"regra.morrendo_prazo.livro",
+"G62",
+"inteiro",
+"resultado"
+],
+[
+"regra.morrendo_prazo.campanha",
+"I62",
+"inteiro",
+"entrada"
+],
+[
+"regra.morrendo_prazo.motivo",
+"N62",
+"texto",
+"entrada"
+],
+[
+"regra.vida_rolada",
+"L63",
+"texto",
+"resultado"
+],
+[
+"regra.vida_rolada.livro",
+"G63",
+"texto",
+"resultado"
+],
+[
+"regra.vida_rolada.campanha",
+"I63",
+"texto",
+"entrada"
+],
+[
+"regra.vida_rolada.motivo",
+"N63",
+"texto",
+"entrada"
+]
+],
+"provas": {
+"C49": "Regra",
+"G49": "Livro",
+"I49": "Campanha",
+"L49": "Em uso",
+"N49": "Motivo",
+"C50": "Nível inicial",
+"C51": "Pontos de atributo iniciais",
+"C52": "Teto de atributo · criação",
+"C53": "Teto de atributo · progressão",
+"C54": "Perícias · com ofícios",
+"C55": "Ofícios · criação",
+"C56": "Perícias · sem ofícios",
+"C57": "Deslocamento base",
+"C58": "Morrendo · Aguentar",
+"C59": "Morrendo · Insistir · 1ª vez",
+"C60": "Morrendo · Insistir · seguintes",
+"C61": "Morrendo · teto de Insistir",
+"C62": "Morrendo · prazo",
+"C63": "Vida rolada"
+},
+"copias": [
+{
+"prefixo": "",
+"bloco": "regras de campanha",
+"n": "",
+"dl": 0,
+"dc": 0
+}
+]
+},
+{
+"nome": "familias_invocacao",
+"aba": "configuracoes",
+"campos": [
+[
+"regra.invocacao_familias_abertas_padrao",
+"L136",
+"texto",
+"resultado"
+],
+[
+"regra.invocacao_familias_abertas_padrao.livro",
+"G136",
+"inteiro",
+"resultado"
+],
+[
+"regra.invocacao_familias_abertas_padrao.campanha",
+"I136",
+"inteiro",
+"entrada"
+],
+[
+"regra.invocacao_familias_abertas_padrao.motivo",
+"N136",
+"texto",
+"aviso"
+],
+[
+"regra.invocacao_familias_livres_padrao",
+"L137",
+"texto",
+"resultado"
+],
+[
+"regra.invocacao_familias_livres_padrao.livro",
+"G137",
+"inteiro",
+"resultado"
+],
+[
+"regra.invocacao_familias_livres_padrao.campanha",
+"I137",
+"inteiro",
+"entrada"
+],
+[
+"regra.invocacao_familias_livres_padrao.motivo",
+"N137",
+"texto",
+"aviso"
+],
+[
+"regra.invocacao_familias_abertas_parceria",
+"L138",
+"texto",
+"resultado"
+],
+[
+"regra.invocacao_familias_abertas_parceria.livro",
+"G138",
+"inteiro",
+"resultado"
+],
+[
+"regra.invocacao_familias_abertas_parceria.campanha",
+"I138",
+"inteiro",
+"entrada"
+],
+[
+"regra.invocacao_familias_abertas_parceria.motivo",
+"N138",
+"texto",
+"aviso"
+],
+[
+"regra.invocacao_familias_livres_parceria",
+"L139",
+"texto",
+"resultado"
+],
+[
+"regra.invocacao_familias_livres_parceria.livro",
+"G139",
+"inteiro",
+"resultado"
+],
+[
+"regra.invocacao_familias_livres_parceria.campanha",
+"I139",
+"inteiro",
+"entrada"
+],
+[
+"regra.invocacao_familias_livres_parceria.motivo",
+"N139",
+"texto",
+"aviso"
+],
+[
+"regra.invocacao_familias_abertas_principal",
+"L140",
+"texto",
+"resultado"
+],
+[
+"regra.invocacao_familias_abertas_principal.livro",
+"G140",
+"inteiro",
+"resultado"
+],
+[
+"regra.invocacao_familias_abertas_principal.campanha",
+"I140",
+"inteiro",
+"entrada"
+],
+[
+"regra.invocacao_familias_abertas_principal.motivo",
+"N140",
+"texto",
+"aviso"
+],
+[
+"regra.invocacao_familias_livres_principal",
+"L141",
+"texto",
+"resultado"
+],
+[
+"regra.invocacao_familias_livres_principal.livro",
+"G141",
+"inteiro",
+"resultado"
+],
+[
+"regra.invocacao_familias_livres_principal.campanha",
+"I141",
+"inteiro",
+"entrada"
+],
+[
+"regra.invocacao_familias_livres_principal.motivo",
+"N141",
+"texto",
+"aviso"
+],
+[
+"regra.invocacao_familias_livres_nao_autonoma",
+"L142",
+"texto",
+"resultado"
+],
+[
+"regra.invocacao_familias_livres_nao_autonoma.livro",
+"G142",
+"inteiro",
+"resultado"
+],
+[
+"regra.invocacao_familias_livres_nao_autonoma.campanha",
+"I142",
+"inteiro",
+"entrada"
+],
+[
+"regra.invocacao_familias_livres_nao_autonoma.motivo",
+"N142",
+"texto",
+"aviso"
+]
+],
+"provas": {
+"C135": "Limite",
+"G135": "Sistema",
+"I135": "Campanha",
+"L135": "Em uso",
+"N135": "Conferência",
+"C136": "Abertas · Autônoma · padrão",
+"C137": "Livres · Autônoma · padrão",
+"C138": "Abertas · Parceria / Múltiplas",
+"C139": "Livres · Parceria / Múltiplas",
+"C140": "Abertas · Invocação Principal",
+"C141": "Livres · Invocação Principal",
+"C142": "Não autônoma · Livres adicionais"
+},
+"copias": [
+{
+"prefixo": "",
+"bloco": "famílias de invocações",
+"n": "",
+"dl": 0,
+"dc": 0
+}
+]
+},
+{
+"nome": "familias_tecnica",
+"aba": "configuracoes",
+"campos": [
+[
+"regra.familias_livres",
+"L147",
+"texto",
+"resultado"
+],
+[
+"regra.familias_livres.livro",
+"G147",
+"inteiro",
+"resultado"
+],
+[
+"regra.familias_livres.campanha",
+"I147",
+"inteiro",
+"entrada"
+],
+[
+"regra.familias_livres.motivo",
+"N147",
+"texto",
+"aviso"
+],
+[
+"regra.familias_fechadas",
+"L148",
+"texto",
+"resultado"
+],
+[
+"regra.familias_fechadas.livro",
+"G148",
+"inteiro",
+"resultado"
+],
+[
+"regra.familias_fechadas.campanha",
+"I148",
+"inteiro",
+"entrada"
+],
+[
+"regra.familias_fechadas.motivo",
+"N148",
+"texto",
+"aviso"
+]
+],
+"provas": {
+"C146": "Limite",
+"G146": "Sistema",
+"I146": "Campanha",
+"L146": "Em uso",
+"N146": "Conferência",
+"C147": "Famílias Livres",
+"C148": "Famílias Fechadas"
+},
+"copias": [
+{
+"prefixo": "",
+"bloco": "limites de famílias da técnica",
+"n": "",
+"dl": 0,
+"dc": 0
+}
+]
+},
+{
+"nome": "xp_por_nivel",
+"aba": "configuracoes",
+"campos": [
+[
+"regra.xp.1",
+"L68",
+"texto",
+"resultado"
+],
+[
+"regra.xp.1.livro",
+"G68",
+"inteiro",
+"resultado"
+],
+[
+"regra.xp.1.campanha",
+"I68",
+"inteiro",
+"entrada"
+],
+[
+"regra.xp.2",
+"L69",
+"texto",
+"resultado"
+],
+[
+"regra.xp.2.livro",
+"G69",
+"inteiro",
+"resultado"
+],
+[
+"regra.xp.2.campanha",
+"I69",
+"inteiro",
+"entrada"
+],
+[
+"regra.xp.3",
+"L70",
+"texto",
+"resultado"
+],
+[
+"regra.xp.3.livro",
+"G70",
+"inteiro",
+"resultado"
+],
+[
+"regra.xp.3.campanha",
+"I70",
+"inteiro",
+"entrada"
+],
+[
+"regra.xp.4",
+"L71",
+"texto",
+"resultado"
+],
+[
+"regra.xp.4.livro",
+"G71",
+"inteiro",
+"resultado"
+],
+[
+"regra.xp.4.campanha",
+"I71",
+"inteiro",
+"entrada"
+],
+[
+"regra.xp.5",
+"L72",
+"texto",
+"resultado"
+],
+[
+"regra.xp.5.livro",
+"G72",
+"inteiro",
+"resultado"
+],
+[
+"regra.xp.5.campanha",
+"I72",
+"inteiro",
+"entrada"
+],
+[
+"regra.xp.6",
+"L73",
+"texto",
+"resultado"
+],
+[
+"regra.xp.6.livro",
+"G73",
+"inteiro",
+"resultado"
+],
+[
+"regra.xp.6.campanha",
+"I73",
+"inteiro",
+"entrada"
+],
+[
+"regra.xp.7",
+"L74",
+"texto",
+"resultado"
+],
+[
+"regra.xp.7.livro",
+"G74",
+"inteiro",
+"resultado"
+],
+[
+"regra.xp.7.campanha",
+"I74",
+"inteiro",
+"entrada"
+],
+[
+"regra.xp.8",
+"L75",
+"texto",
+"resultado"
+],
+[
+"regra.xp.8.livro",
+"G75",
+"inteiro",
+"resultado"
+],
+[
+"regra.xp.8.campanha",
+"I75",
+"inteiro",
+"entrada"
+],
+[
+"regra.xp.9",
+"L76",
+"texto",
+"resultado"
+],
+[
+"regra.xp.9.livro",
+"G76",
+"inteiro",
+"resultado"
+],
+[
+"regra.xp.9.campanha",
+"I76",
+"inteiro",
+"entrada"
+],
+[
+"regra.xp.10",
+"L77",
+"texto",
+"resultado"
+],
+[
+"regra.xp.10.livro",
+"G77",
+"inteiro",
+"resultado"
+],
+[
+"regra.xp.10.campanha",
+"I77",
+"inteiro",
+"entrada"
+],
+[
+"regra.xp.11",
+"L78",
+"texto",
+"resultado"
+],
+[
+"regra.xp.11.livro",
+"G78",
+"inteiro",
+"resultado"
+],
+[
+"regra.xp.11.campanha",
+"I78",
+"inteiro",
+"entrada"
+],
+[
+"regra.xp.12",
+"L79",
+"texto",
+"resultado"
+],
+[
+"regra.xp.12.livro",
+"G79",
+"inteiro",
+"resultado"
+],
+[
+"regra.xp.12.campanha",
+"I79",
+"inteiro",
+"entrada"
+],
+[
+"regra.xp.13",
+"L80",
+"texto",
+"resultado"
+],
+[
+"regra.xp.13.livro",
+"G80",
+"inteiro",
+"resultado"
+],
+[
+"regra.xp.13.campanha",
+"I80",
+"inteiro",
+"entrada"
+],
+[
+"regra.xp.14",
+"L81",
+"texto",
+"resultado"
+],
+[
+"regra.xp.14.livro",
+"G81",
+"inteiro",
+"resultado"
+],
+[
+"regra.xp.14.campanha",
+"I81",
+"inteiro",
+"entrada"
+],
+[
+"regra.xp.15",
+"L82",
+"texto",
+"resultado"
+],
+[
+"regra.xp.15.livro",
+"G82",
+"inteiro",
+"resultado"
+],
+[
+"regra.xp.15.campanha",
+"I82",
+"inteiro",
+"entrada"
+],
+[
+"regra.xp.16",
+"L83",
+"texto",
+"resultado"
+],
+[
+"regra.xp.16.livro",
+"G83",
+"inteiro",
+"resultado"
+],
+[
+"regra.xp.16.campanha",
+"I83",
+"inteiro",
+"entrada"
+],
+[
+"regra.xp.17",
+"L84",
+"texto",
+"resultado"
+],
+[
+"regra.xp.17.livro",
+"G84",
+"inteiro",
+"resultado"
+],
+[
+"regra.xp.17.campanha",
+"I84",
+"inteiro",
+"entrada"
+],
+[
+"regra.xp.18",
+"L85",
+"texto",
+"resultado"
+],
+[
+"regra.xp.18.livro",
+"G85",
+"inteiro",
+"resultado"
+],
+[
+"regra.xp.18.campanha",
+"I85",
+"inteiro",
+"entrada"
+],
+[
+"regra.xp.19",
+"L86",
+"texto",
+"resultado"
+],
+[
+"regra.xp.19.livro",
+"G86",
+"inteiro",
+"resultado"
+],
+[
+"regra.xp.19.campanha",
+"I86",
+"inteiro",
+"entrada"
+],
+[
+"regra.xp.20",
+"L87",
+"texto",
+"resultado"
+],
+[
+"regra.xp.20.livro",
+"G87",
+"inteiro",
+"resultado"
+],
+[
+"regra.xp.20.campanha",
+"I87",
+"inteiro",
+"entrada"
+],
+[
+"regra.xp.21",
+"L88",
+"texto",
+"resultado"
+],
+[
+"regra.xp.21.livro",
+"G88",
+"inteiro",
+"resultado"
+],
+[
+"regra.xp.21.campanha",
+"I88",
+"inteiro",
+"entrada"
+],
+[
+"regra.xp.22",
+"L89",
+"texto",
+"resultado"
+],
+[
+"regra.xp.22.livro",
+"G89",
+"inteiro",
+"resultado"
+],
+[
+"regra.xp.22.campanha",
+"I89",
+"inteiro",
+"entrada"
+],
+[
+"regra.xp.23",
+"L90",
+"texto",
+"resultado"
+],
+[
+"regra.xp.23.livro",
+"G90",
+"inteiro",
+"resultado"
+],
+[
+"regra.xp.23.campanha",
+"I90",
+"inteiro",
+"entrada"
+],
+[
+"regra.xp.24",
+"L91",
+"texto",
+"resultado"
+],
+[
+"regra.xp.24.livro",
+"G91",
+"inteiro",
+"resultado"
+],
+[
+"regra.xp.24.campanha",
+"I91",
+"inteiro",
+"entrada"
+],
+[
+"regra.xp.25",
+"L92",
+"texto",
+"resultado"
+],
+[
+"regra.xp.25.livro",
+"G92",
+"inteiro",
+"resultado"
+],
+[
+"regra.xp.25.campanha",
+"I92",
+"inteiro",
+"entrada"
+],
+[
+"regra.xp.26",
+"L93",
+"texto",
+"resultado"
+],
+[
+"regra.xp.26.livro",
+"G93",
+"inteiro",
+"resultado"
+],
+[
+"regra.xp.26.campanha",
+"I93",
+"inteiro",
+"entrada"
+],
+[
+"regra.xp.27",
+"L94",
+"texto",
+"resultado"
+],
+[
+"regra.xp.27.livro",
+"G94",
+"inteiro",
+"resultado"
+],
+[
+"regra.xp.27.campanha",
+"I94",
+"inteiro",
+"entrada"
+],
+[
+"regra.xp.28",
+"L95",
+"texto",
+"resultado"
+],
+[
+"regra.xp.28.livro",
+"G95",
+"inteiro",
+"resultado"
+],
+[
+"regra.xp.28.campanha",
+"I95",
+"inteiro",
+"entrada"
+],
+[
+"regra.xp.29",
+"L96",
+"texto",
+"resultado"
+],
+[
+"regra.xp.29.livro",
+"G96",
+"inteiro",
+"resultado"
+],
+[
+"regra.xp.29.campanha",
+"I96",
+"inteiro",
+"entrada"
+]
+],
+"provas": {
+"C67": "Nível",
+"G67": "Livro",
+"I67": "Campanha",
+"L67": "Custo em uso",
+"N67": "XP acumulado",
+"C97": "30",
+"C68": "1",
+"C69": "2",
+"C70": "3",
+"C71": "4",
+"C72": "5",
+"C73": "6",
+"C74": "7",
+"C75": "8",
+"C76": "9",
+"C77": "10",
+"C78": "11",
+"C79": "12",
+"C80": "13",
+"C81": "14",
+"C82": "15",
+"C83": "16",
+"C84": "17",
+"C85": "18",
+"C86": "19",
+"C87": "20",
+"C88": "21",
+"C89": "22",
+"C90": "23",
+"C91": "24",
+"C92": "25",
+"C93": "26",
+"C94": "27",
+"C95": "28",
+"C96": "29"
+},
+"copias": [
+{
+"prefixo": "",
+"bloco": "XP por nível",
+"n": "",
+"dl": 0,
+"dc": 0
+}
+]
+},
+{
+"nome": "vida_rolada",
+"aba": "configuracoes",
+"campos": [
+[
+"vida_rolada.situacao",
+"I99",
+"texto",
+"aviso"
+],
+[
+"vida_rolada.2.rolagem",
+"I103",
+"inteiro",
+"entrada"
+],
+[
+"vida_rolada.2.ganho",
+"L103",
+"texto",
+"resultado"
+],
+[
+"vida_rolada.2.obs",
+"N103",
+"texto",
+"entrada"
+],
+[
+"vida_rolada.3.rolagem",
+"I104",
+"inteiro",
+"entrada"
+],
+[
+"vida_rolada.3.ganho",
+"L104",
+"texto",
+"resultado"
+],
+[
+"vida_rolada.3.obs",
+"N104",
+"texto",
+"entrada"
+],
+[
+"vida_rolada.4.rolagem",
+"I105",
+"inteiro",
+"entrada"
+],
+[
+"vida_rolada.4.ganho",
+"L105",
+"texto",
+"resultado"
+],
+[
+"vida_rolada.4.obs",
+"N105",
+"texto",
+"entrada"
+],
+[
+"vida_rolada.5.rolagem",
+"I106",
+"inteiro",
+"entrada"
+],
+[
+"vida_rolada.5.ganho",
+"L106",
+"texto",
+"resultado"
+],
+[
+"vida_rolada.5.obs",
+"N106",
+"texto",
+"entrada"
+],
+[
+"vida_rolada.6.rolagem",
+"I107",
+"inteiro",
+"entrada"
+],
+[
+"vida_rolada.6.ganho",
+"L107",
+"texto",
+"resultado"
+],
+[
+"vida_rolada.6.obs",
+"N107",
+"texto",
+"entrada"
+],
+[
+"vida_rolada.7.rolagem",
+"I108",
+"inteiro",
+"entrada"
+],
+[
+"vida_rolada.7.ganho",
+"L108",
+"texto",
+"resultado"
+],
+[
+"vida_rolada.7.obs",
+"N108",
+"texto",
+"entrada"
+],
+[
+"vida_rolada.8.rolagem",
+"I109",
+"inteiro",
+"entrada"
+],
+[
+"vida_rolada.8.ganho",
+"L109",
+"texto",
+"resultado"
+],
+[
+"vida_rolada.8.obs",
+"N109",
+"texto",
+"entrada"
+],
+[
+"vida_rolada.9.rolagem",
+"I110",
+"inteiro",
+"entrada"
+],
+[
+"vida_rolada.9.ganho",
+"L110",
+"texto",
+"resultado"
+],
+[
+"vida_rolada.9.obs",
+"N110",
+"texto",
+"entrada"
+],
+[
+"vida_rolada.10.rolagem",
+"I111",
+"inteiro",
+"entrada"
+],
+[
+"vida_rolada.10.ganho",
+"L111",
+"texto",
+"resultado"
+],
+[
+"vida_rolada.10.obs",
+"N111",
+"texto",
+"entrada"
+],
+[
+"vida_rolada.11.rolagem",
+"I112",
+"inteiro",
+"entrada"
+],
+[
+"vida_rolada.11.ganho",
+"L112",
+"texto",
+"resultado"
+],
+[
+"vida_rolada.11.obs",
+"N112",
+"texto",
+"entrada"
+],
+[
+"vida_rolada.12.rolagem",
+"I113",
+"inteiro",
+"entrada"
+],
+[
+"vida_rolada.12.ganho",
+"L113",
+"texto",
+"resultado"
+],
+[
+"vida_rolada.12.obs",
+"N113",
+"texto",
+"entrada"
+],
+[
+"vida_rolada.13.rolagem",
+"I114",
+"inteiro",
+"entrada"
+],
+[
+"vida_rolada.13.ganho",
+"L114",
+"texto",
+"resultado"
+],
+[
+"vida_rolada.13.obs",
+"N114",
+"texto",
+"entrada"
+],
+[
+"vida_rolada.14.rolagem",
+"I115",
+"inteiro",
+"entrada"
+],
+[
+"vida_rolada.14.ganho",
+"L115",
+"texto",
+"resultado"
+],
+[
+"vida_rolada.14.obs",
+"N115",
+"texto",
+"entrada"
+],
+[
+"vida_rolada.15.rolagem",
+"I116",
+"inteiro",
+"entrada"
+],
+[
+"vida_rolada.15.ganho",
+"L116",
+"texto",
+"resultado"
+],
+[
+"vida_rolada.15.obs",
+"N116",
+"texto",
+"entrada"
+],
+[
+"vida_rolada.16.rolagem",
+"I117",
+"inteiro",
+"entrada"
+],
+[
+"vida_rolada.16.ganho",
+"L117",
+"texto",
+"resultado"
+],
+[
+"vida_rolada.16.obs",
+"N117",
+"texto",
+"entrada"
+],
+[
+"vida_rolada.17.rolagem",
+"I118",
+"inteiro",
+"entrada"
+],
+[
+"vida_rolada.17.ganho",
+"L118",
+"texto",
+"resultado"
+],
+[
+"vida_rolada.17.obs",
+"N118",
+"texto",
+"entrada"
+],
+[
+"vida_rolada.18.rolagem",
+"I119",
+"inteiro",
+"entrada"
+],
+[
+"vida_rolada.18.ganho",
+"L119",
+"texto",
+"resultado"
+],
+[
+"vida_rolada.18.obs",
+"N119",
+"texto",
+"entrada"
+],
+[
+"vida_rolada.19.rolagem",
+"I120",
+"inteiro",
+"entrada"
+],
+[
+"vida_rolada.19.ganho",
+"L120",
+"texto",
+"resultado"
+],
+[
+"vida_rolada.19.obs",
+"N120",
+"texto",
+"entrada"
+],
+[
+"vida_rolada.20.rolagem",
+"I121",
+"inteiro",
+"entrada"
+],
+[
+"vida_rolada.20.ganho",
+"L121",
+"texto",
+"resultado"
+],
+[
+"vida_rolada.20.obs",
+"N121",
+"texto",
+"entrada"
+],
+[
+"vida_rolada.21.rolagem",
+"I122",
+"inteiro",
+"entrada"
+],
+[
+"vida_rolada.21.ganho",
+"L122",
+"texto",
+"resultado"
+],
+[
+"vida_rolada.21.obs",
+"N122",
+"texto",
+"entrada"
+],
+[
+"vida_rolada.22.rolagem",
+"I123",
+"inteiro",
+"entrada"
+],
+[
+"vida_rolada.22.ganho",
+"L123",
+"texto",
+"resultado"
+],
+[
+"vida_rolada.22.obs",
+"N123",
+"texto",
+"entrada"
+],
+[
+"vida_rolada.23.rolagem",
+"I124",
+"inteiro",
+"entrada"
+],
+[
+"vida_rolada.23.ganho",
+"L124",
+"texto",
+"resultado"
+],
+[
+"vida_rolada.23.obs",
+"N124",
+"texto",
+"entrada"
+],
+[
+"vida_rolada.24.rolagem",
+"I125",
+"inteiro",
+"entrada"
+],
+[
+"vida_rolada.24.ganho",
+"L125",
+"texto",
+"resultado"
+],
+[
+"vida_rolada.24.obs",
+"N125",
+"texto",
+"entrada"
+],
+[
+"vida_rolada.25.rolagem",
+"I126",
+"inteiro",
+"entrada"
+],
+[
+"vida_rolada.25.ganho",
+"L126",
+"texto",
+"resultado"
+],
+[
+"vida_rolada.25.obs",
+"N126",
+"texto",
+"entrada"
+],
+[
+"vida_rolada.26.rolagem",
+"I127",
+"inteiro",
+"entrada"
+],
+[
+"vida_rolada.26.ganho",
+"L127",
+"texto",
+"resultado"
+],
+[
+"vida_rolada.26.obs",
+"N127",
+"texto",
+"entrada"
+],
+[
+"vida_rolada.27.rolagem",
+"I128",
+"inteiro",
+"entrada"
+],
+[
+"vida_rolada.27.ganho",
+"L128",
+"texto",
+"resultado"
+],
+[
+"vida_rolada.27.obs",
+"N128",
+"texto",
+"entrada"
+],
+[
+"vida_rolada.28.rolagem",
+"I129",
+"inteiro",
+"entrada"
+],
+[
+"vida_rolada.28.ganho",
+"L129",
+"texto",
+"resultado"
+],
+[
+"vida_rolada.28.obs",
+"N129",
+"texto",
+"entrada"
+],
+[
+"vida_rolada.29.rolagem",
+"I130",
+"inteiro",
+"entrada"
+],
+[
+"vida_rolada.29.ganho",
+"L130",
+"texto",
+"resultado"
+],
+[
+"vida_rolada.29.obs",
+"N130",
+"texto",
+"entrada"
+],
+[
+"vida_rolada.30.rolagem",
+"I131",
+"inteiro",
+"entrada"
+],
+[
+"vida_rolada.30.ganho",
+"L131",
+"texto",
+"resultado"
+],
+[
+"vida_rolada.30.obs",
+"N131",
+"texto",
+"entrada"
+]
+],
+"provas": {
+"C101": "Nível",
+"G101": "Dado",
+"I101": "Rolagem",
+"L101": "Ganho",
+"N101": "Observações",
+"C102": "1",
+"C103": "2",
+"C104": "3",
+"C105": "4",
+"C106": "5",
+"C107": "6",
+"C108": "7",
+"C109": "8",
+"C110": "9",
+"C111": "10",
+"C112": "11",
+"C113": "12",
+"C114": "13",
+"C115": "14",
+"C116": "15",
+"C117": "16",
+"C118": "17",
+"C119": "18",
+"C120": "19",
+"C121": "20",
+"C122": "21",
+"C123": "22",
+"C124": "23",
+"C125": "24",
+"C126": "25",
+"C127": "26",
+"C128": "27",
+"C129": "28",
+"C130": "29",
+"C131": "30"
+},
+"copias": [
+{
+"prefixo": "",
+"bloco": "vida rolada",
+"n": "",
+"dl": 0,
+"dc": 0
+}
+]
+},
+{
+"nome": "cadastro",
+"aba": "configuracoes",
+"campos": [
+[
+"tipo",
+"C157",
+"texto",
+"entrada"
+],
+[
+"visto",
+"G157",
+"caixa",
+"entrada"
+],
+[
+"nome",
+"C159",
+"texto",
+"entrada"
+],
+[
+"texto",
+"C174",
+"texto",
+"entrada"
+],
+[
+"situacao",
+"C179",
+"texto",
+"aviso"
+],
+[
+"rotulo.1",
+"C160",
+"texto",
+"resultado"
+],
+[
+"campo.1",
+"E160",
+"texto",
+"entrada"
+],
+[
+"rotulo.2",
+"C161",
+"texto",
+"resultado"
+],
+[
+"campo.2",
+"E161",
+"texto",
+"entrada"
+],
+[
+"rotulo.3",
+"C162",
+"texto",
+"resultado"
+],
+[
+"campo.3",
+"E162",
+"texto",
+"entrada"
+],
+[
+"rotulo.4",
+"C163",
+"texto",
+"resultado"
+],
+[
+"campo.4",
+"E163",
+"texto",
+"entrada"
+],
+[
+"rotulo.5",
+"C164",
+"texto",
+"resultado"
+],
+[
+"campo.5",
+"E164",
+"texto",
+"entrada"
+],
+[
+"rotulo.6",
+"C165",
+"texto",
+"resultado"
+],
+[
+"campo.6",
+"E165",
+"texto",
+"entrada"
+],
+[
+"rotulo.7",
+"C166",
+"texto",
+"resultado"
+],
+[
+"campo.7",
+"E166",
+"texto",
+"entrada"
+],
+[
+"rotulo.8",
+"C167",
+"texto",
+"resultado"
+],
+[
+"campo.8",
+"E167",
+"texto",
+"entrada"
+],
+[
+"rotulo.9",
+"C168",
+"texto",
+"resultado"
+],
+[
+"campo.9",
+"E168",
+"texto",
+"entrada"
+],
+[
+"rotulo.10",
+"C169",
+"texto",
+"resultado"
+],
+[
+"campo.10",
+"E169",
+"texto",
+"entrada"
+],
+[
+"rotulo.11",
+"C170",
+"texto",
+"resultado"
+],
+[
+"campo.11",
+"E170",
+"texto",
+"entrada"
+],
+[
+"rotulo.12",
+"C171",
+"texto",
+"resultado"
+],
+[
+"campo.12",
+"E171",
+"texto",
+"entrada"
+],
+[
+"rotulo.13",
+"C172",
+"texto",
+"resultado"
+],
+[
+"campo.13",
+"E172",
+"texto",
+"entrada"
+]
+],
+"provas": {
+"C155": "Cadastro {n}",
+"C156": "Tipo",
+"G156": "Visto do mestre",
+"C158": "Nome",
+"C173": "Efeito e descrição"
+},
+"copias": [
+{
+"prefixo": "cadastro.1",
+"bloco": "Cadastro 01",
+"n": "01",
+"dl": 0,
+"dc": 0
+},
+{
+"prefixo": "cadastro.2",
+"bloco": "Cadastro 02",
+"n": "02",
+"dl": 0,
+"dc": 8
+},
+{
+"prefixo": "cadastro.3",
+"bloco": "Cadastro 03",
+"n": "03",
+"dl": 29,
+"dc": 0
+},
+{
+"prefixo": "cadastro.4",
+"bloco": "Cadastro 04",
+"n": "04",
+"dl": 29,
+"dc": 8
+},
+{
+"prefixo": "cadastro.5",
+"bloco": "Cadastro 05",
+"n": "05",
+"dl": 58,
+"dc": 0
+},
+{
+"prefixo": "cadastro.6",
+"bloco": "Cadastro 06",
+"n": "06",
+"dl": 58,
+"dc": 8
+},
+{
+"prefixo": "cadastro.7",
+"bloco": "Cadastro 07",
+"n": "07",
+"dl": 87,
+"dc": 0
+},
+{
+"prefixo": "cadastro.8",
+"bloco": "Cadastro 08",
+"n": "08",
+"dl": 87,
+"dc": 8
+},
+{
+"prefixo": "cadastro.9",
+"bloco": "Cadastro 09",
+"n": "09",
+"dl": 116,
+"dc": 0
+},
+{
+"prefixo": "cadastro.10",
+"bloco": "Cadastro 10",
+"n": "10",
+"dl": 116,
+"dc": 8
+},
+{
+"prefixo": "cadastro.11",
+"bloco": "Cadastro 11",
+"n": "11",
+"dl": 145,
+"dc": 0
+},
+{
+"prefixo": "cadastro.12",
+"bloco": "Cadastro 12",
+"n": "12",
+"dl": 145,
+"dc": 8
+},
+{
+"prefixo": "cadastro.13",
+"bloco": "Cadastro 13",
+"n": "13",
+"dl": 174,
+"dc": 0
+},
+{
+"prefixo": "cadastro.14",
+"bloco": "Cadastro 14",
+"n": "14",
+"dl": 174,
+"dc": 8
+},
+{
+"prefixo": "cadastro.15",
+"bloco": "Cadastro 15",
+"n": "15",
+"dl": 203,
+"dc": 0
+},
+{
+"prefixo": "cadastro.16",
+"bloco": "Cadastro 16",
+"n": "16",
+"dl": 203,
+"dc": 8
+},
+{
+"prefixo": "cadastro.17",
+"bloco": "Cadastro 17",
+"n": "17",
+"dl": 232,
+"dc": 0
+},
+{
+"prefixo": "cadastro.18",
+"bloco": "Cadastro 18",
+"n": "18",
+"dl": 232,
+"dc": 8
+},
+{
+"prefixo": "cadastro.19",
+"bloco": "Cadastro 19",
+"n": "19",
+"dl": 261,
+"dc": 0
+},
+{
+"prefixo": "cadastro.20",
+"bloco": "Cadastro 20",
+"n": "20",
+"dl": 261,
+"dc": 8
+},
+{
+"prefixo": "cadastro.21",
+"bloco": "Cadastro 21",
+"n": "21",
+"dl": 290,
+"dc": 0
+},
+{
+"prefixo": "cadastro.22",
+"bloco": "Cadastro 22",
+"n": "22",
+"dl": 290,
+"dc": 8
+},
+{
+"prefixo": "cadastro.23",
+"bloco": "Cadastro 23",
+"n": "23",
+"dl": 319,
+"dc": 0
+},
+{
+"prefixo": "cadastro.24",
+"bloco": "Cadastro 24",
+"n": "24",
+"dl": 319,
+"dc": 8
+},
+{
+"prefixo": "cadastro.25",
+"bloco": "Cadastro 25",
+"n": "25",
+"dl": 348,
+"dc": 0
+}
+]
+},
+{
+"nome": "caminho_proprio",
+"aba": "configuracoes",
+"campos": [
+[
+"caminho_proprio.visto",
+"G535",
+"caixa",
+"entrada"
+],
+[
+"caminho_proprio.nome",
+"C537",
+"texto",
+"entrada"
+],
+[
+"caminho_proprio.observacoes",
+"C565",
+"texto",
+"entrada"
+],
+[
+"caminho_proprio.situacao",
+"C569",
+"texto",
+"aviso"
+],
+[
+"caminho_proprio.vida_inicial",
+"F538",
+"texto",
+"entrada"
+],
+[
+"caminho_proprio.vida_por_nivel",
+"F539",
+"texto",
+"entrada"
+],
+[
+"caminho_proprio.dado_de_vida",
+"F540",
+"texto",
+"entrada"
+],
+[
+"caminho_proprio.pe_por_nivel",
+"F541",
+"texto",
+"entrada"
+],
+[
+"caminho_proprio.atributo_natural_1",
+"F542",
+"texto",
+"entrada"
+],
+[
+"caminho_proprio.atributo_natural_2",
+"F543",
+"texto",
+"entrada"
+],
+[
+"caminho_proprio.pericia_fixa_1",
+"F544",
+"texto",
+"entrada"
+],
+[
+"caminho_proprio.pericia_fixa_2",
+"F545",
+"texto",
+"entrada"
+],
+[
+"caminho_proprio.troca_pericias_por_arma",
+"F546",
+"texto",
+"entrada"
+],
+[
+"caminho_proprio.treino_de_arma",
+"F547",
+"texto",
+"entrada"
+],
+[
+"caminho_proprio.categoria_de_arma.1",
+"F548",
+"texto",
+"entrada"
+],
+[
+"caminho_proprio.categoria_de_arma.2",
+"F549",
+"texto",
+"entrada"
+],
+[
+"caminho_proprio.categoria_de_arma.3",
+"F550",
+"texto",
+"entrada"
+],
+[
+"caminho_proprio.categoria_de_arma.4",
+"F551",
+"texto",
+"entrada"
+],
+[
+"caminho_proprio.categoria_de_arma.5",
+"F552",
+"texto",
+"entrada"
+],
+[
+"caminho_proprio.categoria_de_arma.6",
+"F553",
+"texto",
+"entrada"
+],
+[
+"caminho_proprio.categoria_de_arma.7",
+"F554",
+"texto",
+"entrada"
+],
+[
+"caminho_proprio.categoria_de_arma.8",
+"F555",
+"texto",
+"entrada"
+],
+[
+"caminho_proprio.categoria_de_arma.9",
+"F556",
+"texto",
+"entrada"
+],
+[
+"caminho_proprio.categoria_de_arma.10",
+"F557",
+"texto",
+"entrada"
+],
+[
+"caminho_proprio.categoria_de_arma.11",
+"F558",
+"texto",
+"entrada"
+],
+[
+"caminho_proprio.categoria_de_arma.12",
+"F559",
+"texto",
+"entrada"
+],
+[
+"caminho_proprio.categoria_de_arma.13",
+"F560",
+"texto",
+"entrada"
+],
+[
+"caminho_proprio.habilidade.2.nome",
+"D574",
+"texto",
+"entrada"
+],
+[
+"caminho_proprio.habilidade.2.texto",
+"C575",
+"texto",
+"entrada"
+],
+[
+"caminho_proprio.habilidade.7.nome",
+"D577",
+"texto",
+"entrada"
+],
+[
+"caminho_proprio.habilidade.7.texto",
+"C578",
+"texto",
+"entrada"
+],
+[
+"caminho_proprio.habilidade.15.nome",
+"D580",
+"texto",
+"entrada"
+],
+[
+"caminho_proprio.habilidade.15.texto",
+"C581",
+"texto",
+"entrada"
+],
+[
+"caminho_proprio.habilidade.23.nome",
+"D583",
+"texto",
+"entrada"
+],
+[
+"caminho_proprio.habilidade.23.texto",
+"C584",
+"texto",
+"entrada"
+],
+[
+"caminho_proprio.habilidade.30.nome",
+"D586",
+"texto",
+"entrada"
+],
+[
+"caminho_proprio.habilidade.30.texto",
+"C587",
+"texto",
+"entrada"
+]
+],
+"provas": {
+"C533": "Caminho próprio",
+"C534": "Tipo",
+"G534": "Visto do mestre",
+"C535": "Caminho",
+"C536": "Nome",
+"C564": "Observações",
+"C572": "Habilidades do Caminho por nível",
+"C538": "Vida inicial",
+"C539": "Vida por nível",
+"C540": "Dado de vida",
+"C541": "Pe por nível",
+"C542": "Atributo natural 1",
+"C543": "Atributo natural 2",
+"C544": "Perícia fixa 1",
+"C545": "Perícia fixa 2",
+"C546": "Troca perícias por arma",
+"C547": "Treino de arma",
+"C548": "Categoria de arma 1",
+"C549": "Categoria de arma 2",
+"C550": "Categoria de arma 3",
+"C551": "Categoria de arma 4",
+"C552": "Categoria de arma 5",
+"C553": "Categoria de arma 6",
+"C554": "Categoria de arma 7",
+"C555": "Categoria de arma 8",
+"C556": "Categoria de arma 9",
+"C557": "Categoria de arma 10",
+"C558": "Categoria de arma 11",
+"C559": "Categoria de arma 12",
+"C560": "Categoria de arma 13",
+"C574": "2",
+"C577": "7",
+"C580": "15",
+"C583": "23",
+"C586": "30"
+},
+"copias": [
+{
+"prefixo": "",
+"bloco": "Caminho próprio",
+"n": "",
+"dl": 0,
+"dc": 0
+}
+]
+},
+{
+"nome": "trilha_propria",
+"aba": "configuracoes",
+"campos": [
+[
+"trilha_propria.visto",
+"O535",
+"caixa",
+"entrada"
+],
+[
+"trilha_propria.nome",
+"K537",
+"texto",
+"entrada"
+],
+[
+"trilha_propria.caminho",
+"N538",
+"texto",
+"entrada"
+],
+[
+"trilha_propria.base",
+"N539",
+"texto",
+"entrada"
+],
+[
+"trilha_propria.observacoes",
+"K565",
+"texto",
+"entrada"
+],
+[
+"trilha_propria.situacao",
+"K569",
+"texto",
+"aviso"
+],
+[
+"trilha_propria.habilidade.2.nome",
+"L574",
+"texto",
+"entrada"
+],
+[
+"trilha_propria.habilidade.2.texto",
+"K575",
+"texto",
+"entrada"
+],
+[
+"trilha_propria.habilidade.11.nome",
+"L577",
+"texto",
+"entrada"
+],
+[
+"trilha_propria.habilidade.11.texto",
+"K578",
+"texto",
+"entrada"
+],
+[
+"trilha_propria.habilidade.19.nome",
+"L580",
+"texto",
+"entrada"
+],
+[
+"trilha_propria.habilidade.19.texto",
+"K581",
+"texto",
+"entrada"
+],
+[
+"trilha_propria.habilidade.27.nome",
+"L583",
+"texto",
+"entrada"
+],
+[
+"trilha_propria.habilidade.27.texto",
+"K584",
+"texto",
+"entrada"
+]
+],
+"provas": {
+"K533": "Trilha própria",
+"K534": "Tipo",
+"O534": "Visto do mestre",
+"K535": "Trilha",
+"K536": "Nome",
+"K538": "Caminho",
+"K539": "Base do livro",
+"K564": "Observações",
+"K572": "Habilidades da Trilha por nível",
+"K574": "2",
+"K577": "11",
+"K580": "19",
+"K583": "27"
+},
+"copias": [
+{
+"prefixo": "",
+"bloco": "Trilha própria",
+"n": "",
+"dl": 0,
+"dc": 0
+}
+]
+},
+{
+"nome": "forma_propria",
+"aba": "configuracoes",
+"campos": [
+[
+"visto",
+"G595",
+"caixa",
+"entrada"
+],
+[
+"nome",
+"C597",
+"texto",
+"entrada"
+],
+[
+"base",
+"F598",
+"texto",
+"entrada"
+],
+[
+"descricao",
+"C600",
+"texto",
+"entrada"
+],
+[
+"situacao",
+"C604",
+"texto",
+"aviso"
+]
+],
+"provas": {
+"C593": "Forma {n}",
+"C594": "Tipo",
+"G594": "Visto do mestre",
+"C596": "Nome",
+"C595": "Forma",
+"C598": "Base do livro",
+"C599": "Descrição"
+},
+"copias": [
+{
+"prefixo": "forma_propria.1",
+"bloco": "Forma 01",
+"n": "01",
+"dl": 0,
+"dc": 0
+},
+{
+"prefixo": "forma_propria.2",
+"bloco": "Forma 02",
+"n": "02",
+"dl": 0,
+"dc": 8
+},
+{
+"prefixo": "forma_propria.3",
+"bloco": "Forma 03",
+"n": "03",
+"dl": 14,
+"dc": 0
+},
+{
+"prefixo": "forma_propria.4",
+"bloco": "Forma 04",
+"n": "04",
+"dl": 14,
+"dc": 8
+},
+{
+"prefixo": "forma_propria.5",
+"bloco": "Forma 05",
+"n": "05",
+"dl": 28,
+"dc": 0
+}
+]
+},
+{
+"nome": "familia_propria",
+"aba": "configuracoes",
+"campos": [
+[
+"visto",
+"G641",
+"caixa",
+"entrada"
+],
+[
+"nome",
+"C643",
+"texto",
+"entrada"
+],
+[
+"estado",
+"F644",
+"texto",
+"resultado"
+],
+[
+"descricao",
+"C646",
+"texto",
+"entrada"
+],
+[
+"situacao",
+"C651",
+"texto",
+"aviso"
+]
+],
+"provas": {
+"C639": "Família {n}",
+"C640": "Tipo",
+"G640": "Visto do mestre",
+"C642": "Nome",
+"C641": "Família",
+"C644": "Estado na ficha",
+"C645": "Descrição"
+},
+"copias": [
+{
+"prefixo": "familia_propria.1",
+"bloco": "Família 01",
+"n": "01",
+"dl": 0,
+"dc": 0
+},
+{
+"prefixo": "familia_propria.2",
+"bloco": "Família 02",
+"n": "02",
+"dl": 0,
+"dc": 8
+},
+{
+"prefixo": "familia_propria.3",
+"bloco": "Família 03",
+"n": "03",
+"dl": 14,
+"dc": 0
+},
+{
+"prefixo": "familia_propria.4",
+"bloco": "Família 04",
+"n": "04",
+"dl": 14,
+"dc": 8
+},
+{
+"prefixo": "familia_propria.5",
+"bloco": "Família 05",
+"n": "05",
+"dl": 28,
+"dc": 0
+},
+{
+"prefixo": "familia_propria.6",
+"bloco": "Família 06",
+"n": "06",
+"dl": 28,
+"dc": 8
+},
+{
+"prefixo": "familia_propria.7",
+"bloco": "Família 07",
+"n": "07",
+"dl": 42,
+"dc": 0
+},
+{
+"prefixo": "familia_propria.8",
+"bloco": "Família 08",
+"n": "08",
+"dl": 42,
+"dc": 8
+},
+{
+"prefixo": "familia_propria.9",
+"bloco": "Família 09",
+"n": "09",
+"dl": 56,
+"dc": 0
+},
+{
+"prefixo": "familia_propria.10",
+"bloco": "Família 10",
+"n": "10",
+"dl": 56,
+"dc": 8
+}
+]
+},
+{
+"nome": "dano_proprio",
+"aba": "configuracoes",
+"campos": [
+[
+"visto",
+"G714",
+"caixa",
+"entrada"
+],
+[
+"nome",
+"C714",
+"texto",
+"entrada"
+],
+[
+"definicao",
+"C718",
+"texto",
+"entrada"
+],
+[
+"efeito",
+"C725",
+"texto",
+"entrada"
+],
+[
+"situacao",
+"C737",
+"texto",
+"aviso"
+]
+],
+"provas": {
+"C712": "Tipo de dano {n}",
+"C713": "Nome",
+"G713": "Visto do mestre",
+"C717": "Definição",
+"C724": "Efeito e requisitos"
+},
+"copias": [
+{
+"prefixo": "dano_proprio.1",
+"bloco": "Tipo de dano 01",
+"n": "01",
+"dl": 0,
+"dc": 0
+},
+{
+"prefixo": "dano_proprio.2",
+"bloco": "Tipo de dano 02",
+"n": "02",
+"dl": 0,
+"dc": 8
+},
+{
+"prefixo": "dano_proprio.3",
+"bloco": "Tipo de dano 03",
+"n": "03",
+"dl": 28,
+"dc": 0
+},
+{
+"prefixo": "dano_proprio.4",
+"bloco": "Tipo de dano 04",
+"n": "04",
+"dl": 28,
+"dc": 8
+},
+{
+"prefixo": "dano_proprio.5",
+"bloco": "Tipo de dano 05",
+"n": "05",
+"dl": 56,
+"dc": 0
+},
+{
+"prefixo": "dano_proprio.6",
+"bloco": "Tipo de dano 06",
+"n": "06",
+"dl": 56,
+"dc": 8
+},
+{
+"prefixo": "dano_proprio.7",
+"bloco": "Tipo de dano 07",
+"n": "07",
+"dl": 84,
+"dc": 0
+},
+{
+"prefixo": "dano_proprio.8",
+"bloco": "Tipo de dano 08",
+"n": "08",
+"dl": 84,
+"dc": 8
+},
+{
+"prefixo": "dano_proprio.9",
+"bloco": "Tipo de dano 09",
+"n": "09",
+"dl": 112,
+"dc": 0
+},
+{
+"prefixo": "dano_proprio.10",
+"bloco": "Tipo de dano 10",
+"n": "10",
+"dl": 112,
+"dc": 8
+}
+]
+},
+{
+"nome": "aptidao_propria",
+"aba": "configuracoes",
+"campos": [
+[
+"tipo",
+"C857",
+"texto",
+"entrada"
+],
+[
+"visto",
+"G857",
+"caixa",
+"entrada"
+],
+[
+"nome",
+"C859",
+"texto",
+"entrada"
+],
+[
+"base",
+"F860",
+"texto",
+"entrada"
+],
+[
+"categoria",
+"F861",
+"texto",
+"entrada"
+],
+[
+"nivel_minimo",
+"F862",
+"texto",
+"entrada"
+],
+[
+"refino",
+"F863",
+"texto",
+"entrada"
+],
+[
+"escolha",
+"F864",
+"texto",
+"entrada"
+],
+[
+"requisitos",
+"C867",
+"texto",
+"entrada"
+],
+[
+"efeito",
+"C873",
+"texto",
+"entrada"
+],
+[
+"situacao",
+"C879",
+"texto",
+"aviso"
+]
+],
+"provas": {
+"C855": "Aptidão ou bênção {n}",
+"C856": "Tipo",
+"G856": "Visto do mestre",
+"C858": "Nome",
+"C860": "Base do livro",
+"C861": "Categoria de efeito",
+"C862": "Nível mínimo",
+"C863": "Refino / lapidação",
+"C864": "Escolha",
+"C866": "Requisitos",
+"C872": "Efeito"
+},
+"copias": [
+{
+"prefixo": "aptidao_propria.1",
+"bloco": "Aptidão ou bênção 01",
+"n": "01",
+"dl": 0,
+"dc": 0
+},
+{
+"prefixo": "aptidao_propria.2",
+"bloco": "Aptidão ou bênção 02",
+"n": "02",
+"dl": 0,
+"dc": 8
+},
+{
+"prefixo": "aptidao_propria.3",
+"bloco": "Aptidão ou bênção 03",
+"n": "03",
+"dl": 27,
+"dc": 0
+},
+{
+"prefixo": "aptidao_propria.4",
+"bloco": "Aptidão ou bênção 04",
+"n": "04",
+"dl": 27,
+"dc": 8
+},
+{
+"prefixo": "aptidao_propria.5",
+"bloco": "Aptidão ou bênção 05",
+"n": "05",
+"dl": 54,
+"dc": 0
+},
+{
+"prefixo": "aptidao_propria.6",
+"bloco": "Aptidão ou bênção 06",
+"n": "06",
+"dl": 54,
+"dc": 8
+},
+{
+"prefixo": "aptidao_propria.7",
+"bloco": "Aptidão ou bênção 07",
+"n": "07",
+"dl": 81,
+"dc": 0
+},
+{
+"prefixo": "aptidao_propria.8",
+"bloco": "Aptidão ou bênção 08",
+"n": "08",
+"dl": 81,
+"dc": 8
+},
+{
+"prefixo": "aptidao_propria.9",
+"bloco": "Aptidão ou bênção 09",
+"n": "09",
+"dl": 108,
+"dc": 0
+},
+{
+"prefixo": "aptidao_propria.10",
+"bloco": "Aptidão ou bênção 10",
+"n": "10",
+"dl": 108,
+"dc": 8
+}
+]
+},
+{
+"nome": "talento_proprio",
+"aba": "configuracoes",
+"campos": [
+[
+"visto",
+"G995",
+"caixa",
+"entrada"
+],
+[
+"nome",
+"C997",
+"texto",
+"entrada"
+],
+[
+"base",
+"F998",
+"texto",
+"entrada"
+],
+[
+"categoria",
+"F999",
+"texto",
+"entrada"
+],
+[
+"rota",
+"F1000",
+"texto",
+"entrada"
+],
+[
+"requisitos",
+"C1003",
+"texto",
+"entrada"
+],
+[
+"efeito",
+"C1009",
+"texto",
+"entrada"
+],
+[
+"situacao",
+"C1015",
+"texto",
+"aviso"
+]
+],
+"provas": {
+"C993": "Talento {n}",
+"C994": "Tipo",
+"G994": "Visto do mestre",
+"C996": "Nome",
+"C995": "Talento",
+"C998": "Base do livro",
+"C999": "Categoria de efeito",
+"C1000": "Rota",
+"C1002": "Requisitos",
+"C1008": "Efeito"
+},
+"copias": [
+{
+"prefixo": "talento_proprio.1",
+"bloco": "Talento 01",
+"n": "01",
+"dl": 0,
+"dc": 0
+},
+{
+"prefixo": "talento_proprio.2",
+"bloco": "Talento 02",
+"n": "02",
+"dl": 0,
+"dc": 8
+},
+{
+"prefixo": "talento_proprio.3",
+"bloco": "Talento 03",
+"n": "03",
+"dl": 25,
+"dc": 0
+},
+{
+"prefixo": "talento_proprio.4",
+"bloco": "Talento 04",
+"n": "04",
+"dl": 25,
+"dc": 8
+},
+{
+"prefixo": "talento_proprio.5",
+"bloco": "Talento 05",
+"n": "05",
+"dl": 50,
+"dc": 0
+},
+{
+"prefixo": "talento_proprio.6",
+"bloco": "Talento 06",
+"n": "06",
+"dl": 50,
+"dc": 8
+},
+{
+"prefixo": "talento_proprio.7",
+"bloco": "Talento 07",
+"n": "07",
+"dl": 75,
+"dc": 0
+},
+{
+"prefixo": "talento_proprio.8",
+"bloco": "Talento 08",
+"n": "08",
+"dl": 75,
+"dc": 8
+},
+{
+"prefixo": "talento_proprio.9",
+"bloco": "Talento 09",
+"n": "09",
+"dl": 100,
+"dc": 0
+},
+{
+"prefixo": "talento_proprio.10",
+"bloco": "Talento 10",
+"n": "10",
+"dl": 100,
+"dc": 8
+}
+]
+},
+{
+"nome": "tipo_entidade",
+"aba": "configuracoes",
+"campos": [
+[
+"nome",
+"C1123",
+"texto",
+"entrada"
+],
+[
+"vida",
+"F1126",
+"texto",
+"entrada"
+],
+[
+"talisma",
+"F1127",
+"texto",
+"entrada"
+],
+[
+"reserva",
+"F1129",
+"texto",
+"entrada"
+],
+[
+"descricao",
+"C1138",
+"texto",
+"entrada"
+]
+],
+"provas": {
+"C1121": "Tipo de entidade {n}",
+"C1122": "Nome",
+"C1126": "Vida",
+"C1127": "Talismã",
+"C1129": "Reserva de PE",
+"C1137": "Descrição"
+},
+"copias": [
+{
+"prefixo": "tipo_entidade.1",
+"bloco": "Tipo de entidade 01",
+"n": "01",
+"dl": 0,
+"dc": 0
+},
+{
+"prefixo": "tipo_entidade.2",
+"bloco": "Tipo de entidade 02",
+"n": "02",
+"dl": 0,
+"dc": 8
+},
+{
+"prefixo": "tipo_entidade.3",
+"bloco": "Tipo de entidade 03",
+"n": "03",
+"dl": 28,
+"dc": 0
+},
+{
+"prefixo": "tipo_entidade.4",
+"bloco": "Tipo de entidade 04",
+"n": "04",
+"dl": 28,
+"dc": 8
+},
+{
+"prefixo": "tipo_entidade.5",
+"bloco": "Tipo de entidade 05",
+"n": "05",
+"dl": 56,
+"dc": 0
+},
+{
+"prefixo": "tipo_entidade.6",
+"bloco": "Tipo de entidade 06",
+"n": "06",
+"dl": 56,
+"dc": 8
+},
+{
+"prefixo": "tipo_entidade.7",
+"bloco": "Tipo de entidade 07",
+"n": "07",
+"dl": 84,
+"dc": 0
+},
+{
+"prefixo": "tipo_entidade.8",
+"bloco": "Tipo de entidade 08",
+"n": "08",
+"dl": 84,
+"dc": 8
+},
+{
+"prefixo": "tipo_entidade.9",
+"bloco": "Tipo de entidade 09",
+"n": "09",
+"dl": 112,
+"dc": 0
+},
+{
+"prefixo": "tipo_entidade.10",
+"bloco": "Tipo de entidade 10",
+"n": "10",
+"dl": 112,
+"dc": 8
+}
+]
+},
+{
+"nome": "talento_entidade",
+"aba": "configuracoes",
+"campos": [
+[
+"nome",
+"C1264",
+"texto",
+"entrada"
+],
+[
+"categoria",
+"F1267",
+"texto",
+"entrada"
+],
+[
+"efeito",
+"C1279",
+"texto",
+"entrada"
+]
+],
+"provas": {
+"C1262": "Talento de entidade {n}",
+"C1263": "Nome",
+"C1267": "Categoria de efeito",
+"C1278": "Efeito"
+},
+"copias": [
+{
+"prefixo": "talento_entidade.1",
+"bloco": "Talento de entidade 01",
+"n": "01",
+"dl": 0,
+"dc": 0
+},
+{
+"prefixo": "talento_entidade.2",
+"bloco": "Talento de entidade 02",
+"n": "02",
+"dl": 0,
+"dc": 8
+},
+{
+"prefixo": "talento_entidade.3",
+"bloco": "Talento de entidade 03",
+"n": "03",
+"dl": 28,
+"dc": 0
+},
+{
+"prefixo": "talento_entidade.4",
+"bloco": "Talento de entidade 04",
+"n": "04",
+"dl": 28,
+"dc": 8
+},
+{
+"prefixo": "talento_entidade.5",
+"bloco": "Talento de entidade 05",
+"n": "05",
+"dl": 56,
+"dc": 0
+},
+{
+"prefixo": "talento_entidade.6",
+"bloco": "Talento de entidade 06",
+"n": "06",
+"dl": 56,
+"dc": 8
+},
+{
+"prefixo": "talento_entidade.7",
+"bloco": "Talento de entidade 07",
+"n": "07",
+"dl": 84,
+"dc": 0
+},
+{
+"prefixo": "talento_entidade.8",
+"bloco": "Talento de entidade 08",
+"n": "08",
+"dl": 84,
+"dc": 8
+},
+{
+"prefixo": "talento_entidade.9",
+"bloco": "Talento de entidade 09",
+"n": "09",
+"dl": 112,
+"dc": 0
+},
+{
+"prefixo": "talento_entidade.10",
+"bloco": "Talento de entidade 10",
+"n": "10",
+"dl": 112,
+"dc": 8
+},
+{
+"prefixo": "talento_entidade.11",
+"bloco": "Talento de entidade 11",
+"n": "11",
+"dl": 140,
+"dc": 0
+},
+{
+"prefixo": "talento_entidade.12",
+"bloco": "Talento de entidade 12",
+"n": "12",
+"dl": 140,
+"dc": 8
+},
+{
+"prefixo": "talento_entidade.13",
+"bloco": "Talento de entidade 13",
+"n": "13",
+"dl": 168,
+"dc": 0
+},
+{
+"prefixo": "talento_entidade.14",
+"bloco": "Talento de entidade 14",
+"n": "14",
+"dl": 168,
+"dc": 8
+},
+{
+"prefixo": "talento_entidade.15",
+"bloco": "Talento de entidade 15",
+"n": "15",
+"dl": 196,
+"dc": 0
+},
+{
+"prefixo": "talento_entidade.16",
+"bloco": "Talento de entidade 16",
+"n": "16",
+"dl": 196,
+"dc": 8
+},
+{
+"prefixo": "talento_entidade.17",
+"bloco": "Talento de entidade 17",
+"n": "17",
+"dl": 224,
+"dc": 0
+},
+{
+"prefixo": "talento_entidade.18",
+"bloco": "Talento de entidade 18",
+"n": "18",
+"dl": 224,
+"dc": 8
+},
+{
+"prefixo": "talento_entidade.19",
+"bloco": "Talento de entidade 19",
+"n": "19",
+"dl": 252,
+"dc": 0
+},
+{
+"prefixo": "talento_entidade.20",
+"bloco": "Talento de entidade 20",
+"n": "20",
+"dl": 252,
+"dc": 8
+}
+]
+},
 {
 "nome": "fundamento",
 "aba": "amaldicoada",

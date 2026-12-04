@@ -32,12 +32,12 @@ class Preenchida(unittest.TestCase):
         r = de_abas(cheia())
         self.assertEqual((r.recusados, r.invalidos, r.erros_da_ficha), ({}, {}, {}))
         f = {k: c.valor for k, c in r.ficha.items()}
-        esperado = {"nome": "Teste do Bot", "caminho": "Guia", "trilha": "Analista", "origem": "Latente", "grau": "Grau 4", "nivel": 10, "xp": 3700,
+        esperado = {"nome": "Teste do Bot", "caminho": "Guia", "trilha": "Analista", "origem": "Latente", "grau": "Grau 4", "nivel": 10, "xp": 4125,
                     "xp.anterior": 3700, "atributo.forca.base": 3, "atributo.destreza.base": 3, "atributo.constituicao.base": 2,
                     "atributo.inteligencia.base": 2, "atributo.essencia.base": 1, "atributo.destreza.corpo": 1, "atributo.destreza.total": 4,
                     "pericia.acrobacia.ajuste": 2, "pericia.atletismo.especialista": 1, "pericia.historia.treino": 0, "oficio.arrombamento.treino": 1,
                     "oficio.herbalismo.treino": 0, "tr.vigor.treino": 1, "tr.espirito.treino": 1, "tr.fisico.treino": 0, "vida_max": 73,
-                    "energia_max": 50, "integridade_max": 74, "defesa": 15, "protecao": 1, "bloqueio": "2d10 + 4", "cd_de_feitico": 11,
+                    "energia_max": 50, "integridade_max": 74, "defesa": 16, "protecao": 1, "bloqueio": "2d10 + 5", "cd_de_feitico": 11,
                     "maestria": 2, "marco_nivel.6.escolha": "Corpo", "marco_nivel.6.detalhe": "Destreza", "marco_nivel.10.escolha": "Refino",
                     "marco.corpo": 1, "marco.refino": 1, "marcos.escolhidos": 2}
         self.assertEqual({k: f[k] for k in esperado}, esperado)
@@ -93,7 +93,7 @@ class Preenchida(unittest.TestCase):
         r = conferir(cheia())
         self.assertEqual(r.veredito, "pendente")
         self.assertEqual(r.problemas, [])
-        for certo in ("Vida 73", "PE 50", "Integridade 74", "Proteção 1", "Defesa 15", "Caminho Guia", "Origem Latente"):
+        for certo in ("Vida 73", "PE 50", "Integridade 74", "Proteção 1", "Defesa 16 (com bônus)", "Caminho Guia", "Origem Latente"):
             self.assertIn(certo, r.conferidos)
         texto = " ".join(r.nao_conferido)
         self.assertIn("pericia.acrobacia: a ficha mostra 6, a conta dá 8", texto)

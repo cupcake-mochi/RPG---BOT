@@ -31,7 +31,7 @@ def mapa() -> dict:
     for molde in m["moldes"]:
         for copia in molde["copias"]:
             dl, dc = copia["dl"], copia["dc"]
-            provas = {_anda(c, dl, dc): t.replace("{n}", copia["n"]) for c, t in molde["provas"].items()}
+            provas = {**{_anda(c, dl, dc): t.replace("{n}", copia["n"]) for c, t in molde["provas"].items()}, **copia.get("provas", {})}
             novos = [dict(chave=".".join(x for x in (copia["prefixo"], sufixo) if x), aba=molde["aba"], bloco=copia["bloco"],
                           celula=_anda(celula, dl, dc), provas=provas, tipo=tipo, parte=parte) for sufixo, celula, tipo, parte in molde["campos"]]
             m["campos"] += novos
@@ -107,6 +107,11 @@ def converter(texto: str, tipo: str):
             n = float(plano.replace(",", "."))
             return int(n) if n.is_integer() else n
         raise ValueError("não é número")
+    if tipo == "porcento":  # "25,00%" -> 0.25; a campanha também pode escrever 0,25
+        m = re.fullmatch(r"(\d+(?:[,.]\d+)?)\s*(%?)", plano)
+        if m:
+            return float(m[1].replace(",", ".")) / (100 if m[2] else 1)
+        raise ValueError("não é porcentagem")
     if tipo == "rolagem":  # "d20", "d20 + 1", "d20 − 1", "2d10 + 0", "+1" ou "3": fica o texto, conferido
         if re.fullmatch(r"(?:\d*d\d+)(?:\s*[+-]\s*\d+)?|[+-]?\d+", plano):
             return plano if "d" in plano else int(plano)

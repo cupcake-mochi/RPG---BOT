@@ -175,6 +175,8 @@ def _linha(p: Problema, ficha=None) -> str:
         return clara
     if p.regra == "aviso_da_ficha":  # ficha nova: o texto é da própria ficha, o bot só repassa
         return f"**{p.campo}** · a ficha diz: {p.encontrado}"
+    if p.regra == "registro":  # ficha nova: missões, inventário e Configurações já vêm com a frase pronta
+        return f"**{_rotulo(p.campo)}**: {p.encontrado}"
     if p.regra == "buff":
         valor = p.encontrado
         if re.fullmatch(r"\d+(?:[.,]\d+)?", valor):

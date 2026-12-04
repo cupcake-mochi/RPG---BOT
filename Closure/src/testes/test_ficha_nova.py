@@ -33,11 +33,23 @@ def por(a, aba, celula, valor):
 
 
 # Moldes: a 1ª e a última cópia já passam por todas as contas de deslocamento; a 05 é a primeira que a ficha só cria na caixinha.
-AMOSTRADOS = {c["bloco"] for c in mapa()["campos"] if not c["bloco"].startswith(("feitiço ", "invocação "))} | {
-    "feitiço 01", "feitiço 12", "feitiço 13", "feitiço 36", "invocação 01", "invocação 04"}
+REPETIDOS = ("feitiço ", "invocação ", "missões ", "Cadastro ", "Forma ", "Família ", "Tipo de dano ", "Aptidão ou bênção ", "Talento 0", "Talento 1",
+             "Tipo de entidade ", "Talento de entidade ")
+
+
+def _amostrados():
+    blocos = list(dict.fromkeys(c["bloco"] for c in mapa()["campos"]))
+    fica = {b for b in blocos if not b.startswith(REPETIDOS)} | {"feitiço 12", "feitiço 13"}
+    for prefixo in REPETIDOS:
+        copias = [b for b in blocos if b.startswith(prefixo)]
+        fica |= {copias[0], copias[-1] if prefixo != "invocação " else "invocação 04"}
+    return fica
+
+
+AMOSTRADOS = _amostrados()
 AMOSTRA_DE_CAMPOS = [c for c in mapa()["campos"] if c["bloco"] in AMOSTRADOS]
 CAMPOS = {c["chave"]: c for c in mapa()["campos"]}
-AMOSTRA = {"texto": "Texto {i}", "inteiro": "{i}", "numero": "{i},5", "rolagem": "d20 + {i}", "metros": "{i} metros", "dinheiro": "¥ {i}.000", "caixa": "TRUE"}
+AMOSTRA = {"texto": "Texto {i}", "inteiro": "{i}", "numero": "{i},5", "rolagem": "d20 + {i}", "metros": "{i} metros", "dinheiro": "¥ {i}.000", "caixa": "TRUE", "porcento": "{i}%"}
 
 
 NAO_CRIADOS = {f"invocação {n:02}" for n in range(5, 17)}
@@ -105,7 +117,9 @@ class Recusa(unittest.TestCase):
         base = {k: c.valor for k, c in de_abas(limpa).ficha.items()}
         for aba in limpa:
             # Invocações: 01 a 04 inteiras e os cabeçalhos dos quartetos por criar; o resto da aba é vazio.
-            linhas = [n for n in range(len(limpa[aba])) if aba != "invocacoes" or n < 226 or n % 40 == 0 or n > 850]
+            # Missões e Configurações são listas: cabeçalhos, emendas dos blocos e uma linha em cada sete.
+            linhas = [n for n in range(len(limpa[aba])) if (n < 226 or n % 40 == 0 or n > 850 if aba == "invocacoes" else
+                                                            n < 40 or n % 7 == 0 or n % 25 in (1, 2, 3) if aba in ("missoes", "configuracoes") else True)]
             for n in linhas:
                 for acao in ("inserir", "apagar"):
                     a = {**limpa, aba: list(limpa[aba])}

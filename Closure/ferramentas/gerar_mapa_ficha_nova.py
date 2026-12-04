@@ -15,7 +15,8 @@ RAIZ = Path(__file__).resolve().parents[1]
 PASTA = Path(sys.argv[1]) if len(sys.argv) > 1 else RAIZ / "src/testes/fixtures/ficha_nova"
 SAIDA = RAIZ / "src/closure_bot/ficha_nova/mapa.json"
 ABAS = {"principal": ("Ficha Principal", 811202), "pessoal": ("Ficha Pessoal", 811203), "missoes": ("Missões e XP", 815140),
-        "amaldicoada": ("Ficha Amaldiçoada", 815121), "invocacoes": ("Fichas de Invocações", 815107)}
+        "amaldicoada": ("Ficha Amaldiçoada", 815121), "invocacoes": ("Fichas de Invocações", 815107),
+        "configuracoes": ("Configurações", 816281)}
 
 PERICIAS = ("Atletismo Acrobacia Furtividade Pontaria Prestidigitação Investigação Intuição Ocultismo Religião História "
             "Hierarquia Sobrevivência Natureza Lidar·com·Animais Tecnologia Medicina Sentir·Energia Percepção Persuasão "
@@ -162,6 +163,10 @@ ANCORAS = {
                     "T92": "PACTO 1", "AF158": "ESCALA"},
     "invocacoes": {"F4": "Nível do invocador", "F9": "Quarteto 1*", "J12": "Tipo", "AL12": "Tipo", "BN12": "Tipo", "CP12": "Tipo",
                    "F46": "Cartas · Invocação 01", "Y193": "Expansão de domínio", "F221": "Quarteto 2*", "F433": "Quarteto 3*", "F645": "Quarteto 4*"},
+    "configuracoes": {"C13": "Bônus e mudanças", "C15": "Usar", "C47": "Regras de campanha", "C65": "XP por nível", "C99": "Registro de vida rolada",
+                      "C133": "Famílias de invocações", "C144": "Famílias da técnica", "C152": "Cadastros gerais", "C530": "Caminho e Trilha",
+                      "C590": "Formas", "C636": "Famílias*", "C709": "Tipos de dano", "C852": "Aptidões e Bênçãos", "C990": "Talentos",
+                      "C1118": "Tipos de entidade", "C1259": "Talentos de entidade", "B1540": "◇"},
 }
 
 # ---------- moldes: bloco que se repete (feitiço, invocação...). Escrito na 1ª cópia; as outras são deslocamento. ----------
@@ -499,7 +504,201 @@ talentos.contagem AB44 texto A"""))
         for i in range(16)])
 
 
+def pessoal():
+    S = "pessoal"
+    em_uso = provas_de("AA6=Mão principal | AH6=Mão secundária | AO6=Vestindo | AA14=Carga / limite | AM14=Força exigida | AR14=Situação do traje | AA20=Equipável")
+    yield unico("em_uso", S, "em_uso", list(campos_de("""
+em_uso.principal.detalhe AA8 texto R
+em_uso.principal.treino AA10 texto A
+em_uso.principal.forca AA11 texto A
+em_uso.secundaria.detalhe AH8 texto R
+em_uso.secundaria.treino AH10 texto A
+em_uso.secundaria.forca AH11 texto A
+em_uso.vestindo.detalhe AO8 texto R
+em_uso.vestindo.grau AO10 texto A
+em_uso.vestindo.forca AO11 texto A
+em_uso.situacao_do_traje AR15 texto E
+carga.forca_exigida AM15 texto A""")), em_uso)
+    colunas = (("nome", "AA", "texto", E), ("quantidade", "AD", "numero", E), ("categoria", "AF", "texto", R), ("maos", "AH", "texto", R), ("dado", "AI", "texto", R),
+               ("propriedades", "AJ", "texto", R), ("forca", "AN", "texto", R), ("volume", "AO", "numero", R), ("grau", "AP", "texto", E), ("estigma", "AR", "texto", E),
+               ("desgaste", "AU", "texto", E))
+    cabecalho = ("AA20=Equipável | AD20=Quantidade | AF20=Categoria | AH20=Mãos | AI20=Dado | AJ20=Propriedades | AN20=Força | AO20=Volume | AP20=Grau | AR20=Estigma | "
+                 "AU20=Desgaste | AA29=Equipáveis de escrita livre")
+    yield unico("equipaveis", S, "equipáveis", [(f"equipavel.{i + 1}.{k}", f"{c}{21 + i}", t, p) for i in range(8) for k, c, t, p in colunas], provas_de(cabecalho))
+    yield unico("equipaveis_livres", S, "equipáveis livres", [(f"equipavel_livre.{i + 1}.{k}", f"{c}{30 + i}", t, E) for i in range(6) for k, c, t, p in colunas],
+                provas_de(cabecalho + " | AA36=Ler propriedades"))
+    itens = provas_de("AB52=Itens do catálogo | AJ52=Itens de escrita livre | AA53=Item | AE53=Quantidade | AF53=Volume | AI53=Item ou descrição | AM53=Quantidade | "
+                      "AN53=Volume por unidade | AP53=Item ou descrição | AT53=Quantidade | AU53=Volume por unidade | C56=Ofício de reparo | D59=Marcante | D83=Menor 1")
+    yield unico("itens", S, "itens", [(f"item.{i + 1}.{k}", f"{c}{54 + i}", t, p) for i in range(12)
+                                      for k, c, t, p in (("nome", "AA", "texto", E), ("quantidade", "AE", "inteiro", E), ("volume", "AF", "numero", R))], itens)
+    yield unico("itens_livres", S, "itens livres", [(f"item_livre.{i + 1 + 10 * j}.{k}", f"{c}{54 + i}", t, E) for j, cs in enumerate((("AI", "AM", "AN"), ("AP", "AT", "AU")))
+                                                    for i in range(10) for k, c, t in zip(("nome", "quantidade", "volume"), cs, ("texto", "inteiro", "numero"))], itens)
+    yield unico("identidade_pessoal", S, "identidade", list(campos_de("""
+pessoal.idade J11 texto E
+pessoal.altura O11 texto E
+pessoal.genero T11 texto E
+pessoal.olhos J15 texto E
+pessoal.cabelo O15 texto E
+pessoal.pele T15 texto E
+pessoal.traco J18 texto E
+pessoal.aparencia C22 texto E
+pessoal.cicatrizes N22 texto E
+pessoal.personalidade C27 texto E
+pessoal.lacos N27 texto E
+pessoal.historia C36 texto E
+pessoal.legados C46 texto E""")), provas_de("J10=Idade | O10=Altura | T10=Gênero | J14=Olhos | O14=Cabelo | T14=Pele | J17=Traço | D21=Aparência | O21=Cicatrizes | "
+                                           "D26=Personalidade | O26=Laços e anotações | D35=História | D45=Legados de história | C52=Origem"))
+
+
+def missoes():
+    campos = [(f"{i + 1}.{k}", f"{c}{9 + i}", t, p) for i in range(25) for k, c, t, p in (
+        ("nome", "C", "texto", E), ("tipo", "E", "texto", E), ("adicional", "F", "texto", E), ("desconto", "G", "texto", E), ("xp", "H", "inteiro", R), ("data", "S", "texto", E))]
+    faixas = [f"{25 * b + 1:03}–{25 * b + 25:03}" for b in range(20)]
+    topo = {"C7": "Missão", "E7": "Tipo de missão", "F7": "Adicional", "G7": "Desconto", "H7": "XP recebido", "S8": "Data · salário"}
+    yield dict(nome="missoes", aba="missoes", campos=campos, provas={"C8": "Missões {n}"}, copias=[
+        dict(prefixo=f"missoes.{b + 1}", bloco=f"missões {faixas[b]}", n=faixas[b], dl=26 * b, dc=0,
+             provas={**topo, **({f"C{34 + 26 * b}": f"Missões {faixas[b + 1]}"} if b < 19 else {"B529": "◇"})}) for b in range(20)])
+    yield unico("limiar", "missoes", "xp", list(campos_de("""
+xp.falta G5 texto A
+xp.feito H5 caixa E
+xp.feito.missao S5 inteiro E""")), provas_de("C4=XP anterior | E4=XP total | F4=Nível atual | S4=Feito · missão | C6=Caderno de campo"))
+
+
+REGRAS = (("nivel_inicial", "Nível inicial", "inteiro"), ("atributos_pontos", "Pontos de atributo iniciais", "inteiro"), ("atributos_teto_criacao", "Teto de atributo · criação", "inteiro"),
+          ("atributos_teto", "Teto de atributo · progressão", "inteiro"), ("pericias_com_oficio", "Perícias · com ofícios", "inteiro"), ("oficios_criacao", "Ofícios · criação", "inteiro"),
+          ("pericias_sem_oficio", "Perícias · sem ofícios", "inteiro"), ("deslocamento_base", "Deslocamento base", "numero"), ("morrendo_aguentar", "Morrendo · Aguentar", "porcento"),
+          ("morrendo_insistir_1", "Morrendo · Insistir · 1ª vez", "porcento"), ("morrendo_insistir_2", "Morrendo · Insistir · seguintes", "porcento"),
+          ("morrendo_teto", "Morrendo · teto de Insistir", "inteiro"), ("morrendo_prazo", "Morrendo · prazo", "inteiro"), ("vida_rolada", "Vida rolada", "texto"))
+FAMILIAS_INVOCACAO = (("invocacao_familias_abertas_padrao", "Abertas · Autônoma · padrão"), ("invocacao_familias_livres_padrao", "Livres · Autônoma · padrão"),
+                      ("invocacao_familias_abertas_parceria", "Abertas · Parceria / Múltiplas"), ("invocacao_familias_livres_parceria", "Livres · Parceria / Múltiplas"),
+                      ("invocacao_familias_abertas_principal", "Abertas · Invocação Principal"), ("invocacao_familias_livres_principal", "Livres · Invocação Principal"),
+                      ("invocacao_familias_livres_nao_autonoma", "Não autônoma · Livres adicionais"))
+FAMILIAS_TECNICA = (("familias_livres", "Famílias Livres"), ("familias_fechadas", "Famílias Fechadas"))
+
+
+def cartao(nome, titulo, topo, passo, total, campos, provas, largura=2):
+    """Cartão das Configurações: duas colunas (C e K), de cima pra baixo. {n} é o número com dois dígitos."""
+    return dict(nome=nome, aba="configuracoes", campos=list(campos_de(campos)), provas={f"C{topo}": titulo + " {n}", **provas_de(provas)}, copias=[
+        dict(prefixo=f"{nome}.{i + 1}", bloco=f"{titulo} {i + 1:02}", n=f"{i + 1:02}", dl=passo * (i // largura), dc=8 * (i % largura)) for i in range(total)])
+
+
+def configuracoes():
+    C = "configuracoes"
+    yield unico("efeitos", C, "bônus", [(f"efeito.{i + 1}.{k}", f"{c}{16 + i}", t, E) for i in range(30) for k, c, t in (
+        ("ligado", "C", "caixa"), ("caixa", "D", "texto"), ("como", "G", "texto"), ("valor", "I", "numero"), ("tipo_de_fonte", "L", "texto"), ("fonte", "N", "texto"))],
+        provas_de("C15=Usar | D15=Caixa afetada | G15=Operação | I15=Valor | L15=Tipo de fonte | N15=Fonte ou motivo | C47=Regras de campanha"))
+    yield unico("efeitos_resumo", C, "bônus", [("efeitos.resumo", "I13", "texto", A)], provas_de("C13=Bônus e mudanças"))
+    for nome, inicio, linhas, livro in (("regras", 50, REGRAS, "Livro"), ("familias_invocacao", 136, [(*x, "inteiro") for x in FAMILIAS_INVOCACAO], "Sistema"),
+                                        ("familias_tecnica", 147, [(*x, "inteiro") for x in FAMILIAS_TECNICA], "Sistema")):
+        provas = {f"{c}{inicio - 1}": t for c, t in (("C", "Regra" if nome == "regras" else "Limite"), ("G", livro), ("I", "Campanha"), ("L", "Em uso"),
+                                                    ("N", "Motivo" if nome == "regras" else "Conferência"))}
+        campos = []
+        for i, (chave, rotulo, tipo) in enumerate(linhas):
+            provas[f"C{inicio + i}"] = rotulo
+            campos += [(f"regra.{chave}", f"L{inicio + i}", "texto", R), (f"regra.{chave}.livro", f"G{inicio + i}", tipo, R),
+                       (f"regra.{chave}.campanha", f"I{inicio + i}", tipo, E), (f"regra.{chave}.motivo", f"N{inicio + i}", "texto", E if nome == "regras" else A)]
+        yield unico(nome, C, {"regras": "regras de campanha", "familias_invocacao": "famílias de invocações", "familias_tecnica": "limites de famílias da técnica"}[nome], campos, provas)
+    provas = provas_de("C67=Nível | G67=Livro | I67=Campanha | L67=Custo em uso | N67=XP acumulado | C97=30")
+    campos = []
+    for n in range(1, 30):
+        provas[f"C{67 + n}"] = str(n)
+        campos += [(f"regra.xp.{n}", f"L{67 + n}", "texto", R), (f"regra.xp.{n}.livro", f"G{67 + n}", "inteiro", R), (f"regra.xp.{n}.campanha", f"I{67 + n}", "inteiro", E)]
+    yield unico("xp_por_nivel", C, "XP por nível", campos, provas)
+    provas = provas_de("C101=Nível | G101=Dado | I101=Rolagem | L101=Ganho | N101=Observações | C102=1")
+    campos = [("vida_rolada.situacao", "I99", "texto", A)]
+    for n in range(2, 31):
+        provas[f"C{101 + n}"] = str(n)
+        campos += [(f"vida_rolada.{n}.{k}", f"{c}{101 + n}", t, p) for k, c, t, p in (("rolagem", "I", "inteiro", E), ("ganho", "L", "texto", R), ("obs", "N", "texto", E))]
+    yield unico("vida_rolada", C, "vida rolada", campos, provas)
+    yield cartao("cadastro", "Cadastro", 155, 29, 25, "\n".join(
+        ["tipo C157 texto E", "visto G157 caixa E", "nome C159 texto E", "texto C174 texto E", "situacao C179 texto A"]
+        + [f"{k}.{i + 1} {c}{160 + i} texto {p}" for i in range(13) for k, c, p in (("rotulo", "C", "R"), ("campo", "E", "E"))]),
+        "C156=Tipo | G156=Visto do mestre | C158=Nome | C173=Efeito e descrição")
+    caminho = ("vida_inicial vida_por_nivel dado_de_vida pe_por_nivel atributo_natural_1 atributo_natural_2 pericia_fixa_1 pericia_fixa_2 troca_pericias_por_arma treino_de_arma").split()
+    rotulos = ("Vida inicial|Vida por nível|Dado de vida|Pe por nível|Atributo natural 1|Atributo natural 2|Perícia fixa 1|Perícia fixa 2|Troca perícias por arma|"
+               "Treino de arma").split("|")
+    campos = [("caminho_proprio.visto", "G535", "caixa", E), ("caminho_proprio.nome", "C537", "texto", E), ("caminho_proprio.observacoes", "C565", "texto", E),
+              ("caminho_proprio.situacao", "C569", "texto", A)]
+    provas = provas_de("C533=Caminho próprio | C534=Tipo | G534=Visto do mestre | C535=Caminho | C536=Nome | C564=Observações | C572=Habilidades do Caminho por nível")
+    for i, (k, t) in enumerate(zip(caminho, rotulos)):
+        provas[f"C{538 + i}"] = t
+        campos.append((f"caminho_proprio.{k}", f"F{538 + i}", "texto", E))
+    for i in range(13):
+        provas[f"C{548 + i}"] = f"Categoria de arma {i + 1}"
+        campos.append((f"caminho_proprio.categoria_de_arma.{i + 1}", f"F{548 + i}", "texto", E))
+    for l, n in ((574, 2), (577, 7), (580, 15), (583, 23), (586, 30)):
+        provas[f"C{l}"] = str(n)
+        campos += [(f"caminho_proprio.habilidade.{n}.nome", f"D{l}", "texto", E), (f"caminho_proprio.habilidade.{n}.texto", f"C{l + 1}", "texto", E)]
+    yield unico("caminho_proprio", C, "Caminho próprio", campos, provas)
+    campos = list(campos_de("""
+trilha_propria.visto O535 caixa E
+trilha_propria.nome K537 texto E
+trilha_propria.caminho N538 texto E
+trilha_propria.base N539 texto E
+trilha_propria.observacoes K565 texto E
+trilha_propria.situacao K569 texto A"""))
+    provas = provas_de("K533=Trilha própria | K534=Tipo | O534=Visto do mestre | K535=Trilha | K536=Nome | K538=Caminho | K539=Base do livro | K564=Observações | "
+                       "K572=Habilidades da Trilha por nível")
+    for l, n in ((574, 2), (577, 11), (580, 19), (583, 27)):
+        provas[f"K{l}"] = str(n)
+        campos += [(f"trilha_propria.habilidade.{n}.nome", f"L{l}", "texto", E), (f"trilha_propria.habilidade.{n}.texto", f"K{l + 1}", "texto", E)]
+    yield unico("trilha_propria", C, "Trilha própria", campos, provas)
+    tipo = "C{0}=Tipo | G{0}=Visto do mestre | C{1}=Nome | "
+    yield cartao("forma_propria", "Forma", 593, 14, 5, """
+visto G595 caixa E
+nome C597 texto E
+base F598 texto E
+descricao C600 texto E
+situacao C604 texto A""", tipo.format(594, 596) + "C595=Forma | C598=Base do livro | C599=Descrição")
+    yield cartao("familia_propria", "Família", 639, 14, 10, """
+visto G641 caixa E
+nome C643 texto E
+estado F644 texto R
+descricao C646 texto E
+situacao C651 texto A""", tipo.format(640, 642) + "C641=Família | C644=Estado na ficha | C645=Descrição")
+    yield cartao("dano_proprio", "Tipo de dano", 712, 28, 10, """
+visto G714 caixa E
+nome C714 texto E
+definicao C718 texto E
+efeito C725 texto E
+situacao C737 texto A""", "C713=Nome | G713=Visto do mestre | C717=Definição | C724=Efeito e requisitos")
+    yield cartao("aptidao_propria", "Aptidão ou bênção", 855, 27, 10, """
+tipo C857 texto E
+visto G857 caixa E
+nome C859 texto E
+base F860 texto E
+categoria F861 texto E
+nivel_minimo F862 texto E
+refino F863 texto E
+escolha F864 texto E
+requisitos C867 texto E
+efeito C873 texto E
+situacao C879 texto A""", tipo.format(856, 858) + "C860=Base do livro | C861=Categoria de efeito | C862=Nível mínimo | C863=Refino / lapidação | C864=Escolha | C866=Requisitos | C872=Efeito")
+    yield cartao("talento_proprio", "Talento", 993, 25, 10, """
+visto G995 caixa E
+nome C997 texto E
+base F998 texto E
+categoria F999 texto E
+rota F1000 texto E
+requisitos C1003 texto E
+efeito C1009 texto E
+situacao C1015 texto A""", tipo.format(994, 996) + "C995=Talento | C998=Base do livro | C999=Categoria de efeito | C1000=Rota | C1002=Requisitos | C1008=Efeito")
+    yield cartao("tipo_entidade", "Tipo de entidade", 1121, 28, 10, """
+nome C1123 texto E
+vida F1126 texto E
+talisma F1127 texto E
+reserva F1129 texto E
+descricao C1138 texto E""", "C1122=Nome | C1126=Vida | C1127=Talismã | C1129=Reserva de PE | C1137=Descrição")
+    yield cartao("talento_entidade", "Talento de entidade", 1262, 28, 20, """
+nome C1264 texto E
+categoria F1267 texto E
+efeito C1279 texto E""", "C1263=Nome | C1267=Categoria de efeito | C1278=Efeito")
+
+
 def moldes():
+    yield from pessoal()
+    yield from missoes()
+    yield from configuracoes()
     yield from amaldicoada()
     yield unico("invocador", "invocacoes", "invocador", list(campos_de("""
 invocador.nivel F5 inteiro R
@@ -549,7 +748,7 @@ def main():
     for m in moldes():
         for copia in m["copias"]:
             dl, dc = copia["dl"], copia["dc"]
-            provas = {anda(c, dl, dc): t.replace("{n}", copia["n"]) for c, t in m["provas"].items()}
+            provas = {**{anda(c, dl, dc): t.replace("{n}", copia["n"]) for c, t in m["provas"].items()}, **copia.get("provas", {})}
             celulas = [anda(c, dl, dc) for _, c, _, _ in m["campos"]]
             vazia = copia.get("opcional") and not any(lido(m["aba"], c) for c in [*provas, *celulas])
             erros += [f"{copia['bloco']} {m['aba']}!{c}: prova {t!r}, li {lido(m['aba'], c)!r}" for c, t in provas.items()
