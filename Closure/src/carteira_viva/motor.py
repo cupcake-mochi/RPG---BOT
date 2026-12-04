@@ -23,6 +23,7 @@ class Motor:
         self.campanhas = campanhas
         raiz = Path(__file__).resolve().parents[1]
         entradas = (list((raiz / "closure_bot").glob("ficha*.py")) +
+                    list((raiz / "closure_bot" / "ficha_nova").glob("*.*")) +
                     list((raiz / "closure_bot" / "r53").glob("*.*")) +
                     list((raiz / "closure_bot" / "recursos").glob("*.*")) +
                     list((Path(dados) / "sistema").glob("*.*")) + [raiz / "var/site/nucleo.js"])
@@ -64,4 +65,8 @@ class Motor:
 
     def conferir(self, ficha, campanha: Campanha) -> dict:
         from closure_bot.ficha_corretor import conferir
+        from closure_bot.ficha_nova.leitor import Leitura
+        from closure_bot.ficha_nova.conferencia import conferir_nova
+        if isinstance(ficha, Leitura):
+            return asdict(conferir_nova(ficha, self.referencias, campanha.regras))
         return asdict(conferir(ficha, self.referencias, campanha.regras, campanha.aprovados))

@@ -28,6 +28,8 @@ class ConfigWeb:
     criar: frozenset[str] = frozenset()
     # Quem pode preencher a própria ficha pelo site; mesma regra.
     preencher: frozenset[str] = frozenset()
+    ficha_nova: frozenset[str] = frozenset()
+    atualizar: frozenset[str] = frozenset()
 
     def __post_init__(self):
         u = urlsplit(self.origem)
@@ -51,6 +53,12 @@ class ConfigWeb:
     def pode_preencher(self, usuario):
         return "todos" in self.preencher or usuario in self.preencher
 
+    def pode_ficha_nova(self, usuario):
+        return "todos" in self.ficha_nova or usuario in self.ficha_nova
+
+    def pode_atualizar(self, usuario):
+        return self.pode_ficha_nova(usuario) and usuario in self.atualizar and usuario != "todos"
+
     @property
     def segura(self):
         return urlsplit(self.origem).scheme == "https"
@@ -71,6 +79,8 @@ class ConfigWeb:
                    servidores=frozenset(x.strip() for x in env("GUILDS").split(",") if x.strip()),
                    criar=frozenset(x.strip() for x in os.getenv("CARTEIRA_CRIAR", "").split(",") if x.strip()),
                    preencher=frozenset(x.strip() for x in os.getenv("CARTEIRA_PREENCHER", "").split(",") if x.strip()),
+                   ficha_nova=frozenset(x.strip() for x in os.getenv("CARTEIRA_FICHA_NOVA", "").split(",") if x.strip()),
+                   atualizar=frozenset(x.strip() for x in os.getenv("CARTEIRA_ATUALIZAR", "").split(",") if x.strip()),
                    desenvolvimento=os.getenv("CARTEIRA_DEV") == "1",
                    dados_livro=Path(os.environ["CARTEIRA_BOOK_DATA"]) if os.getenv("CARTEIRA_BOOK_DATA") else None,
                    campanhas=Path(os.environ["CARTEIRA_CAMPAIGNS_PATH"]) if os.getenv("CARTEIRA_CAMPAIGNS_PATH") else None)

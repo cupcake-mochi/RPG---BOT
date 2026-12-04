@@ -5,6 +5,7 @@ from .copias_banco import hash_texto
 from .equivalencia_versao import impressao, provar
 from .grade_inicializacao import LeitorGradeRest
 from .observacoes_copia import ObservacaoVersao
+from .modelos import CICLO_2026
 
 
 async def copiar(servico, servidor, usuario, *, conexao, modelo, pedido):
@@ -64,7 +65,7 @@ async def copiar(servico, servidor, usuario, *, conexao, modelo, pedido):
                     m2, _ = await contexto()
                     await b('registrar_equivalencia_copia', m2, ref, 'origem', imp)
                     await b('registrar_observacao_copia', m2, ref, ObservacaoVersao('origem_equivalente', esperada, v))
-                if d['estado'] == 'preparada' or not await provar(
+                if modelo == CICLO_2026 or d['estado'] == 'preparada' or not await provar(
                         d, 'origem', v, mod, lambda: medir_impressao(d['origem']), registrar):
                     raise Conflito('O modelo mudou durante a cópia. Não inicialize esse arquivo.')
             return v, mod
@@ -73,8 +74,8 @@ async def copiar(servico, servidor, usuario, *, conexao, modelo, pedido):
         if d['estado'] == 'preparada':
             v, _ = await conferir_origem('origem_antes_copia')
             # Referência de conteúdo da origem antes do POST (versão e modifiedTime estáveis).
-            ref_origem = await medir_impressao(d['origem'])
-            if ref_origem.versao != v:
+            ref_origem = None if modelo == CICLO_2026 else await medir_impressao(d['origem'])
+            if ref_origem is not None and ref_origem.versao != v:
                 raise Conflito('O modelo mudou durante a cópia. Não inicialize esse arquivo.')
             m, d = await contexto()
             await b('fixar_versao_copia', m, ref, v, ref_origem)
@@ -108,10 +109,10 @@ async def copiar(servico, servidor, usuario, *, conexao, modelo, pedido):
         m, d = await contexto()
         await b('registrar_observacao_copia', m, ref, ObservacaoVersao(
             'copia_apos_origem', destino.versao, final.versao))
-        if final.versao != destino.versao and (final.modificado is None or final.modificado != destino.modificado):
+        if final.versao != destino.versao and (modelo == CICLO_2026 or final.modificado is None or final.modificado != destino.modificado):
             raise Conflito('A candidata mudou durante a conferência da origem. Não inicialize esse arquivo.')
         ref_destino = None
-        if d['estado'] == 'enviada':
+        if d['estado'] == 'enviada' and modelo != CICLO_2026:
             # Referência de conteúdo da cópia, da versão que será identificada.
             ref_destino = await medir_impressao(arquivo)
             if (ref_destino.versao, ref_destino.modificado) != (final.versao, final.modificado):

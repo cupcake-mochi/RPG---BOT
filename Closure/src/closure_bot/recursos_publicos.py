@@ -9,6 +9,7 @@ from urllib.parse import urlsplit
 # não a revisão do livro nem a versão do bot.
 FICHA_ERA_REVOLUCAO = 'https://docs.google.com/spreadsheets/d/1MQqhHbIzzyoMQY5zLKOciiT5k9Y6AMI4MCSrPhu8V_k/edit'
 FICHA_CICLO_MALDITO = 'https://docs.google.com/spreadsheets/d/1pgLDZOYpUJrqTcwomaQl8Bjn-AuAcu_Aowd30G7YiJw/edit'
+FICHA_CICLO_MALDITO_2026 = 'https://docs.google.com/spreadsheets/d/10w6qrKJu2aIZy0eEzHZ-KZMLkMLWFHA_GdUGkRLcubI/edit'
 FICHA_OFICIAL = FICHA_CICLO_MALDITO  # nome antigo, mantido para quem importava a constante
 MODELOS_FICHA = {
     'character_template_era_revolucao': (FICHA_ERA_REVOLUCAO, 'Era da Revolução', 'Era da Revolução'),

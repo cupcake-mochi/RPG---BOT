@@ -236,7 +236,7 @@ async def consultar(request):
             data["servidor"], data["usuario"], request.match_info["personagem"])
     except FichaIlegivel:
         # O diagnóstico detalhado pode conter dados escolhidos pelo jogador.
-        return resposta_json({"erro": "leitura", "mensagem": "A ficha está incompleta ou recalculando. Confira a aba ANALISE e tente novamente."}, 422)
+        return resposta_json({"erro": "leitura", "mensagem": "Confira se as abas têm os nomes originais e espere a ficha terminar de calcular."}, 422)
     except TimeoutError:
         return resposta_json({"erro": "temporario"}, 504)
     return resposta_json(resultado)
@@ -287,10 +287,19 @@ async def virar_criacao(request):
     return resposta_json({"ok": True})
 
 
+async def validar_selecao(request, ticket, acao, acesso, arquivo):
+    p = request.app[PROVEDORES]
+    validar = p.validar_modelo if acao == "modelo" else p.validar_arquivo
+    ctx = await request.app[DADOS].chamar("contexto", ticket)
+    if request.app[CFG].pode_ficha_nova(ctx["usuario"]):
+        return await validar(acesso, arquivo, nova=True)
+    return await validar(acesso, arquivo)
+
+
 async def selecionar_automatico(request, ticket, sid, arquivo):
     estado = await request.app[DADOS].chamar("estado", ticket, sid)
     g = await request.app[DADOS].chamar("preparar_selecao", ticket, sid, estado["csrf"])
-    previa = await request.app[PROVEDORES].validar_arquivo(g["acesso"], arquivo)
+    previa = await validar_selecao(request, ticket, estado["acao"], g["acesso"], arquivo)
     await request.app[DADOS].chamar("arquivo_ok", ticket, sid, previa)
 
 
@@ -382,8 +391,7 @@ async def selecionar(request):
         raise ErroFluxo("etapa")
     g = await request.app[DADOS].chamar("preparar_selecao", ticket, sid, csrf(request))
     request[TRANSICAO] = True
-    validar = request.app[PROVEDORES].validar_modelo if estado["acao"] == "modelo" else request.app[PROVEDORES].validar_arquivo
-    previa = await validar(g["acesso"], data.get("arquivo"))
+    previa = await validar_selecao(request, ticket, estado["acao"], g["acesso"], data.get("arquivo"))
     if estado["acao"] == "modelo":
         await sessao(request, data=data, membro=True)
     await request.app[DADOS].chamar("arquivo_ok", ticket, sid, previa)
@@ -409,8 +417,7 @@ async def confirmar(request):
         nome = nome_cookie(digest(ticket), request.app[CFG].segura)
         out.set_cookie(nome, sid, max_age=600, path="/", secure=request.app[CFG].segura, httponly=True, samesite="Lax")
         return out
-    validar = request.app[PROVEDORES].validar_modelo if estado["acao"] == "modelo" else request.app[PROVEDORES].validar_arquivo
-    previa = await validar(etapa["google"]["acesso"], etapa["previa"]["arquivo"])
+    previa = await validar_selecao(request, ticket, estado["acao"], etapa["google"]["acesso"], etapa["previa"]["arquivo"])
     # Refaz a consulta ao Discord depois da espera pelo Google.
     membro = await request.app[PROVEDORES].membro(membro.servidor, membro.usuario)
     resultado = await request.app[DADOS].chamar("finalizar", ticket, sid, membro, previa)

@@ -151,6 +151,8 @@ class Fluxos:
             r, d = self._sessao(ticket, cookie, fases=("processando_google", "picker", "validando"))
             if d["acao"] != "criar":
                 raise ErroFluxo("etapa")
+            if d["modelo_arquivo"] != self.c.modelo_criacao(membro):
+                raise Conflito("O modelo mudou durante a confirmação.")
             d.pop("google", None); d.pop("previa", None)
             d["aviso"] = aviso
             r.update(fase="google", estado=None, provedor=None, conexao=None)
@@ -375,6 +377,7 @@ class DadosAsync:
     async def iniciar(self):
         def criar():
             c = Cadastro(self.cfg.banco, self.cfg.chaves, agora=self.agora)
+            c.config_web = self.cfg
             self.store = Fluxos(c, self.cfg.origem, self.cfg.google_id)
             c.limpar()
         await asyncio.wrap_future(self.executor.submit(criar))

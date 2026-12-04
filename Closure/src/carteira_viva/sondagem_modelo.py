@@ -9,7 +9,7 @@ from .segredos import ErroCarteira
 
 VERSAO_SONDAGEM = 2
 MAX_LINHAS_HISTORICO = 5000
-SINAIS = frozenset({"extrato_presente", "estado_salarial_presente", "emissao_presente", "salarios_presentes",
+SINAIS = frozenset({"automacoes_nao_verificadas", "extrato_presente", "estado_salarial_presente", "emissao_presente", "salarios_presentes",
                     "missoes_registradas", "trocas_salariais_presentes", "marcas_salariais_presentes",
                     "missoes_preenchidas", "caixa_financeira_preenchida", "correcao_missao_pendente"})
 FIXAS = ("'ANALISE'!A1:B5", "'FICHA'!AH11:AN11", "'DADOS'!CZ47:CZ47",

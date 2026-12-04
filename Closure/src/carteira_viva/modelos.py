@@ -5,7 +5,8 @@ A criação fica fechada até o produtor comprovar limpeza e automações em có
 """
 import re
 
-from closure_bot.recursos_publicos import FICHA_ERA_REVOLUCAO, FICHA_CICLO_MALDITO
+from closure_bot.recursos_publicos import FICHA_ERA_REVOLUCAO, FICHA_CICLO_MALDITO, FICHA_CICLO_MALDITO_2026
+from closure_bot.ficha_nova.leitor import VERSAO
 from .permissoes import Acao
 from .segredos import Conflito, ErroCarteira
 from .sondagem_modelo import SINAIS
@@ -14,6 +15,8 @@ OFICIAIS = (
     {"id": "era", "nome": "Era da Revolução", "url": FICHA_ERA_REVOLUCAO},
     {"id": "ciclo", "nome": "Ciclo Maldito", "url": FICHA_CICLO_MALDITO},
 )
+CICLO_2026 = "ciclo_2026"
+ID_CICLO_2026 = FICHA_CICLO_MALDITO_2026.split("/d/")[1].split("/")[0]
 
 
 class CriacaoBloqueada(ErroCarteira):
@@ -32,7 +35,8 @@ def referencia_validada(previa):
         raise ErroCarteira("Modelo incompleto.")
     if (not re.fullmatch(r"[A-Za-z0-9_-]{20,200}", previa["arquivo"]) or
             len(previa["nome_arquivo"]) > 200 or not re.fullmatch(r"[0-9]{1,30}", previa["versao_drive"]) or
-            previa["contrato"] not in ("analise-12", "analise-13") or previa["revisao_livro"] != "R53" or
+            (previa["contrato"], previa["revisao_livro"]) not in
+            (("analise-12", "R53"), ("analise-13", "R53"), (VERSAO, VERSAO)) or
             not isinstance(previa.get("sinais"), list) or any(x not in SINAIS for x in previa["sinais"])):
         raise ErroCarteira("Modelo incompatível.")
     sondagem = previa.get("sondagem_versao", 1)
@@ -42,6 +46,10 @@ def referencia_validada(previa):
 
 
 class Modelos:
+    def pode_ficha_nova(self, usuario):
+        cfg = getattr(self, "config_web", None)
+        return cfg is not None and cfg.pode_ficha_nova(usuario)
+
     def _modelo(self, servidor):
         row = self.db.execute("SELECT * FROM modelos_servidor WHERE servidor=?", (servidor,)).fetchone()
         if not row:
@@ -52,7 +60,10 @@ class Modelos:
         self._membro(membro)
         revisao, d = self._modelo(membro.servidor)
         # O arquivo e o nome privado do modelo personalizado não saem para membros.
-        return {"revisao": revisao, "escolha": d["escolha"], "oficiais": [dict(x) for x in OFICIAIS],
+        oficiais = [dict(x) for x in OFICIAIS]
+        if self.pode_ficha_nova(membro.usuario):
+            oficiais[1]["url"] = FICHA_CICLO_MALDITO_2026
+        return {"revisao": revisao, "escolha": d["escolha"], "oficiais": oficiais,
                 "personalizado": d["escolha"] == "servidor", "criacao_disponivel": False,
                 "motivo": "inicializacao_nao_comprovada", "parametros_suportados": []}
 

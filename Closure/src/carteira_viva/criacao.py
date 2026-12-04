@@ -13,6 +13,7 @@ import secrets
 from .copias_banco import ReferenciaCopia, hash_texto
 from .copias_google import DestinoCopia, PRAZO_JOB_COPIA, enviar, observar, procurar
 from .permissoes import Acao
+from .modelos import CICLO_2026
 from .segredos import Conflito, ErroCarteira
 
 MODELO = "ciclo"
@@ -34,7 +35,8 @@ class Criacoes:
         from .modelos import CriacaoBloqueada
         self._autorizar(membro, Acao.CADASTRAR)
         try:
-            return self._origem_modelo_copia(membro.servidor, MODELO)["origem"]
+            modelo = CICLO_2026 if self.pode_ficha_nova(membro.usuario) else MODELO
+            return self._origem_modelo_copia(membro.servidor, modelo)["origem"]
         except Conflito:
             # Servidor que escolheu a Era ou um modelo próprio: ainda não criamos a partir deles.
             raise CriacaoBloqueada() from None
@@ -54,7 +56,8 @@ class Criacoes:
         chave = hash_texto("vazia:" + pedido)
         with self._transacao():
             c = self._conexao_do_dono(membro, conexao)
-            origem = self._origem_modelo_copia(membro.servidor, MODELO)
+            modelo = CICLO_2026 if self.pode_ficha_nova(membro.usuario) else MODELO
+            origem = self._origem_modelo_copia(membro.servidor, modelo)
             retomar = None
             rows = self.db.execute("SELECT * FROM copias_rest WHERE servidor=? AND ator=? ORDER BY criado,operacao",
                                    (membro.servidor, membro.usuario)).fetchall()
@@ -179,9 +182,15 @@ async def criar_ficha(servico, servidor, usuario, ref, *, esperas=(5, 15)):
             # O Google pode ter copiado mesmo sem responder: procurar, nunca repetir aqui.
             return await localizar(acesso, d["origem"])
 
-    async def validar(acesso, arquivo):
+    async def validar(acesso, arquivo, modelo):
         for espera in (*esperas, None):
             try:
+                if modelo == CICLO_2026:
+                    from closure_bot.ficha_nova.leitor import VERSAO
+                    previa = await p.validar_arquivo(acesso, arquivo, nova=True)
+                    if previa["contrato"] != VERSAO:
+                        raise ErroProvedor("formato")
+                    return previa
                 return await p.validar_arquivo(acesso, arquivo)
             except ErroProvedor as exc:
                 # A cópia recém-criada pode demorar um pouco pra responder pela API.
@@ -217,7 +226,7 @@ async def criar_ficha(servico, servidor, usuario, ref, *, esperas=(5, 15)):
         m = await servico._membro(servidor, usuario)
         if d["estado"] != "identificada":
             await b("identificar_criacao", m, ref, destino)
-        previa = await validar(acesso, arquivo)
+        previa = await validar(acesso, arquivo, d["modelo"])
         m = await servico._membro(servidor, usuario)
         return await b("concluir_criacao", m, ref, previa["contrato"])
 
