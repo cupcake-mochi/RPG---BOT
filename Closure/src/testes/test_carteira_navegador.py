@@ -45,6 +45,24 @@ class NavegadorTeste(unittest.IsolatedAsyncioTestCase):
         self.state=await (await self.get('sessao')).json()
         self.assertEqual(self.state['usuario'],uid)
         return state
+    async def test_seletor_da_atualizacao_so_para_conta_e_modelo_autorizados(self):
+        from carteira_viva.modelos import ID_CICLO_2026
+        await self.login()
+        path = "personagens/" + self.pid + "/migrar"
+        self.assertEqual((await self.post(path, {"seletor": True})).status, 403)
+        with patch.object(type(self.cfg), "pode_atualizar", return_value=True):
+            self.assertEqual((await self.post(path, {"seletor": True}, csrf="incorreto")).status, 403)
+            r = await self.post(path, {"seletor": True})
+            self.assertEqual(r.status, 200, await r.text())
+            params = parse_qs(urlsplit((await r.json())["url"]).query)
+            self.assertEqual(params["file_ids"], [ID_CICLO_2026])
+            self.prov.conta = "ficticia"
+            with patch.object(self.prov, "versao_arquivo", return_value="1") as versao:
+                retorno = await self.client.get("/oauth/google/retorno", allow_redirects=False,
+                    params={"state": params["state"][0], "code": "teste"})
+                self.assertTrue(retorno.headers["Location"].endswith(self.pid + "?modelo=ok"))
+                self.assertEqual(versao.call_args.args[1], ID_CICLO_2026)
+
     async def aguardar_leitura(self,task):
         evento=asyncio.create_task(self.prov.entrou.wait())
         try:

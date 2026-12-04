@@ -6,6 +6,23 @@
   let s=null,card=null,owner=null,data=null,cursors=[''],page=0,privatePage=0,privateTotal=0,privateKind=null,busy=false,epoch=0,timer;
   let lang=new URLSearchParams(location.search).get('idioma')==='en'?'en':'pt-BR', chosen=new URLSearchParams(location.search).has('idioma');
   const words={
+    migrar:['Atualizar versão da ficha','Upgrade sheet version'],
+    prepararCopia:['Preparar ou conferir cópia','Prepare or verify copy'],
+    migrarAjuda:['Vou copiar o modelo oficial para o seu Drive e transferir os dados. Deixe as duas fichas sem edição até concluir. A troca na Carteira depende da sua escolha.','I will copy the official template to your Drive and transfer your data. Leave both sheets untouched until you finish. You decide whether to switch in the Wallet.'],
+    modeloAtual:['Sua ficha já usa a versão reconhecida mais recente.','Your sheet already uses the latest supported version.'],
+    escolherModelo:['Selecionar modelo no Google','Select template on Google'],
+    pedirModelo:['Escolha a ficha oficial com a mesma conta Google da ficha cadastrada. Na volta, clique em Atualizar versão da ficha.','Choose the official sheet using the Google account that owns your registered sheet. When you return, select Upgrade sheet version.'],
+    incompativel:['Formato ou edição desconhecida. Confira','Unknown format or edition. Check'],
+    incompleta:['A transferência ficou incompleta ou uma das fichas mudou. A anterior continua em uso.','The transfer is incomplete or one of the sheets changed. The previous sheet is still in use.'],
+    trocada:['A Carteira já usa a cópia nova.','The Wallet now uses the new copy.'],
+    velha:['Abrir anterior','Open previous sheet'],nova:['Abrir cópia','Open copy'],
+    conferirCopia:['Confira os retratos e as abas próprias. Imagens soltas, comentários e histórico podem ficar só na anterior. Depois da troca, selecione a cor de novo, revise o ajuste manual de Porte Incomum e compartilhe o novo link com quem precisar.','Review portraits and personal tabs. Floating images, comments and history may remain only in the previous file. After switching, reselect the colour, check any manual Porte Incomum adjustment and share the new link as needed.'],
+    revisarCampos:['Diferenças que ficaram só na anterior','Differences kept only in the previous sheet'],
+    alertasCopia:['Revise estas fórmulas ou escolhas de menu na cópia','Review these formulas or dropdown selections in the copy'],
+    compartilhada:['Acesso anterior','Previous access'],
+    usarCopia:['Conferi e quero usar a cópia','I reviewed it and want to use the copy'],
+    totalMigrado:['Alterações conferidas por aba','Verified changes by tab'],
+    abasExtras:['Abas copiadas','Copied tabs'],
     modelos:['Modelo de ficha','Sheet template'],modeloBloqueado:['O bot só cria ficha vazia a partir da oficial Ciclo Maldito, com /personagem criar, quando a criação está liberada. Um modelo próprio do servidor ainda não entra nisso. Você pode cadastrar uma ficha existente pelo Discord.','The bot only creates empty sheets from the official Ciclo Maldito, with /character create, when creation is enabled. A server template is not used for that yet. You can register an existing sheet through Discord.'],
     modeloOficiais:['Padrão: Era da Revolução e Ciclo Maldito','Default: Era da Revolução and Ciclo Maldito'],modeloServidor:['Modelo personalizado do servidor','Custom server template'],
     titulo:['Carteira de personagens','Character Wallet'],subtitulo:['Seus personagens e suas fichas, no mesmo lugar.','Your characters and sheets, together.'],idioma:['Idioma da página','Page language'],sair:['Encerrar sessão','Sign out'],demo:['Demonstração local · contas e fichas fictícias.','Local demo · fictional accounts and sheets.'],
@@ -19,12 +36,12 @@
     const selected=s?.modelos?.escolha;
     $('modelo-escolhido').textContent=selected?({era:'Era da Revolução',ciclo:'Ciclo Maldito',oficiais:t('modeloOficiais'),servidor:t('modeloServidor')}[selected]||''):'';
   }
-  function clearPrivate(){privateKind=null;privateTotal=0;$('privado').hidden=true;$('campos-privados').replaceChildren();for(const id of ['titulo-privado','descricao-privada','rodape-privado'])$(id).textContent='';$('arquivo').removeAttribute('href');}
+  function clearPrivate(){$('revisao-modelo').replaceChildren();privateKind=null;privateTotal=0;$('privado').hidden=true;$('campos-privados').replaceChildren();for(const id of ['titulo-privado','descricao-privada','rodape-privado'])$(id).textContent='';$('arquivo').removeAttribute('href');}
   function clear(){epoch++;clearTimeout(timer);s=null;card=null;data=null;clearPrivate();$('grade').replaceChildren();$('nome').textContent='';$('frase').textContent='';$('extras').replaceChildren();$('imagem').removeAttribute('src');$('imagem').hidden=true;$('identidade').textContent='';$('area').hidden=true;$('sair').hidden=true;$('login').hidden=false;translate();}
   function fail(code){clearPrivate();if(code==='sessao')clear();$('erro').textContent=t(code==='leitura'?'leituraErro':code);$('erro').hidden=false;}
   async function api(path,body){const version=epoch;let r,value;try{r=await fetch(path,{method:body===undefined?'GET':'POST',credentials:'same-origin',cache:'no-store',headers:body===undefined?{}:{'Content-Type':'application/json','X-CSRF-Token':s?.csrf||''},body:body===undefined?undefined:JSON.stringify(body)});value=await r.json();}catch{throw new Error('temporario');}if(version!==epoch)throw new Error('sessao');if(!r.ok)throw new Error(['sessao','acesso','conflito','leitura','ocupado','limite'].includes(value.erro)?(value.erro==='limite'?'ocupado':value.erro):'temporario');const seconds=Number(r.headers.get('X-Carteira-Expira-Em'));if(seconds>0){clearTimeout(timer);timer=setTimeout(()=>fail('sessao'),seconds*1000);}return value;}
   async function action(fn){if(busy)return;busy=true;$('erro').hidden=true;$('andamento').textContent=t('carregando');const v=epoch;buttons();try{await fn();}catch(e){if(v===epoch)fail(e.message);}finally{busy=false;$('andamento').textContent='';buttons();}}
-  function buttons(){document.querySelectorAll('button:not(#sair)').forEach(e=>e.disabled=busy);$('idioma').disabled=busy;$('anterior').disabled=busy||page===0;$('proxima').disabled=busy||!data?.proximo;const cap=card?.capacidades||{};$('acoes').hidden=!cap.ver_detalhes;$('detalhes').hidden=!cap.ver_detalhes;$('analisar').hidden=!cap.analisar;$('atualizar').hidden=!cap.ver_detalhes;$('preencher-linha').hidden=!s?.preencher||!cap.preencher;if(card)$('preencher').href='/carteira/'+gid+'/'+card.id+'/preencher?idioma='+lang;$('privado-anterior').disabled=busy||!privateKind||privatePage===0;$('privado-proxima').disabled=busy||!privateKind||privatePage>=privateTotal-1;}
+  function buttons(){$('migrar').hidden=!s?.migrar||!card?.capacidades?.preencher;document.querySelectorAll('button:not(#sair)').forEach(e=>e.disabled=busy);$('idioma').disabled=busy;$('anterior').disabled=busy||page===0;$('proxima').disabled=busy||!data?.proximo;const cap=card?.capacidades||{};$('acoes').hidden=!cap.ver_detalhes;$('detalhes').hidden=!cap.ver_detalhes;$('analisar').hidden=!cap.analisar;$('atualizar').hidden=!cap.ver_detalhes;$('preencher-linha').hidden=!s?.preencher||!cap.preencher;if(card)$('preencher').href='/carteira/'+gid+'/'+card.id+'/preencher?idioma='+lang;$('privado-anterior').disabled=busy||!privateKind||privatePage===0;$('privado-proxima').disabled=busy||!privateKind||privatePage>=privateTotal-1;}
   async function session(){s=await api(prefix+'/sessao');if(!chosen)lang=s.idioma||'pt-BR';translate();$('demo').hidden=!s.demonstracao;$('login').hidden=s.autenticado;$('area').hidden=!s.autenticado;$('sair').hidden=!s.autenticado;$('identidade').textContent=s.autenticado?t('conectado')+(s.nome||t('jogador')):'';return s.autenticado;}
   function inline(el,value){el.replaceChildren();const text=String(value||'').replace(/<t:(\d{1,12})(?::[tTdDfFR])?>/g,(_,v)=>date(Number(v))).replace(/<@!?(\d{1,22})>/g,(_,id)=>id===card?.responsavel?(card.responsavel_nome||t('jogador')):t('jogador')).replace(/\\([\\*_\[\]`])/g,'$1');for(const token of text.split(/(`[^`\n]{1,300}`|\*\*[^*\n]+\*\*)/g)){let child;if(token.startsWith('`')&&token.endsWith('`')){child=document.createElement('code');child.textContent=token.slice(1,-1);}else if(token.startsWith('**')&&token.endsWith('**')){child=document.createElement('strong');child.textContent=token.slice(2,-2);}else child=document.createTextNode(token);el.append(child);}}
   function date(value){return new Date(value*1000).toLocaleString(lang==='en'?'en-GB':'pt-BR');}
@@ -51,6 +68,78 @@
   for(const [id,delta] of [['privado-anterior',-1],['privado-proxima',1]])on(id,()=>privateView(privateKind,privatePage+delta));
   $('imagem').onerror=()=>{$('imagem').hidden=true;};$('idioma').onchange=()=>{chosen=true;lang=$('idioma').value;history.replaceState(null,'',location.pathname+'?idioma='+lang);translate();clearPrivate();renderCard();if(data)renderList();};
   async function start(){if(!valid){$('entrar').hidden=true;$('login').querySelector('p').textContent=t('instrucao');return;}if(await session()){if(deep){card=await api(prefix+'/personagens/'+deep);const target=card.responsavel;data=await api(prefix+'/galeria?'+new URLSearchParams({dono:target}));owner=target;renderList();await openCard(deep);}else await loadList(s.usuario);}if(new URLSearchParams(location.search).has('erro'))fail('conexao');}
-  window.addEventListener('pageshow',e=>{if(e.persisted){clear();action(start);}});document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&s?.autenticado){clearPrivate();action(session);}});
+  window.addEventListener('pageshow',e=>{if(e.persisted){clear();action(start);}});
+  document.addEventListener('visibilitychange',()=>{
+    if(document.visibilityState!=='visible'||!s?.autenticado)return;
+    // Ao voltar da planilha, só restaura a revisão após revalidar a sessão e o cartão.
+    const nodes=Array.from(review.childNodes),previous=s,id=card?.id;
+    clearPrivate();
+    action(async()=>{
+      if(!await session()||!s.migrar||s.usuario!==previous.usuario||s.csrf!==previous.csrf)return;
+      if(!nodes.length||!id||card?.id!==id)return;
+      const current=await api(prefix+'/personagens/'+id);
+      if(current.capacidades?.preencher)review.append(...nodes);
+    });
+  });
+  const migrateButton=el('button','secundario');
+  migrateButton.type='button';
+  migrateButton.id='migrar';
+  migrateButton.dataset.t='migrar';
+  migrateButton.hidden=true;
+  $('acoes').append(migrateButton);
+  const review=el('section');
+  review.id='revisao-modelo';
+  review.setAttribute('aria-live','polite');
+  $('acoes').after(review);
+
+  function offer(key,body){
+    const button=el('button','secundario',t(key));
+    button.type='button';
+    button.onclick=()=>action(()=>upgrade(body));
+    review.append(button);
+  }
+  async function upgrade(body){
+    const id=card.id;
+    const d=await api(prefix+'/personagens/'+id+'/migrar',body);
+    if(d.url){
+      const u=new URL(d.url);
+      if(u.origin!=='https://accounts.google.com')throw new Error('acesso');
+      location.assign(u.href);
+      return;
+    }
+    if(d.estado==='trocada')await openCard(id);
+    review.replaceChildren();
+    const write=text=>review.append(el('p','',text));
+    if(d.estado==='modelo'){
+      write(t('pedirModelo'));
+      offer('escolherModelo',{seletor:true});
+      return;
+    }
+    if(d.estado==='atual')return write(t('modeloAtual'));
+    if(d.estado==='incompativel')return write(t('incompativel')+' '+d.lugar);
+    for(const [label,file] of [['velha',d.anterior],['nova',d.arquivo]]){
+      const link=el('a','',t(label));
+      link.href='https://docs.google.com/spreadsheets/d/'+encodeURIComponent(file)+'/edit';
+      link.target='_blank';link.rel='noopener noreferrer';
+      review.append(link,document.createTextNode(' '));
+    }
+    if(d.estado!=='conferida')return write(t(d.estado));
+    write(d.de+' → '+d.para);
+    write(t('totalMigrado'));
+    for(const [nome,n] of Object.entries(d.campos))write(nome+' · '+n);
+    for(const [key,items] of [['abasExtras',d.abas],['revisarCampos',d.revisar],['alertasCopia',d.alertas],['compartilhada',d.acessos]]){
+      if(!items.length)continue;
+      const details=el('details');
+      details.append(el('summary','',t(key)+' ('+items.length+')'),el('p','',items.join(', ')));
+      review.append(details);
+    }
+    write(t('conferirCopia'));
+    offer('usarCopia',{usar:d.operacao});
+  }
+  on('migrar',()=>{
+    clearPrivate();
+    review.append(el('p','',t('migrarAjuda')));
+    offer('prepararCopia',{});
+  });
   translate();action(start);
 })();

@@ -403,6 +403,17 @@ class Cadastro(Cartoes, Modelos, Conferencias, Copias, Criacoes, Financeiro, Ate
         except sqlite3.IntegrityError:
             raise Conflito("Esse arquivo já tem um cadastro neste servidor.") from None
 
+    def registrar_migracao(self, membro, fonte, ref, anterior, novo):
+        """Avança o diário cifrado uma vez. Uma escrita incerta só permite releitura."""
+        with self._transacao():
+            self.conferir_preencher(membro, fonte)
+            d = self.contexto_copia(membro, ref)
+            if (fonte.conexao != ref.conexao or d['estado'] != 'identificada'
+                    or d.get('migracao') != anterior or d['destino'] == fonte.arquivo
+                    or self.db.execute("SELECT 1 FROM fontes WHERE arquivo=?", (d['destino'],)).fetchone()):
+                raise Conflito("A cópia mudou durante a atualização.")
+            self._guardar_copia(ref, {**d, 'migracao': novo})
+
     def reservar_leitura(self, membro: Membro, personagem: str) -> ReferenciaLeitura:
         with self._transacao():
             self._personagem(membro, personagem, Acao.VER_DETALHES)

@@ -91,6 +91,32 @@ class Sessoes:
     def tem_estado(self,estado):
         return bool(self.c.db.execute('SELECT 1 FROM web_sessoes WHERE estado=?',(digest(estado),)).fetchone())
 
+    def pedir_modelo(self, cookie, csrf, membro, personagem):
+        with self.c._transacao():
+            if self.identidade(cookie, csrf) != membro.usuario:
+                raise AcessoNegado("A sessão mudou.")
+            fonte = self.c.contexto_preencher(membro, personagem)
+            r = self._row(cookie)
+            estado, verificador = secrets.token_urlsafe(32), secrets.token_urlsafe(48)
+            dados = self._dados(r)
+            dados["modelo"] = dict(verificador=verificador, servidor=membro.servidor, personagem=personagem,
+                                    revisao=fonte.revisao, usuario=membro.usuario, expira=self.c.agora()+600)
+            self.c.db.execute("UPDATE web_sessoes SET estado=?,dados=? WHERE id=?",
+                (digest(estado), self.c.cifra.cifrar(["sessao", r["id"]], dados), r["id"]))
+            return dict(estado=estado, verificador=verificador)
+
+    def consumir_modelo(self, cookie, estado):
+        with self.c._transacao():
+            r = self._row(cookie)
+            dados = self._dados(r)
+            modelo = dados.pop("modelo", None)
+            if (r["fase"] != "ativa" or not modelo or self.c.agora() >= modelo["expira"]
+                    or not hmac.compare_digest(r["estado"] or "", digest(estado))):
+                raise AcessoNegado("Seletor encerrado.")
+            self.c.db.execute("UPDATE web_sessoes SET estado=NULL,dados=? WHERE id=?",
+                (self.c.cifra.cifrar(["sessao", r["id"]], dados), r["id"]))
+            return modelo
+
     def consumir(self,cookie,estado):
         with self.c._transacao():
             r=self._row(cookie)

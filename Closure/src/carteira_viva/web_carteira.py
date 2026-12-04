@@ -83,6 +83,7 @@ async def estado(request):
     m=await identidade(request)
     s['nome']=m.nome
     s['preencher']=request.app[CFG].pode_preencher(m.usuario)
+    s['migrar']=request.app[CFG].pode_atualizar(m.usuario)
     s['idioma']=await request.app[DADOS].chamar('cadastro.idioma_carteira',m)
     s['modelos']=await request.app[DADOS].chamar('cadastro.modelos',m)
     return await finalizar(request,m,s)
@@ -211,6 +212,58 @@ async def preencher(request):
         return resposta_json({'erro':'mudou','estado':e.estado},409)
 
 
+async def retorno_modelo(request, state):
+    from .web import CFG, CONSULTAS, PROVEDORES
+    from .modelos import ID_CICLO_2026
+    d = await banco(request, "consumir_modelo", sid(request), state)
+    cfg, p = request.app[CFG], request.app[PROVEDORES]
+    gid, pid, uid = d["servidor"], d["personagem"], d["usuario"]
+    if gid not in cfg.servidores or not cfg.pode_atualizar(uid):
+        raise AcessoNegado("Atualização indisponível.")
+    destino = cfg.origem + f"/carteira/{gid}/{pid}"
+    if "error" in request.query or not request.query.get("code"):
+        return web.HTTPFound(destino)
+    callback = cfg.origem + request.path + "?" + urlencode(list(request.query.items()))
+    token = await p.trocar_codigo("google", estado=state, verificador=d["verificador"], retorno=callback)
+    conta = await p.conta_google(token["access_token"])
+    m = await p.membro(gid, uid)
+    svc = request.app[CONSULTAS]
+    fonte = await svc._banco("contexto_preencher", m, pid)
+    cred = await svc._banco("_credencial", m, fonte)
+    await banco(request, "conferir", sid(request), uid)
+    if fonte.revisao != d["revisao"] or cred.conta != conta:
+        return web.HTTPFound(destino + "?erro=conta")
+    await p.versao_arquivo(token["access_token"], ID_CICLO_2026)
+    return web.HTTPFound(destino + "?modelo=ok")
+
+
+async def migrar(request):
+    from .web import CFG, CONSULTAS, PROVEDORES, corpo, csrf
+    from .modelos import ID_CICLO_2026
+    from .migracao import Incompativel
+    from .migracao_servico import migrar as preparar
+    m = await identidade(request, mutacao=True)
+    _, pid = contexto(request)
+    if not request.app[CFG].pode_atualizar(m.usuario):
+        raise AcessoNegado("Atualização indisponível.")
+    d = await corpo(request)
+    if d == {"seletor": True}:
+        oauth = await banco(request, "pedir_modelo", sid(request), csrf(request), m, pid)
+        url = request.app[PROVEDORES].autorizar("google", **oauth, modelo=ID_CICLO_2026)
+        return await finalizar(request, m, {"url": url})
+    if d and (set(d) != {"usar"} or not isinstance(d["usar"], str)
+              or not re.fullmatch("[a-f0-9]{64}", d["usar"])):
+        raise ErroCarteira("Confirmação inválida.")
+
+    async def sessao():
+        await banco(request, "conferir", sid(request), m.usuario)
+    try:
+        resultado = await preparar(request.app[CONSULTAS], m, pid, d.get("usar"), sessao=sessao)
+    except Incompativel as erro:
+        resultado = dict(estado="incompativel", lugar=erro.lugar)
+    return await finalizar(request, m, resultado)
+
+
 async def imagem(request):
     from .web import GALERIA
     m=await identidade(request);_,pid=contexto(request)
@@ -231,4 +284,5 @@ def registrar(app):
     app.router.add_get('/api/carteira/{servidor}/personagens/{personagem}/imagem',imagem)
     app.router.add_get('/carteira/{servidor}/{personagem}/preencher',pagina_preencher)
     app.router.add_post('/api/carteira/{servidor}/personagens/{personagem}/preencher/{passo}',preencher)
+    app.router.add_post('/api/carteira/{servidor}/personagens/{personagem}/migrar',migrar)
     app.router.add_post('/api/carteira/{servidor}/personagens/{personagem}/{acao}',acao)

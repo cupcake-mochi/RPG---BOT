@@ -1,0 +1,221 @@
+from copy import deepcopy
+from types import SimpleNamespace
+from unittest import IsolatedAsyncioTestCase, TestCase
+from unittest.mock import AsyncMock, patch
+
+from carteira_viva import migracao as mg, migracao_servico as svc
+from carteira_viva.copias_google import DestinoCopia
+from carteira_viva.segredos import AcessoNegado, Conflito
+from carteira_viva.sessoes import Sessoes
+from testes.test_carteira_banco import Fixtures
+
+
+def por(ficha, nome, endereco, **valor):
+    ficha[nome].celulas[endereco] = {"userEnteredValue": valor}
+
+
+def modelos():
+    modelo = {n: mg.Aba(v["id"], tuple(v["tamanho"]), {}, {}) for n, v in mg.FOTO["abas"].items()}
+    for i in (221, 433, 645):
+        por(modelo, mg.INV, f"X{i}", stringValue="Criar invocações")
+    modelo[mg.PRINCIPAL].mesclas["AJ9"] = (15, 22)
+    por(modelo, mg.PRINCIPAL, "AJ9", formulaValue="='Dados da capa'!R8")
+    por(modelo, mg.PRINCIPAL, "AF11", formulaValue="=2")
+    por(modelo, mg.PRINCIPAL, "AF12", formulaValue="=3")
+    velha = deepcopy(modelo)
+    por(velha, mg.PRINCIPAL, "AF11", formulaValue="=1")
+    foto = deepcopy(mg.FOTO)
+    for n, aba in modelo.items():
+        foto["abas"][n]["valores"] = mg.resumo(aba.valores())
+    foto["edicoes"] = {v: [mg.resumo(f[n].valor(a)) for n, a in mg.ASSINATURAS]
+                       for v, f in ((mg.BASE, velha), (mg.ATUAL, modelo))}
+    foto["antes"] = {mg.PRINCIPAL: {"AF11": mg.resumo(velha[mg.PRINCIPAL].valor("AF11"))}}
+    return velha, modelo, foto
+
+
+class Plano(TestCase):
+    def setUp(self):
+        self.velha, self.modelo, foto = modelos()
+        self.enterContext(patch.object(mg, "FOTO", foto))
+
+    def test_tipos_dados_ocultos_e_retrato(self):
+        v, n = self.velha, self.modelo
+        por(v, mg.PRINCIPAL, "AO25", stringValue="=007")
+        v[mg.PRINCIPAL].celulas["AO25"].update(note="Recordação", bold=True)
+        por(v, mg.PRINCIPAL, "AJ9")
+        por(v, mg.PRINCIPAL, "AQ33", formulaValue="=1+2")
+        por(v, mg.PRINCIPAL, "AF12", numberValue=999)
+        por(v, mg.LISTAS, "IZ2", numberValue=46360)
+        por(v, "Missões e XP", "S5", numberValue=0)
+        por(v, "Missões e XP", "S527", numberValue=46361)
+        por(v, mg.PESSOAL, "AH15", numberValue=2)
+        v["Laços"] = mg.Aba(101, (10, 2), {}, {})
+        original = mg.assinatura(v)
+        p = mg.planejar(v, n)
+        self.assertEqual(mg.assinatura(v), original)
+        self.assertEqual(p.revisar, ["Ficha Principal!AF12"])
+        self.assertEqual(n[mg.PRINCIPAL].valor("AF12"), {"formulaValue": "=3"})
+        self.assertEqual(p.imagens, {mg.PRINCIPAL: ["AJ9"]})
+        self.assertEqual(p.proprias, ["Laços"])
+        for nome, a in [(mg.PRINCIPAL, "AO25"), (mg.PRINCIPAL, "AQ33"), (mg.PESSOAL, "AH15"),
+                        (mg.LISTAS, "IZ2"), ("Missões e XP", "S5"), ("Missões e XP", "S527")]:
+            self.assertEqual(n[nome].celulas[a], v[nome].celulas[a])
+
+    def test_dimensoes_mesclas_e_modelo_alterados(self):
+        mg.conferir_modelo(self.modelo)
+        por(self.modelo, mg.PESSOAL, "AH15", numberValue=2)
+        with self.assertRaises(mg.Incompativel):
+            mg.conferir_modelo(self.modelo)
+        self.velha[mg.PRINCIPAL].mesclas.clear()
+        with self.assertRaises(mg.Incompativel):
+            mg.planejar(self.velha, self.modelo)
+        self.velha[mg.PRINCIPAL].tamanho = (101, 86)
+        with self.assertRaises(mg.Incompativel):
+            mg.edicao(self.velha)
+
+    def test_preserva_oito_pv_se_invocacao_tem_nome(self):
+        for ficha in (self.velha, self.modelo):
+            del ficha[mg.INV].celulas["X645"]
+            for col in ("F", "AH", "BJ", "CL"):
+                por(ficha, mg.INV, col + "647", formulaValue='="Invocação"')
+        pv = {"numberValue": 8}
+        mg.FOTO["antes"][mg.INV] = {c + "31": mg.resumo(pv) for c in ("F", "AH")}
+        por(self.velha, mg.INV, "F646", stringValue="Corvo")
+        for a in ("F667", "AH667"):
+            por(self.velha, mg.INV, a, **pv)
+        mg.planejar(self.velha, self.modelo)
+        self.assertEqual(self.modelo[mg.INV].valor("F667"), pv)
+        self.assertIsNone(self.modelo[mg.INV].valor("AH667"))
+
+    def test_grupo_fora_de_ordem_e_grupo_parcial(self):
+        aba = self.velha[mg.INV]
+        del aba.celulas["X645"]
+        for col in ("F", "AH", "BJ", "CL"):
+            por(self.velha, mg.INV, col + "647", formulaValue='="Invocação"')
+        self.assertEqual(mg.quartetos(aba), [3])
+        pedidos = mg.criar_quartetos(self.modelo[mg.INV], [3])
+        self.assertEqual(pedidos[1]["copyPaste"]["destination"]["startRowIndex"], 644)
+        del aba.celulas["BJ647"]
+        with self.assertRaises(mg.Incompativel):
+            mg.quartetos(aba)
+
+
+class Anexos(IsolatedAsyncioTestCase):
+    async def test_retrato_mesclado_so_remove_a_aba_temporaria(self):
+        origem, _, _ = modelos()
+        origem["Notas"] = mg.Aba(101, (10, 2), {}, {})
+        plano = mg.Plano(proprias=["Notas"], imagens={mg.PRINCIPAL: ["AJ9"]})
+        google = SimpleNamespace(copiar_aba=AsyncMock(side_effect=[102, 103]))
+        await svc.anexos(google, "antiga", "nova", origem, plano, AsyncMock())
+        titulo, copiar, remover = plano.pedidos
+        self.assertEqual(titulo["updateSheetProperties"]["properties"], {"sheetId": 102, "title": "Notas"})
+        self.assertEqual(copiar["copyPaste"]["source"], mg.faixa(103, 8, 35, 15, 22))
+        self.assertEqual(copiar["copyPaste"]["destination"]["sheetId"], origem[mg.PRINCIPAL].gid)
+        self.assertEqual(remover, {"deleteSheet": {"sheetId": 103}})
+
+
+class Diario(Fixtures, TestCase):
+    def test_dono_cas_e_troca_de_fonte(self):
+        self.c.config_web = SimpleNamespace(pode_ficha_nova=lambda uid: uid == self.m.usuario)
+        p = self.criar(arquivo="o"*25)
+        fonte = self.c.contexto_preencher(self.m, p["id"])
+        ref = self.c.preparar_copia_modelo(self.m, conexao=fonte.conexao, modelo=svc.CICLO_2026, pedido="um")
+        self.c.fixar_versao_copia(self.m, ref, "7")
+        self.c.armar_envio_copia(self.m, ref)
+        d = DestinoCopia("c"*25, "1", ref.operacao, svc.ID_CICLO_2026)
+        self.c.registrar_candidata_copia(self.m, ref, d)
+        self.c.registrar_destino_copia(self.m, ref, d)
+        self.c.registrar_migracao(self.m, fonte, ref, None, {"estado": "preparando"})
+        with self.assertRaises(Conflito):
+            self.c.registrar_migracao(self.m, fonte, ref, None, {"estado": "preparando"})
+        with self.assertRaises(AcessoNegado):
+            self.c.contexto_preencher(self.admin, p["id"])
+        self.c.trocar_arquivo(self.m, p["id"], arquivo=d.arquivo, conexao=fonte.conexao,
+                              contrato=svc.VERSAO, revisao=fonte.revisao, pedido=ref.operacao)
+        with self.assertRaises(Conflito):
+            self.c.conferir_preencher(self.m, fonte)
+
+    def test_seletor_preserva_sessao_e_usa_estado_uma_vez(self):
+        from dataclasses import replace
+        m = replace(self.m, usuario="222")
+        pid = self.criar(m)["id"]
+        s = Sessoes(self.c)
+        cookie = "a"*43
+        sessao = s._gravar(cookie, usuario=m.usuario)
+        with self.assertRaises(AcessoNegado):
+            s.pedir_modelo(cookie, "outro", m, pid)
+        o = s.pedir_modelo(cookie, sessao["csrf"], m, pid)
+        r = s.consumir_modelo(cookie, o["estado"])
+        self.assertEqual(r["personagem"], pid)
+        self.assertEqual(s.identidade(cookie), m.usuario)
+        with self.assertRaises(AcessoNegado):
+            s.consumir_modelo(cookie, o["estado"])
+
+
+class Servico(IsolatedAsyncioTestCase):
+    def setUp(self):
+        velha, modelo, foto = modelos()
+        self.enterContext(patch.object(mg, "FOTO", foto))
+        por(velha, mg.PRINCIPAL, "AO25", stringValue="Lia")
+        self.fonte = SimpleNamespace(arquivo="a"*25, conexao="teste", revisao=1)
+        self.ref = SimpleNamespace(operacao="b"*64)
+        self.d = dict(origem=svc.ID_CICLO_2026, destino="c"*25, estado="identificada", versao_destino="1")
+        self.fichas = {self.fonte.arquivo: velha, self.d["destino"]: modelo}
+        self.google = SimpleNamespace(antes=AsyncMock(), destino=AsyncMock(return_value="1"),
+            fonte=AsyncMock(return_value=("2", ["Mestre"])),
+            ler=AsyncMock(side_effect=lambda f: deepcopy(self.fichas[f])),
+            lote=AsyncMock(side_effect=self.gravar))
+        self.enterContext(patch.object(svc, "Google", return_value=self.google))
+        self.m = SimpleNamespace(servidor="1", usuario="2")
+        self.s = SimpleNamespace(_membro=AsyncMock(return_value=self.m), _banco=AsyncMock(side_effect=self.banco),
+            _renovar_google=AsyncMock(return_value=(SimpleNamespace(conta="c"), SimpleNamespace(acesso="t"))),
+            provedores=SimpleNamespace(versao_arquivo=AsyncMock(return_value="3")))
+        self.trocada = False
+
+    def banco(self, metodo, membro, *args, **kwargs):
+        if metodo == "contexto_copia" and args[0].operacao != self.ref.operacao:
+            raise Conflito("Outra operação")
+        if metodo == "registrar_migracao":
+            self.assertEqual(args[2], self.d.get("migracao"))
+            self.d["migracao"] = args[3]
+        if metodo == "trocar_arquivo":
+            self.trocada = True
+        return {"contexto_preencher": self.fonte, "preparar_copia_modelo": self.ref,
+                "contexto_copia": self.d}.get(metodo)
+
+    def gravar(self, arquivo, pedidos):
+        self.assertEqual(arquivo, self.d["destino"])
+        req = pedidos[0]["updateCells"]
+        a = mg.endereco(req["range"]["startRowIndex"], req["range"]["startColumnIndex"])
+        self.fichas[arquivo][mg.PRINCIPAL].celulas[a] = req["rows"][0]["values"][0]
+
+    async def rodar(self, confirmar=None):
+        return await svc.migrar(self.s, self.m, "personagem", confirmar, sessao=AsyncMock())
+
+    async def test_confirmacao_separada_e_releitura(self):
+        r = await self.rodar()
+        self.assertFalse(self.trocada)
+        self.assertEqual(r["estado"], "conferida")
+        with self.assertRaises(Conflito):
+            await self.rodar("outro")
+        self.assertEqual((await self.rodar(r["operacao"]))["estado"], "trocada")
+        self.assertTrue(self.trocada)
+        self.google.lote.assert_awaited_once()
+
+    async def test_perda_da_resposta_final(self):
+        def perder(*args):
+            self.gravar(*args)
+            raise TimeoutError
+        self.google.lote.side_effect = perder
+        with self.assertRaises(TimeoutError):
+            await self.rodar()
+        self.assertEqual((await self.rodar())["estado"], "conferida")
+        self.google.lote.assert_awaited_once()
+
+    async def test_edicao_em_qualquer_ficha_impede_troca(self):
+        await self.rodar()
+        for ficha in self.fichas.values():
+            por(ficha, mg.PRINCIPAL, "AO25", stringValue="Outra")
+            self.assertEqual((await self.rodar(self.ref.operacao))["estado"], "incompleta")
+            self.assertFalse(self.trocada)
+            por(ficha, mg.PRINCIPAL, "AO25", stringValue="Lia")

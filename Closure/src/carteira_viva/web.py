@@ -1,4 +1,4 @@
-"""Conexão e API interna da galeria. A única escrita em ficha é a do preencher.py. Sem conversa por IA."""
+"""Conexão e API interna da Carteira, com preenchimento e migração opcionais."""
 import asyncio
 from contextlib import suppress
 import hmac
@@ -315,6 +315,9 @@ async def retorno(request):
     if provider=='discord' and await request.app[DADOS].chamar('sessoes.tem_estado',state):
         from .web_carteira import retorno as retorno_carteira
         return await retorno_carteira(request,state)
+    if provider == "google" and await request.app[DADOS].chamar("sessoes.tem_estado", state):
+        from .web_carteira import retorno_modelo
+        return await retorno_modelo(request, state)
     fid = await request.app[DADOS].chamar("por_estado", state, provider)
     sid = cookie(request, fid)
     oauth = await request.app[DADOS].chamar("consumir_retorno", state, provider, sid)
