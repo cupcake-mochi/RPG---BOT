@@ -8,7 +8,7 @@ import re
 from .contrato_inicializacao import CONTRATO_SHA256
 from .conferencia_inicializacao import FLAGS
 from .financeiro_plano import PlanoFinanceiro, hash_obj
-from .modelos import OFICIAIS
+from .modelos import OFICIAIS, ID_CICLO_2026
 from .observacoes_copia import conteudo_contexto
 from .segredos import Conflito, ErroCarteira, json_bytes
 
@@ -34,6 +34,7 @@ class Financeiro:
     def contexto_financeiro(self, membro, ref):
         d = self.contexto_copia(membro, ref)
         oficiais = {re.search(r'/d/([A-Za-z0-9_-]+)', x['url']).group(1) for x in OFICIAIS}
+        oficiais.add(ID_CICLO_2026)
         if (d['estado'] != 'identificada' or not d['destino'] or d['destino'] in oficiais or
                 d['destino'] == d['origem'] or self.db.execute(
                     'SELECT 1 FROM fontes WHERE arquivo=?', (d['destino'],)).fetchone()):

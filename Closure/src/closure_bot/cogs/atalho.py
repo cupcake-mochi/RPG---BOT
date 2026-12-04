@@ -69,7 +69,7 @@ class Atalho(commands.Cog):
             await admin.enviar_ajuda(responder, usuario=mensagem.author, servidor=mensagem.guild.id, abreviacoes=True)
         elif nome == "guia" or (nome == "ajuda" and resto) or (nome == "ficha" and limpo(resto) in ("guia", "ajuda", "mestre")):
             tema = ("mestre" if limpo(resto) == "mestre" else "ficha") if nome == "ficha" else resto
-            await self.bot.get_cog("Guias").enviar(responder, tema)
+            await self.bot.get_cog("Guias").enviar(responder, tema, mensagem.author.id)
         elif nome in ("", "ajuda"):
             await admin.enviar_ajuda(responder, usuario=mensagem.author, servidor=mensagem.guild.id)
         elif nome == "livro":

@@ -9,7 +9,7 @@ import hashlib
 import re
 
 from .atestado_ativacao import CODIGOS, INCONSISTENTE, ROTINAS, TIPOS, Atestado
-from .modelos import OFICIAIS
+from .modelos import OFICIAIS, ID_CICLO_2026
 from .segredos import Conflito, ErroCarteira, json_bytes
 
 ESTADOS = ('nao_ativada', 'aguardando', 'ativa', 'parada', 'inconsistente')
@@ -23,7 +23,10 @@ class Atestados:
     def contexto_atestado(self, membro, ref):
         """Arquivo da cópia identificada e uma chave que muda se operação, destino ou autorização mudarem."""
         d = self.contexto_copia(membro, ref)
+        if d['origem'] == ID_CICLO_2026:
+            raise Conflito('O modelo atual não permite atestar a ativação das rotinas do script.')
         oficiais = {re.search(r'/d/([A-Za-z0-9_-]+)', x['url']).group(1) for x in OFICIAIS}
+        oficiais.add(ID_CICLO_2026)
         if d['estado'] != 'identificada' or not d['destino'] or d['destino'] in oficiais or d['destino'] == d['origem']:
             raise Conflito('Só a cópia nova identificada tem atestado de ativação.')
         chave = hashlib.sha256(json_bytes(['atestado_ativacao_v1', ref.servidor, ref.ator, ref.operacao,

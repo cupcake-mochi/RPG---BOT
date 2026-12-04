@@ -28,6 +28,7 @@ from discord.ext import commands
 from ..ficha_corretor import LIVRO, Problema, Referencias, Resultado, conferir
 from ..ficha_leitor import Campo, FichaIlegivel, de_link, de_xlsx, exportacao_pendente
 from ..ficha_nova import de_link_novo
+from ..ficha_nova.leitor import VERSAO
 from ..ficha_nova.conferencia import conferir_nova
 from ..ficha_paginacao import enviar_relatorio
 from ..ficha_r53 import escolher_leitura, rotulo_chave, transicoes
@@ -319,7 +320,9 @@ def paginas(resultado: Resultado, ficha: dict[str, Campo], persona, manifesto: d
                      "❌ **Erro:** a leitura encontrou uma divergência ou escolha inválida. Confira as entradas que geram o resultado; preserve as fórmulas.\n"
                      "⚠️ **Pendência:** falta uma informação, escolha ou aprovação para concluir a conferência.\n"
                      "👀 **Observação:** o mestre precisa conferir a origem e a validade do ajuste. Não significa erro confirmado.\n"
-                     "Depois de corrigir, espere a planilha calcular e envie uma nova análise; para XLSX, baixe um arquivo novo. "
+                     "Depois de corrigir, espere a planilha calcular e envie uma nova análise. "
+                     + ("A ficha nova dispensa exportação. " if getattr(ficha.get("formato.versao"), "valor", "") == VERSAO
+                        else "Para XLSX, baixe um arquivo novo. ") +
                      "Este painel não se atualiza sozinho.", inline=False)
     revisao = [("❌ Precisa corrigir", resultado.problemas), ("⚠️ Falta ou pede atenção", resultado.pendencias),
                ("👀 Pro mestre conferir", resultado.notas)]
@@ -465,6 +468,12 @@ class Ficha(commands.Cog):
             else:
                 raise FichaIlegivel("mande o link da ficha aberta pra leitura ou o .xlsx anexo")
         except FichaIlegivel as erro:
+            if arquivo is not None and self._ficha_nova_ligada(usuario):
+                return ("I couldn’t read this attachment. For the new sheet, submit a Google Sheets viewer link "
+                        "or use `/character register` for private review. XLSX works with older templates only."
+                        if atual() == "en" else
+                        "Não consegui ler o anexo. Na ficha nova, envie o link do Google Planilhas com acesso de leitor "
+                        "ou use `/personagem cadastrar` para análise privada. O XLSX só funciona nos modelos antigos.")
             from ..ficha_ingles import detail
             return tr("Não deu pra ler a ficha: {0}.").format(detail(str(erro)) if atual()=="en" else erro)
         pendente = exportacao_pendente(ficha)

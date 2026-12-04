@@ -1,0 +1,64 @@
+"""Interações Discord locais usando a leitura do modelo atual."""
+from types import SimpleNamespace as NS
+from unittest.mock import AsyncMock, MagicMock, patch
+import unittest
+
+from closure_bot import guias, recursos_publicos as links
+from closure_bot.idiomas import usar
+from testes.test_ficha_nova import de_abas, abas
+from testes.test_ficha_painel import RAIZ, PERSONA
+
+
+class Comandos(unittest.IsolatedAsyncioTestCase):
+    def setUp(self):
+        from closure_bot.cogs.ficha import Ficha
+        from closure_bot.cogs.guias import Guias
+        self.bot = NS(config=NS(dados=RAIZ / "dados", le_ficha_nova=lambda uid: uid == 1),
+                      personas={"closure": PERSONA, "kaltsit": PERSONA})
+        self.cog = Ficha(self.bot)
+        self.bot.get_cog = {"Ficha": self.cog, "Guias": Guias(self.bot)}.get
+        self.user = NS(id=1)
+
+    async def test_barra_e_atalho_leem_a_nova_e_identificam_revisao_parcial(self):
+        from closure_bot.cogs.atalho import Atalho
+        leitura = de_abas(abas())
+        url = links.FICHA_CICLO_MALDITO_2026
+        for lingua, esperado in (("pt-BR", "dispensa exportação"), ("en", "No export is needed")):
+            with usar(lingua), patch("closure_bot.cogs.ficha.de_link_novo", return_value=leitura) as ler:
+                envio = AsyncMock()
+                interacao = NS(user=self.user, guild_id=1, response=NS(defer=AsyncMock()), followup=NS(send=envio))
+                await self.cog.analisar.callback(self.cog, interacao, link=url)
+                self.assertIn(esperado, str(envio.call_args.kwargs["embed"].to_dict()))
+                envio.call_args.kwargs["view"].stop()
+                msg = NS(author=self.user, guild=NS(id=1), channel=MagicMock(send=envio), attachments=[])
+                await Atalho(self.bot)._atender(msg, "ficha", url)
+                self.assertIn(esperado, str(envio.call_args.kwargs["embed"].to_dict()))
+                envio.call_args.kwargs["view"].stop()
+                self.assertEqual(ler.await_count, 2)
+
+    async def test_anexo_grande_orienta_privacidade(self):
+        anexo = NS(filename="ficha.xlsx", size=32*1024*1024, read=AsyncMock())
+        for lingua, comando in (("pt-BR", "/personagem cadastrar"), ("en", "/character register")):
+            with usar(lingua):
+                texto = await self.cog.analisar_fonte(arquivo=anexo, usuario=1)
+            self.assertIn(comando, texto)
+            self.assertNotIn("ANALISE", texto)
+        anexo.read.assert_not_awaited()
+
+    async def test_guia_e_links_do_usuario(self):
+        for idioma in ("pt-BR", "en"):
+            with usar(idioma):
+                for uid, modelo in ((1, links.FICHA_CICLO_MALDITO_2026), (2, links.FICHA_CICLO_MALDITO)):
+                    texto = links.resposta("manda o link das fichas oficiais", self.bot.config, "closure", idioma, uid)
+                    self.assertIn(modelo, texto)
+                    self.assertIn(links.FICHA_ERA_REVOLUCAO, texto)
+                    envio = AsyncMock()
+                    await self.bot.get_cog("Guias").enviar(envio, "criar", uid)
+                    view = envio.call_args.kwargs["view"]
+                    self.assertIn(modelo, view.paginas[0].description)
+                    view.stop()
+                textos = str([e.to_dict() for tema in guias.ASSUNTOS for e in guias.paginas(tema, idioma, nova=True)])
+                self.assertIn("AS29", textos)
+                self.assertIn("I50", textos)
+                for antigo in ("CARTEIRA", "ANALISE", "AT3", "1pgLD", "O39"):
+                    self.assertNotIn(antigo, textos)

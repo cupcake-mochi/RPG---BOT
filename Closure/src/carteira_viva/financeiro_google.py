@@ -5,7 +5,7 @@ import re
 import httpx
 
 from .financeiro_banco import EnvioFinanceiro
-from .modelos import OFICIAIS
+from .modelos import OFICIAIS, ID_CICLO_2026
 from .provedores import ErroProvedor, ARQUIVO
 from .segredos import ErroCarteira
 
@@ -14,6 +14,7 @@ async def enviar(provedor, acesso, envio):
     if type(envio) is not EnvioFinanceiro:
         raise ErroCarteira('Envio financeiro não autorizado pelo diário.')
     oficiais = {re.search(r'/d/([A-Za-z0-9_-]+)', x['url']).group(1) for x in OFICIAIS}
+    oficiais.add(ID_CICLO_2026)
     if not ARQUIVO.fullmatch(envio.arquivo) or envio.arquivo in oficiais:
         raise ErroCarteira('Destino de escrita proibido.')
     corpo = envio.consumir()

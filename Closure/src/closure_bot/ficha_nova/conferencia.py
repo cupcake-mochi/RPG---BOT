@@ -163,7 +163,7 @@ def _treinos(f, ref, r, nivel, bonus) -> None:
             divergentes.append(f"{base}: a ficha mostra {pecas['bonus']}, a conta dá {esperado}")
     if divergentes:
         # A oficial de 30/11 soma a Maestria só na 1ª linha de cada bloco (pente fino): não é erro de quem preencheu.
-        r.nao_conferido.append("perícias, ofícios e TR com total diferente (a oficial tem um erro conhecido na soma da Maestria): "
+        r.nao_conferido.append("perícias, ofícios e TR com total diferente (confira a Maestria nas cópias antigas): "
                                + "; ".join(divergentes))
     if tr > TR_LIVRES:
         r.problemas.append(Problema("testes", "tr", f"{TR_LIVRES} treinos de TR", str(tr), "geral--pericias"))

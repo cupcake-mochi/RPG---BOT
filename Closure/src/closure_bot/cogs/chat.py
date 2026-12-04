@@ -215,7 +215,7 @@ class Chat(commands.Cog):
         opcoes = bot.registro.opcoes_servidor(mensagem.guild.id)
         from ..idiomas import definir, tr
         definir(opcoes.idioma)
-        pronta = resposta_de_link(texto, bot.config, persona, opcoes.idioma)
+        pronta = resposta_de_link(texto, bot.config, persona, opcoes.idioma, mensagem.author.id)
         if pronta is not None:
             await bot.carteiro.enviar(canal, bot.personas[persona], pronta, lembrar=False)
             if leitura.apagados or bot.registro.opcoes_servidor(mensagem.guild.id).revisao != opcoes.revisao:
@@ -236,7 +236,7 @@ class Chat(commands.Cog):
         para_a_ponte = estado.para_a_ponte()
         if fala_respondida and fala_respondida.startswith('Página da análise citada'):
             para_a_ponte['aviso_ficha_referencia'] = fala_respondida[:6000]
-        para_a_ponte.update(nova_terra=opcoes.nova_terra, idioma=opcoes.idioma, links_publicos=links_publicos(bot.config))
+        para_a_ponte.update(nova_terra=opcoes.nova_terra, idioma=opcoes.idioma, links_publicos=links_publicos(bot.config, mensagem.author.id))
         para_a_ponte["atalhos_servidor"] = bot.registro.atalhos_servidor(mensagem.guild.id)
         # Reconstituir só a sequência meteorológica ainda presente no histórico.
         # Uma fala de outro assunto encerra a sequência; não puxa clima antigo.

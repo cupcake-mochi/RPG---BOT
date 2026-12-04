@@ -122,6 +122,7 @@ class CarteiraNova(Fixtures, unittest.IsolatedAsyncioTestCase):
         self.drive.perde_resposta = True
         cartao = await self.criar()
         self.assertEqual(cartao["arquivo"], COPIA)
+        self.assertTrue(cartao["ficha_nova"])
         post, = self.drive.posts()
         self.assertTrue(post.url.path.endswith(ID_CICLO_2026 + "/copy"))
         campanhas = self.pasta / "campanhas.json"

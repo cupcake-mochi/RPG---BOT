@@ -135,7 +135,7 @@ class Criacoes:
                                     contrato=contrato, responsabilidade=True, pedido="criar:" + ref.operacao)
             self.db.execute("DELETE FROM copias_rest WHERE operacao=?", (ref.operacao,))
             self._auditar(membro.servidor, membro.usuario, cartao["id"], "criar_ficha")
-            return {**cartao, "arquivo": d["destino"]}
+            return {**cartao, "arquivo": d["destino"], **({"ficha_nova": True} if d["modelo"] == CICLO_2026 else {})}
 
     def limpar_criacoes(self):
         """Pedido abandonado não segura a conexão Google além de um dia."""

@@ -11,10 +11,11 @@ from ..ficha_paginacao import PaginasFicha
 
 
 class GuiaNavegavel(PaginasFicha):
-    def __init__(self, tema: str):
+    def __init__(self, tema: str, *, nova=False):
         self.idioma = atual()
         self.tema = tema
-        super().__init__(guias.paginas(tema, self.idioma), idioma=self.idioma, aviso_encerrado=tr("Abra /guia ou GC:guia novamente para continuar", self.idioma))
+        self.nova = nova
+        super().__init__(guias.paginas(tema, self.idioma, nova=nova), idioma=self.idioma, aviso_encerrado=tr("Abra /guia ou GC:guia novamente para continuar", self.idioma))
 
     @discord.ui.select(placeholder="Ir para uma página", row=1)
     async def seletor(self, interacao: discord.Interaction, seletor: discord.ui.Select):
@@ -56,7 +57,7 @@ class GuiaNavegavel(PaginasFicha):
             if tema not in guias.ASSUNTOS:
                 tema = self.tema
             self.tema = tema
-            self.paginas = guias.paginas(tema, self.idioma)
+            self.paginas = guias.paginas(tema, self.idioma, nova=self.nova)
             self.indice = 0
             self._atualizar()
             await interacao.response.edit_message(embed=self.paginas[0], view=self,
@@ -68,12 +69,13 @@ class Guias(commands.Cog):
     def __init__(self, bot: commands.Bot):
         self.bot = bot
 
-    async def enviar(self, enviar, tema: str | None = None):
+    async def enviar(self, enviar, tema: str | None = None, usuario=None):
         tema = guias.assunto(tema)
         if tema is None:
             await enviar(tr('Não achei esse assunto. Use `GC:guia` ou `/guia` para escolher no menu.'))
             return
-        view = GuiaNavegavel(tema)
+        liberado = getattr(getattr(self.bot, "config", None), "le_ficha_nova", lambda _: False)
+        view = GuiaNavegavel(tema, nova=type(usuario) is int and liberado(usuario) is True)
         view.mensagem = await enviar(embed=view.paginas[0], view=view)
 
     async def pela_barra(self, interacao: discord.Interaction, tema: str | None = None):
@@ -81,7 +83,7 @@ class Guias(commands.Cog):
             await interacao.response.send_message(texto, **extras, ephemeral=True,
                                                   allowed_mentions=discord.AllowedMentions.none())
             return await interacao.original_response()
-        await self.enviar(enviar, tema)
+        await self.enviar(enviar, tema, getattr(getattr(interacao, "user", None), "id", None))
 
     @app_commands.command(name="guia", description="Como criar sua ficha, conhecer a planilha e usar o bot.")
     @app_commands.describe(assunto="Escolha o assunto ou deixe em branco para começar.")

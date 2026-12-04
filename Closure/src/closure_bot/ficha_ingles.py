@@ -62,7 +62,9 @@ def label(text):
 
 @lru_cache(maxsize=1)
 def patterns():
-    data=json.loads((Path(__file__).parent/'recursos/ficha-en.json').read_text())
+    data=json.loads((Path(__file__).parent/'recursos/ficha-en.json').read_text(encoding="utf8"))
+    from .ficha_nova.ingles import MENSAGENS
+    data.update(MENSAGENS)
     result=[]
     for pt,en in data.items():
         if not re.search(r'\{\d+(?::[^}]+)?\}',pt):continue
@@ -98,6 +100,12 @@ def line(p, sheet=None):
         return clear
     from .cogs.ficha import _rotulo
     name=label(_rotulo(p.campo));found=p.encontrado;expected=detail(p.esperado)
+    if p.regra in ("aviso", "aviso_da_ficha"):
+        return f"**{name}** · Sheet warning · {found}"
+    if p.regra == "registro":
+        return f"**{name}** · {detail(found)}"
+    if found == "vazio":
+        found = "empty"
     if p.regra=='buff':
         if re.fullmatch(r'\d+(?:[.,]\d+)?',found):found='+'+found
         return f'**{name}**: {found}'
@@ -119,6 +127,7 @@ def checked(text):
 def paginas(result,sheet,persona,manifest=None):
     from .cogs.ficha import COR,_campos,_rotulo,GRUPO,_nome_grupo,_valor_legivel
     from .ficha_leitor import Campo
+    from .ficha_nova.leitor import VERSAO
     name=str(sheet.get('nome',Campo('','','')).valor).strip()
     title=('Character sheet · '+name if name else 'Unnamed character sheet')[:256]
     pending=bool(result.pendencias or result.notas or result.nao_conferido)
@@ -150,7 +159,9 @@ def paginas(result,sheet,persona,manifest=None):
         '❌ **Error:** the data contains a mismatch or an invalid choice. Check the inputs behind the result; preserve the formulas.\n'
         '⚠️ **Pending:** information, a choice or an approval is needed to finish the check.\n'
         '👀 **Note:** the GM needs to check the source and validity of the adjustment. This is not a confirmed error.\n'
-        'After making corrections, wait for the sheet to finish calculating and submit another analysis; for XLSX, download a fresh file. '
+        'After making corrections, wait for the sheet to finish calculating and submit another analysis. '
+        + ('No export is needed. ' if getattr(sheet.get('formato.versao'), 'valor', '') == VERSAO
+           else 'For XLSX, download a fresh file. ') +
         'This panel does not update automatically.',inline=False)
     reviews=[('❌ Corrections required',result.problemas),('⚠️ Missing or needs attention',result.pendencias),('👀 GM review',result.notas)]
     for heading,items in reviews:

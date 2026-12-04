@@ -115,6 +115,12 @@
       if (state.fase === "revisar") $("arquivo").textContent=(english()?"Template: ":"Modelo: ")+state.previa.nome_arquivo;
       if (state.fase === "concluido") { $("mensagem").textContent=english()?"Sheet created and registered.":"Ficha criada e cadastrada.";
         $("criada").hidden=false; $("preencher-ficha").hidden=!state.preencher; if(state.preencher) $("preencher-ficha").href=state.preencher+"?idioma="+encodeURIComponent(state.idioma);
+        if (state.resultado.ficha_nova) {
+          $("passo-abrir").textContent=english()?"Open your copy. Check your starting level with the GM.":"Abra sua cópia. Confira o nível inicial com o mestre.";
+          $("passo-editar").textContent=english()?"Enter your character’s name in Ficha Principal!AO25.":"Escreva o nome do personagem em Ficha Principal!AO25.";
+          $("passo-caminho").textContent=english()?"Choose your Path, Branch, Origin and Grade on row 6.":"Escolha Caminho, Trilha, Origem e Grau na linha 6.";
+          $("passo-guia").textContent=english()?"Use GC:guide create. After review, tick Emitir carteira in Ficha Principal!AS29.":"Use GC:guia criar. Depois da revisão, marque Emitir carteira em Ficha Principal!AS29.";
+        }
         $("abrir-ficha").href="https://docs.google.com/spreadsheets/d/"+encodeURIComponent(state.resultado.arquivo)+"/edit"; }
       if (state.fase === "falhou" && state.erro) $("mensagem").textContent=(falhas[state.erro] || ["A ficha não foi criada agora. Tente de novo pelo Discord; se a cópia já existir no seu Drive, ela é aproveitada.","The sheet was not created. Try again in Discord; if the copy already exists in your Drive, it is reused."])[english()?1:0];
     }
@@ -132,6 +138,9 @@
       if (state.fase === "concluido") $("mensagem").textContent=english()?"Template choice saved. Creation remains unavailable.":"Escolha do modelo salva. A criação continua indisponível.";
       $("modelo-sinais").hidden=!(state.previa?.sinais?.length);
       $("modelo-sinais").textContent=english()?"The check found data or usage markers in this template. Initialization must handle them before creating a new character sheet.":"A conferência encontrou dados ou marcas de uso neste modelo. A inicialização precisa tratá-los antes de criar uma ficha nova.";
+      if (state.previa?.sinais?.includes("automacoes_nao_verificadas")) {
+        $("modelo-sinais").textContent=english()?"The sheet is readable. Scripts and salary history are unverified. Creating sheets from this private template is disabled.":"A planilha pode ser lida. O script e o histórico salarial não foram verificados. A criação a partir deste modelo privado está desativada.";
+      }
     }
     $("cancelar").hidden=["copiando","concluido","cancelado","falhou"].includes(state.fase);
   }
