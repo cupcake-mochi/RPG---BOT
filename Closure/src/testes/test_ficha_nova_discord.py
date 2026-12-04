@@ -51,6 +51,8 @@ class Comandos(unittest.IsolatedAsyncioTestCase):
                 for uid, modelo in ((1, links.FICHA_CICLO_MALDITO_2026), (2, links.FICHA_CICLO_MALDITO)):
                     texto = links.resposta("manda o link das fichas oficiais", self.bot.config, "closure", idioma, uid)
                     self.assertIn(modelo, texto)
+                    self.assertIn(modelo, links.resposta("Qual é o link da ficha digital?", self.bot.config, "closure", idioma, uid))
+                    self.assertIsNone(links.resposta("Qual é o link da ficha digital da Ana?", self.bot.config, "closure", idioma, uid))
                     self.assertIn(links.FICHA_ERA_REVOLUCAO, texto)
                     envio = AsyncMock()
                     await self.bot.get_cog("Guias").enviar(envio, "criar", uid)

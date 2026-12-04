@@ -41,6 +41,9 @@ def resposta(texto,config,persona,idioma='pt-BR',usuario=None):
     if re.search(r'\b(?:livro|rulebook|rule book)\b',norm):
         if re.search(r'\b(?:dnd|tormenta|pathfinder|arknights|jujutsu kaisen)\b|d&d',norm) and 'ciclo' not in norm:return None
         resource='book'
+    elif re.fullmatch(r'(?:(?:qual (?:e )?o|manda o|me passa o) link da ficha digital(?: do ciclo maldito)?|'
+                      r'what is the link to the digital character sheet)[?!.\s]*', norm.strip()):
+        resource='character_template'
     elif re.search(r'\b(?:ficha|fichas|sheet|sheets|spreadsheet)\b',norm) and re.search(r'\b(?:oficial|oficiais|official|modelo|modelos|template|templates)\b',norm):
         resource='character_template'
     elif re.search(r'\b(?:privacidade|privacy)\b',norm):resource='privacy'
