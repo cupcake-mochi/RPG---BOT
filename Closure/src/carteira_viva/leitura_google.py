@@ -5,7 +5,7 @@ from closure_bot.ficha_nova.leitor import de_abas, mapa, posicao
 # Arquitetura da edição 2026. Os CSVs públicos e o lote OAuth usam os mesmos
 # valores formatados e passam pelo mesmo leitor de rótulos e provas cruzadas.
 LIMITES_NOVA = {"principal": "CB65", "pessoal": "AU106", "missoes": "S529", "amaldicoada": "AJ398",
-                "invocacoes": "DK851", "configuracoes": "O1531"}
+                "invocacoes": "DK851", "configuracoes": "O1540"}
 
 
 def faixas_nova():

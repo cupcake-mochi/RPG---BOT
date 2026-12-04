@@ -17,7 +17,7 @@ import httpx
 from . import criacao_plano as cp
 from .banco import digest
 from .criacao_plano import MAPA, PESSOAL, Escrita, Plano
-from .modelos import OFICIAIS
+from .modelos import OFICIAIS, ID_CICLO_2026
 from .provedores import ARQUIVO, ErroProvedor
 from .segredos import Conflito, ErroCarteira, json_bytes
 
@@ -27,7 +27,7 @@ ABAS = ("CARTEIRA", "FICHA", PESSOAL, cp.PROGRESSAO, "DADOS_CONFIG", "DADOS_CUST
 TEXTOS = {"marcante": "D45", "menor1": "R45", "menor2": "AH45"}
 DESATUALIZADA = "Bot: desatualizada · marque ao lado"
 SHEETS = "https://sheets.googleapis.com/v4/spreadsheets/"
-IDS_OFICIAIS = frozenset(re.search(r"/d/([A-Za-z0-9_-]+)", x["url"]).group(1) for x in OFICIAIS)
+IDS_OFICIAIS = frozenset(re.search(r"/d/([A-Za-z0-9_-]+)", x["url"]).group(1) for x in OFICIAIS) | {ID_CICLO_2026}
 PRAZO, ESPERA, ENVIO = 150, 200, 60
 RELER = 3  # segundos antes de reler quando o Google não respondeu à escrita
 
