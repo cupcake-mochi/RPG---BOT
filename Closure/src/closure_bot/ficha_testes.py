@@ -53,11 +53,15 @@ class RegrasTestes:
         palavras = {"nove": 9, "dois": 2, "dez": 10}
         guardas = {"ab--ab-origem": "Escolha dois diferentes", "geral--pericias": "metade da maestria",
                    "progressao--prog-marcos": "A partir do nível 10",
-                   "construcao--entidades-atributos": "4 + metade da Inteligência",
                    "origens--restricao-beneficios": "uma perícia ou dois Ofícios"}
+        treinos_entidade = (
+            "**4 + metade da Inteligência**, arredondada para baixo",
+            "divida a **Inteligência dela por dois**, arredonde para baixo e **some 4**",
+        )
         trocam = {"Guia": "guia--guia", "Emanador": "emanador--ema-base", "Evocador": "evocador--evocador"}
         if (not bases or any(n not in palavras for n in bases.groups()) or len(pericias) != 23 or len(oficios) != 11
                 or any(t not in livro[a] for a, t in guardas.items())
+                or not any(t in livro["construcao--entidades-atributos"] for t in treinos_entidade)
                 or any("duas" not in livro[a] or "arma específica" not in livro[a] for a in trocam.values())):
             raise ValueError("o livro mudou TR/perícias/Ofícios: revise o corretor")
         return cls(pericias, oficios, ((palavras[bases[1]], palavras[bases[2]]), (palavras[bases[3]], 0)), frozenset(trocam))
