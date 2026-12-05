@@ -55,6 +55,10 @@ def conferir_nova(leitura: Leitura, ref: Referencias, regras: RegrasDaCampanha =
     conferir_inventario(leitura, ref, r, bonus)
     for chave in ("aviso.pontos_disponiveis", "aviso.escolhas_de_pericia"):
         if v(chave) and (tipo := classificar_aviso(chave, v(chave))):
+            if chave == "aviso.escolhas_de_pericia" and tipo == "nota" and str(v(chave)).startswith(
+                ("Revise o bônus", "Especialização extra", "Marque ", "Este Caminho", "Falta ", "Há mais marcos")
+            ):
+                tipo = "pendente"
             destino = {"erro": r.problemas, "pendente": r.pendencias, "nota": r.notas}[tipo]
             destino.append(Problema("aviso", chave, "", str(v(chave))))
     for chave, campo in f.items():

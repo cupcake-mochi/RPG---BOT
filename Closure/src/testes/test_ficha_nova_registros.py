@@ -194,6 +194,32 @@ def _soma(n):
 
 
 class Bonus(unittest.TestCase):
+    def test_treinos_extras_exigem_soma_positiva_e_procedencia(self):
+        caixa = "Especialização extra"
+        dados = {**self.liga(6, "Perícia extra", valor="1"),
+                 **self.liga(7, "Ofício extra", valor="2"),
+                 **self.liga(8, caixa, valor="3", tipo="Decisão do mestre", fonte="Campanha"),
+                 **self.liga(9, caixa, valor="0"),
+                 **self.liga(10, caixa, valor="-1"),
+                 **self.liga(11, caixa, valor="2,5"),
+                 **self.liga(12, caixa, como="trocar por"),
+                 **self.liga(13, caixa, tipo="Inventado"),
+                 **self.liga(14, caixa, fonte="   "),
+                 **self.liga(15, caixa, fonte="Campanha"), "efeito.15.ligado": "FALSE",
+                 **self.liga(16, caixa, fonte="  Evento  Um "),
+                 **self.liga(17, caixa, fonte="EVENTO UM"),
+                 **self.liga(18, "Ofício extra", valor="12", fonte="Professor"),
+                 "aviso.escolhas_de_pericia": "Marque 1 especialização."}
+        leitura = de_abas(com(dados))
+        r = conferir_nova(leitura, REF)
+        d = ditos(r)
+        self.assertIn("mestre confirma", d["Bônus 08 (Especialização extra)"])
+        self.assertNotIn("lista", d["Bônus 08 (Especialização extra)"])
+        self.assertIn("Marque 1 especialização.", [p.encontrado for p in r.pendencias])
+        b = registros.conferir_bonus(leitura, r)
+        self.assertEqual([b.aplicar(k, 0) for k in registros.TREINOS_EXTRAS], [1, 2, 3])
+        self.assertNotIn(caixa, b.trocas)
+
     def liga(self, n, caixa, como="somar", valor="1", tipo="Item", fonte="Teste"):
         return {f"efeito.{n}.ligado": "TRUE", f"efeito.{n}.caixa": caixa, f"efeito.{n}.como": como, f"efeito.{n}.valor": valor,
                 f"efeito.{n}.tipo_de_fonte": tipo, f"efeito.{n}.fonte": fonte}

@@ -29,6 +29,7 @@ CAIXAS = ("Vida máxima", "PE máximo", "Integridade máxima", "Defesa", "Prote�
 # A ficha de 30/11/2026 aceita estas três, mas nenhuma conta dela usa (pente fino, item A6).
 SEM_EFEITO = ("Talentos grátis", "Feitiços fora dos espaços", "Invocações · famílias da trilha")
 FONTES = ("Pacto", "Origem", "Origem custom", "Item", "Técnica", "Decisão do mestre")
+TREINOS_EXTRAS = {"Perícia extra": 23, "Ofício extra": 11, "Especialização extra": 34}
 CADASTROS = (("cadastro", 25, "Cadastro"), ("forma_propria", 5, "Forma própria"), ("familia_propria", 10, "Família própria"), ("dano_proprio", 10, "Tipo de dano próprio"),
              ("aptidao_propria", 10, "Aptidão ou bênção própria"), ("talento_proprio", 10, "Talento próprio"), ("tipo_entidade", 10, "Tipo de entidade"),
              ("talento_entidade", 20, "Talento de entidade"), ("caminho_proprio", 0, "Caminho próprio"), ("trilha_propria", 0, "Trilha própria"))
@@ -315,9 +316,11 @@ def conferir_bonus(leitura: Leitura, r) -> Bonus:
     v = _valor(f)
     if "bônus" in leitura.recusados:
         return bonus
-    alvos = set(CAIXAS) | {f"{t} · {n}" for t, k in (("Perícia", "pericias"), ("Ofício", "oficios"), ("TR", "trs")) for n in _livro()[k]}
+    alvos = set(CAIXAS) | TREINOS_EXTRAS.keys() | {f"{t} · {n}" for t, k in (("Perícia", "pericias"), ("Ofício", "oficios"), ("TR", "trs")) for n in _livro()[k]}
     avisos, vistos = _Avisos(r, "Bônus"), set()
     ligados = [n for n in range(1, 31) if v(f"efeito.{n}.ligado") == 1]
+    motivos = {n: (str(v(f"efeito.{n}.caixa")).lower(), " ".join(str(v(f"efeito.{n}.fonte")).lower().split()))
+               for n in ligados}
     for n in ligados:
         caixa, como, valor, tipo, fonte = linha = tuple(v(f"efeito.{n}.{k}") for k in ("caixa", "como", "valor", "tipo_de_fonte", "fonte"))
         campo = f"Bônus {n:02}" + (f" ({caixa})" if caixa else "")
@@ -326,6 +329,20 @@ def conferir_bonus(leitura: Leitura, r) -> Bonus:
         if faltam:
             avisos.diz(campo, "ligado sem " + ", ".join(faltam) + ": a ficha não aplica")
             continue
+        if caixa in TREINOS_EXTRAS:
+            quantidade = _num(valor)
+            if como != "somar" or quantidade <= 0 or quantidade != quantidade.to_integral_value():
+                avisos.diz(campo, "Escolha somar e informe um inteiro positivo. A ficha não aplica essa linha.")
+                continue
+            if quantidade > TREINOS_EXTRAS[caixa]:
+                avisos.diz(campo, f"O limite por linha é {TREINOS_EXTRAS[caixa]}.")
+                continue
+            if sum(m == motivos[n] for m in motivos.values()) > 1:
+                avisos.diz(campo, "O motivo está repetido para o mesmo benefício. Revise as linhas ativas.")
+                continue
+            if caixa == "Especialização extra" and (_inteiro(v("nivel")) or 0) < 10:
+                avisos.diz(campo, "Especialização extra exige nível 10 e treino.")
+                continue
         (bonus.somas if como == "somar" else bonus.trocas).setdefault(caixa, []).append(valor)
         texto = f"{como} {_pt(valor)} · {tipo}: {fonte}. O mestre confirma"
         if caixa not in alvos:

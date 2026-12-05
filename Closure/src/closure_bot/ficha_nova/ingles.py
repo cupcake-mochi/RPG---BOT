@@ -71,5 +71,12 @@ MENSAGENS = {
     "acima do dobro do limite: sem deslocamento": "more than twice the load limit. No movement.",
     "acima do limite: metade do deslocamento e desvantagem em TR Físico": "over the load limit. Half speed and disadvantage on Physical saves.",
     "{0} bônus ligado(s) lido(s)": "{0} active bonuses read",
+    "Escolha somar e informe um inteiro positivo. A ficha não aplica essa linha.":
+        "Choose somar and enter a positive whole number. This row does not apply.",
+    "somar {0} · {1}: {2}. O mestre confirma": "Add {0} · {1} · {2}. GM review required.",
+    "O limite por linha é {0}.": "The limit per row is {0}.",
+    "O motivo está repetido para o mesmo benefício. Revise as linhas ativas.":
+        "Duplicate reason for the same benefit. Check the active rows.",
+    "Especialização extra exige nível 10 e treino.": "Extra specialization requires level 10 and training.",
     "e mais {0} linha(s)": "and {0} more rows",
 }
