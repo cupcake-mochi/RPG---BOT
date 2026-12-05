@@ -38,6 +38,44 @@ class Plano(TestCase):
         self.velha, self.modelo, foto = modelos()
         self.enterContext(patch.object(mg, "FOTO", foto))
 
+    def test_campanha_e_notas_do_jogador_com_as_orientacoes_novas(self):
+        v, n = self.velha, self.modelo
+        por(v, "Configurações", "I50", numberValue=10)
+        por(v, "Configurações", "N50", stringValue="Conforme a mesa")
+        n[mg.PRINCIPAL].celulas["AA36"] = {"note": "Nova regra"}
+        v[mg.PRINCIPAL].celulas["AA36"] = {"note": "Regra anterior"}
+        mg.FOTO["notas_anteriores"][mg.PRINCIPAL]["AA36"] = mg.resumo("Regra anterior")
+        n[mg.PRINCIPAL].celulas["C34"] = {"note": "Orientação nova"}
+        v[mg.PRINCIPAL].celulas["C34"] = {"note": "Recordação"}
+        plano = mg.planejar(v, n)
+        self.assertFalse(plano.revisar)
+        self.assertEqual(n["Configurações"].valor("I50"), {"numberValue": 10})
+        self.assertEqual(n["Configurações"].valor("N50"), {"stringValue": "Conforme a mesa"})
+        self.assertEqual(n[mg.PRINCIPAL].celulas["AA36"]["note"], "Nova regra")
+        self.assertEqual(n[mg.PRINCIPAL].celulas["C34"]["note"], "Orientação nova\n\nRecordação")
+
+    def test_primeiro_quarteto_atual_e_demais_com_formulas_antigas(self):
+        v, n = deepcopy(self.modelo), self.modelo
+        antigas = mg.FOTO["anteriores_recentes"][mg.INV]
+        for i in (1, 2, 3):
+            for f in (v, n):
+                del f[mg.INV].celulas[f"X{9+212*i}"]
+                for c in ("F", "AH", "BJ", "CL"):
+                    por(f, mg.INV, f"{c}{11+212*i}", formulaValue='="Identidade"')
+        for cel in antigas:
+            if mg.posicao(cel)[0] < 220:
+                continue
+            por(v, mg.INV, cel, formulaValue="=1")
+            por(n, mg.INV, cel, formulaValue="=2")
+            antigas[cel] = mg.resumo({"formulaValue": "=1"})
+        por(v, mg.INV, "CL646", stringValue="Corvo")
+        por(v, mg.INV, "CN673", formulaValue="=999")
+        self.assertEqual(mg.edicao(v), mg.EXPANDIDA)
+        plano = mg.planejar(v, n)
+        self.assertEqual(plano.revisar, [mg.INV+"!CN673"])
+        self.assertEqual(n[mg.INV].valor("CL646"), {"stringValue": "Corvo"})
+        self.assertEqual(mg.edicao(n), mg.ATUAL)
+
     def test_tipos_dados_ocultos_e_retrato(self):
         v, n = self.velha, self.modelo
         por(v, mg.PRINCIPAL, "AO25", stringValue="=007")

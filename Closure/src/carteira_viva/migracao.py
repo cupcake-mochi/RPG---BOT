@@ -8,14 +8,24 @@ from pathlib import Path
 from closure_bot.ficha_nova.leitor import mapa, posicao
 from .segredos import ErroCarteira
 
-BASE, PACOTE, ATUAL = "30/11", "04/12", "04/12 + Porte"
+BASE, PACOTE, COM_PORTE = "30/11", "04/12", "04/12 + Porte"
+COM_TIPOS = "04/12 + Porte + entidades"
+COM_TREINO = "04/12 + Porte + treinos"
+COM_TIPOS_TREINO = "04/12 + Porte + entidades + treinos"
+ATUAL = "04/12 + treinos extras"
+EXPANDIDA = "04/12 + quartetos antigos"
 INV = "Fichas de Invocações"
 PRINCIPAL = "Ficha Principal"
 PESSOAL = "Ficha Pessoal"
 LISTAS = "Listas de Configurações"
 PORTE = ("Acervo pessoal", "CZ41")
 ASSINATURAS = [(PRINCIPAL, "AF11"), (PRINCIPAL, "BM10"), (LISTAS, "S2"),
-               ("Listas da Ficha Amaldiçoada", "AK22"), PORTE]
+               ("Listas da Ficha Amaldiçoada", "AK22"), PORTE, (PRINCIPAL, "C34")]
+# As entradas de Campanha (inclusive o nível inicial) nunca são assinatura.
+ASSINATURAS += [(INV, c + str(linha)) for vida, talisma in
+                (("H", "J"), ("AJ", "AL"), ("BL", "BN"), ("CN", "CP"))
+                for c, linha in ((vida, 37), (vida, 39), (talisma, 20), (vida, 42))]
+ASSINATURAS += [(PRINCIPAL, "Q89"), (LISTAS, "K2"), (LISTAS, "K31")]
 FOTO = json.loads(Path(__file__).with_name("edicoes_ficha.json").read_text(encoding="utf-8"))
 
 
@@ -110,6 +120,12 @@ def edicao(ficha):
     assinaturas = [resumo(ficha[n].valor(a)) for n, a in ASSINATURAS]
     for versao, esperadas in FOTO["edicoes"].items():
         if esperadas == assinaturas:
+            # Uma edição no primeiro quarteto não atualiza as cópias já expandidas.
+            if versao == ATUAL and any(
+                posicao(a)[0] >= 220 and resumo(ficha[INV].valor(a)) == original
+                for a, original in FOTO["anteriores_recentes"][INV].items()
+            ):
+                return EXPANDIDA
             return versao
     raise Incompativel(" / ".join(f"{n}!{a}" for n, a in ASSINATURAS))
 
@@ -171,7 +187,15 @@ class Plano:
 
 
 def valor_anterior(nome, a, versao, v):
-    if versao == ATUAL or versao == PACOTE and (nome, a) != PORTE:
+    if versao == ATUAL:
+        return False
+    recente = FOTO["anteriores_recentes"].get(nome, {}).get(a)
+    if recente is not None and recente == resumo(v):
+        return True
+    treino = FOTO["antes_dos_extras"].get(nome, {}).get(a)
+    if treino is not None and treino == resumo(v):
+        return True
+    if versao != BASE and not (versao == PACOTE and (nome, a) == PORTE):
         return False
     anterior = FOTO["antes"].get(nome, {}).get(a)
     if anterior is not None:
@@ -224,6 +248,15 @@ def planejar(origem, destino):
             else:
                 campos, celula, esperado = [], {}, dict(dst)
                 for k in ("userEnteredValue", "textFormatRuns", "note", "bold", "italic"):
+                    if k == "note" and a in FOTO["notas_anteriores"].get(nome, {}):
+                        nota = src.get(k, "")
+                        if not nota or resumo(nota) == FOTO["notas_anteriores"][nome][a]:
+                            continue
+                        if dst.get(k) and nota != dst[k]:
+                            # Conserva a orientação atual e a anotação particular.
+                            esperado[k] = celula[k] = dst[k] + "\n\n" + nota
+                            campos.append(k)
+                            continue
                     if k == "userEnteredValue" and not mudou:
                         continue
                     if k == "textFormatRuns" and not mudou and v != padrao:
