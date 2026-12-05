@@ -49,6 +49,16 @@ class Google:
         meta = await observar(self.p, self.token.acesso, ref.operacao, d["origem"], d["destino"])
         return meta.versao
 
+    async def sem_edicao(self, arquivo, versao):
+        from .provedores import MODIFICADO
+        await self.antes()
+        meta = await self.p._json(DRIVE + "/" + arquivo + "?" + urlencode(dict(
+            fields="id,version,createdTime,modifiedTime")), self.token.acesso)
+        criado = meta.get("createdTime")
+        return (meta.get("id") == arquivo and meta.get("version") == versao
+                and isinstance(criado, str) and MODIFICADO.fullmatch(criado) is not None
+                and meta.get("modifiedTime") == criado)
+
     async def ler(self, arquivo):
         await self.antes()
         base = SHEETS + arquivo + "?"
@@ -154,7 +164,46 @@ async def migrar(servico, membro, personagem, confirmar=None, *, sessao):
     if d["estado"] != "identificada":
         if confirmar is not None:
             raise Conflito("Cópia ainda não preparada.")
-        await servico.copiar_modelo(membro.servidor, membro.usuario, **opcoes)
+        try:
+            await servico.copiar_modelo(membro.servidor, membro.usuario, **opcoes)
+        except Conflito:
+            # Algumas cópias mudam até o modifiedTime durante a criação.
+            # Nunca repetir files.copy. Comparar a candidata exata com o
+            # modelo original estável, incluindo notas, fórmulas e mesclas.
+            pendente = await conferir()
+            candidata = pendente.get("candidata")
+            if (pendente["estado"] != "enviada" or not candidata
+                    or candidata["arquivo"] == fonte.arquivo):
+                raise
+            async def observar_par():
+                await g.antes()
+                v = await servico.provedores.versao_arquivo(token.acesso, ID_CICLO_2026)
+                if v != pendente["versao_origem"]:
+                    raise Conflito("O modelo mudou.")
+                await g.antes()
+                return await observar(servico.provedores, token.acesso, ref.operacao,
+                                      ID_CICLO_2026, candidata["arquivo"])
+            async def medir(arquivo):
+                grade = await g.ler(arquivo)
+                await asyncio.to_thread(mg.conferir_modelo, grade)
+                return await asyncio.to_thread(mg.assinatura, grade)
+
+            await observar_par()
+            modelo = await medir(ID_CICLO_2026)
+            antes = await observar_par()
+            for tentativa in range(3):
+                copia = await medir(candidata["arquivo"])
+                depois = await observar_par()
+                if copia != modelo:
+                    raise Conflito("A candidata diverge do modelo.")
+                if antes == depois:
+                    break
+                antes = depois
+            else:
+                raise Conflito("A versão da candidata ainda está mudando.")
+            await conferir()
+            await b("registrar_destino_copia", membro, ref, antes,
+                    comparacao=(candidata, pendente["versao_origem"], modelo, copia))
         d = await conferir()
     destino = d["destino"]
     if not destino or destino in (d["origem"], fonte.arquivo):
@@ -174,12 +223,21 @@ async def migrar(servico, membro, personagem, confirmar=None, *, sessao):
     atual = await validar()
     assinatura = await asyncio.to_thread(mg.assinatura, origem)
     if diario is None:
-        if confirmar is not None or atual != d["versao_destino"]:
+        # Drive pode avançar a versão ao finalizar files.copy. Só retomar antes
+        # do diário, com horário original, modelo vazio e versão estável na leitura.
+        if confirmar is not None or (atual != d["versao_destino"] and
+                                     not await g.sem_edicao(destino, atual)):
             raise Conflito("A cópia mudou antes da atualização.")
-        nova = await g.ler(destino)
-        await asyncio.to_thread(mg.conferir_modelo, nova)
-        if await validar() != atual:
-            raise Conflito("A cópia mudou durante a leitura.")
+        for tentativa in range(2):
+            nova = await g.ler(destino)
+            await asyncio.to_thread(mg.conferir_modelo, nova)
+            depois = await validar()
+            if depois == atual:
+                break
+            if tentativa or not await g.sem_edicao(destino, depois):
+                raise Conflito("A cópia mudou durante a leitura.")
+            atual = depois
+            del nova
         inicio = {"estado": "preparando", "fonte": assinatura, "pedido": pedido}
         await guardar(None, inicio)
         if grupos:
@@ -213,9 +271,16 @@ async def migrar(servico, membro, personagem, confirmar=None, *, sessao):
     if diario["estado"] == "preparando" or diario["fonte"] != assinatura:
         return dict(estado="incompleta", **dados)
     atual = await validar()
-    lida = await g.ler(destino)
-    if await asyncio.to_thread(mg.assinatura, lida) != diario["esperado"] or await validar() != atual:
-        return dict(estado="incompleta", **dados)
+    for tentativa in range(2):
+        lida = await g.ler(destino)
+        corresponde = await asyncio.to_thread(mg.assinatura, lida) == diario["esperado"]
+        depois = await validar()
+        if depois == atual and corresponde:
+            break
+        if tentativa or depois == atual:
+            return dict(estado="incompleta", **dados)
+        atual = depois
+        del lida
     if confirmar is None:
         alertas = [f"{nome}!{a}" for nome, s in lida.items() for a in s.alertas]
         return dict(estado="conferida", operacao=ref.operacao, acessos=acessos, alertas=alertas,

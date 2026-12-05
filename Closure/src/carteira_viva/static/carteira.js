@@ -101,7 +101,11 @@
   }
   async function upgrade(body){
     const id=card.id;
-    const d=await api(prefix+'/personagens/'+id+'/migrar',body);
+    const path=prefix+'/personagens/'+id+'/migrar';
+    let d=await api(path,body);
+    while(d.estado==='andamento'){
+      d=await api(path,{...body,consulta:d.consulta});
+    }
     if(d.url){
       const u=new URL(d.url);
       if(u.origin!=='https://accounts.google.com')throw new Error('acesso');

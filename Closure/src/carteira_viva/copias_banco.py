@@ -260,7 +260,7 @@ class Copias:
                 novo['candidata_modificado'] = destino.modificado
             self._guardar_copia(ref, novo)
 
-    def registrar_destino_copia(self, membro, ref, destino, impressao=None):
+    def registrar_destino_copia(self, membro, ref, destino, impressao=None, *, comparacao=None):
         from .copias_google import DestinoCopia
         from .equivalencia_versao import Impressao, versoes_aceitas
         if type(destino) is not DestinoCopia:
@@ -278,7 +278,15 @@ class Copias:
                 if destino.versao not in versoes_aceitas(d, 'destino'):
                     raise Conflito('A cópia foi alterada após a identificação. Não renove sua prova de criação.')
                 return dict(copia_identificada=True, inicializacao_concluida=False, criacao_disponivel=False)
-            if (d.get('protocolo_copia', 1) == 2 or d.get('candidata') is not None) and d.get('candidata') != dict(
+            if comparacao is not None:
+                from .modelos import CICLO_2026
+                candidata, modelo, assinatura, copia = comparacao
+                if (d['modelo'] != CICLO_2026 or modelo != d['versao_origem']
+                        or d.get('candidata') != candidata or candidata.get('arquivo') != destino.arquivo
+                        or not re.fullmatch('[a-f0-9]{64}', assinatura) or assinatura != copia
+                        or self.db.execute('SELECT 1 FROM fontes WHERE arquivo=?', (destino.arquivo,)).fetchone()):
+                    raise Conflito('A comparação da candidata não corresponde à operação.')
+            elif (d.get('protocolo_copia', 1) == 2 or d.get('candidata') is not None) and d.get('candidata') != dict(
                     arquivo=destino.arquivo, versao=destino.versao) and not _mesma_candidata(d, destino):
                 raise Conflito('Confira a candidata antes de identificar a cópia. Não altere sua versão.')
             novo = {**d, 'estado': 'identificada', 'destino': destino.arquivo, 'versao_destino': destino.versao}

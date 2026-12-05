@@ -237,6 +237,39 @@ async def retorno_modelo(request, state):
     return web.HTTPFound(destino + "?modelo=ok")
 
 
+MIGRACOES = web.AppKey("migracoes", dict)
+
+
+async def acompanhar(jobs, chave, consulta, iniciar, espera=8):
+    """Uma transferência por processo. Cada consulta revalida membro e sessão."""
+    from .segredos import Conflito
+    job = jobs.get(chave)
+    if consulta is not None and (job is None or job[0] != consulta):
+        raise Conflito("Reabra a atualização.")
+    if job is None:
+        if any(not tarefa.done() for _, tarefa in jobs.values()):
+            raise web.HTTPTooManyRequests(text='{"erro":"ocupado"}', content_type="application/json")
+        job = (secrets.token_hex(16), asyncio.create_task(iniciar()))
+        jobs[chave] = job
+
+        def remover():
+            if jobs.get(chave) is job:
+                del jobs[chave]
+
+        def terminou(tarefa):
+            if not tarefa.cancelled():
+                tarefa.exception()
+            asyncio.get_running_loop().call_later(120, remover)
+        job[1].add_done_callback(terminou)
+    codigo, tarefa = job
+    pronto, _ = await asyncio.wait([tarefa], timeout=espera)
+    if not pronto:
+        return dict(estado="andamento", consulta=codigo)
+    if jobs.get(chave) is job:
+        del jobs[chave]
+    return tarefa.result()
+
+
 async def migrar(request):
     from .web import CFG, CONSULTAS, PROVEDORES, corpo, csrf
     from .modelos import ID_CICLO_2026
@@ -251,14 +284,23 @@ async def migrar(request):
         oauth = await banco(request, "pedir_modelo", sid(request), csrf(request), m, pid)
         url = request.app[PROVEDORES].autorizar("google", **oauth, modelo=ID_CICLO_2026)
         return await finalizar(request, m, {"url": url})
+    consulta = d.pop("consulta", None)
+    if consulta is not None and (not isinstance(consulta, str) or not PID.fullmatch(consulta)):
+        raise ErroCarteira("Consulta inválida.")
     if d and (set(d) != {"usar"} or not isinstance(d["usar"], str)
               or not re.fullmatch("[a-f0-9]{64}", d["usar"])):
         raise ErroCarteira("Confirmação inválida.")
 
+    from .web import DADOS
+    dados, sessao_id = request.app[DADOS], sid(request)
     async def sessao():
-        await banco(request, "conferir", sid(request), m.usuario)
+        await dados.chamar("sessoes.conferir", sessao_id, m.usuario)
+    svc = request.app[CONSULTAS]
+    await svc._banco("contexto_preencher", m, pid)
+    chave = (m.servidor, m.usuario, sessao_id, pid, d.get("usar"))
     try:
-        resultado = await preparar(request.app[CONSULTAS], m, pid, d.get("usar"), sessao=sessao)
+        resultado = await acompanhar(request.app[MIGRACOES], chave, consulta,
+                                     lambda: preparar(svc, m, pid, d.get("usar"), sessao=sessao))
     except Incompativel as erro:
         resultado = dict(estado="incompativel", lugar=erro.lugar)
     return await finalizar(request, m, resultado)
@@ -273,6 +315,7 @@ async def imagem(request):
 
 
 def registrar(app):
+    app[MIGRACOES] = {}
     app.router.add_get('/carteira',pagina)
     app.router.add_get('/carteira/{servidor}',pagina)
     app.router.add_get('/carteira/{servidor}/{personagem}',pagina)

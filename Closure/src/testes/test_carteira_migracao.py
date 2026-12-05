@@ -236,6 +236,23 @@ class Anexos(IsolatedAsyncioTestCase):
 
 
 class Diario(Fixtures, TestCase):
+    def test_candidata_exige_comparacao_do_mesmo_modelo_e_conteudo(self):
+        self.c.config_web = SimpleNamespace(pode_ficha_nova=lambda uid: uid == self.m.usuario)
+        fonte = self.c.contexto_preencher(self.m, self.criar(arquivo="o"*25)["id"])
+        ref = self.c.preparar_copia_modelo(self.m, conexao=fonte.conexao, modelo=svc.CICLO_2026, pedido="teste")
+        self.c.fixar_versao_copia(self.m, ref, "7")
+        self.c.armar_envio_copia(self.m, ref)
+        def destino(v):
+            return DestinoCopia("c"*25, v, ref.operacao, svc.ID_CICLO_2026)
+        self.c.registrar_candidata_copia(self.m, ref, destino("1"))
+        candidata = self.c.contexto_copia(self.m, ref)["candidata"]
+        for modelo, copia in [("8", "b"*64), ("7", "a"*64)]:
+            with self.assertRaises(Conflito):
+                self.c.registrar_destino_copia(self.m, ref, destino("2"),
+                    comparacao=(candidata, modelo, "b"*64, copia))
+        self.c.registrar_destino_copia(self.m, ref, destino("2"), comparacao=(candidata, "7", "b"*64, "b"*64))
+        self.assertEqual(self.c.contexto_copia(self.m, ref)["versao_destino"], "2")
+
     def test_dono_cas_e_troca_de_fonte(self):
         self.c.config_web = SimpleNamespace(pode_ficha_nova=lambda uid: uid == self.m.usuario)
         p = self.criar(arquivo="o"*25)
@@ -271,6 +288,23 @@ class Diario(Fixtures, TestCase):
         self.assertEqual(s.identidade(cookie), m.usuario)
         with self.assertRaises(AcessoNegado):
             s.consumir_modelo(cookie, o["estado"])
+
+
+class Acompanhamento(IsolatedAsyncioTestCase):
+    async def test_consulta_lenta_sem_reenvio_ou_acesso_cruzado(self):
+        import asyncio
+        from carteira_viva.web_carteira import acompanhar
+        fim = asyncio.Event()
+        iniciar = AsyncMock(side_effect=fim.wait)
+        jobs = {}
+        r = await acompanhar(jobs, "A", None, iniciar, espera=0)
+        self.assertEqual(r["estado"], "andamento")
+        with self.assertRaises(Conflito):
+            await acompanhar(jobs, "B", r["consulta"], iniciar)
+        fim.set()
+        self.assertTrue(await acompanhar(jobs, "A", r["consulta"], iniciar))
+        self.assertFalse(jobs)
+        iniciar.assert_awaited_once()
 
 
 class Servico(IsolatedAsyncioTestCase):
@@ -321,6 +355,51 @@ class Servico(IsolatedAsyncioTestCase):
             await self.rodar("outro")
         self.assertEqual((await self.rodar(r["operacao"]))["estado"], "trocada")
         self.assertTrue(self.trocada)
+        self.google.lote.assert_awaited_once()
+
+    async def test_versao_avancou_apos_criar_copia(self):
+        self.google.destino.return_value = "3"
+        self.google.sem_edicao = AsyncMock(return_value=False)
+        with self.assertRaises(Conflito):
+            await self.rodar()
+        self.google.lote.assert_not_awaited()
+        self.google.sem_edicao.return_value = True
+        self.assertEqual((await self.rodar())["estado"], "conferida")
+        self.google.lote.assert_awaited_once()
+
+    async def test_candidata_estabiliza_durante_comparacao(self):
+        arquivo = self.d["destino"]
+        self.d.update(estado="enviada", versao_origem="3",
+                      candidata={"arquivo": arquivo, "versao": "1"})
+        self.fichas[svc.ID_CICLO_2026] = deepcopy(self.fichas[arquivo])
+        self.s.copiar_modelo = AsyncMock(side_effect=Conflito("Candidata mudou"))
+        def registrar(metodo, membro, *args, **kwargs):
+            if metodo == "registrar_destino_copia":
+                _, modelo, original, copia = kwargs["comparacao"]
+                self.assertEqual(modelo, "3")
+                self.assertEqual(original, copia)
+                self.d.update(estado="identificada", versao_destino=args[1].versao)
+                return
+            return self.banco(metodo, membro, *args, **kwargs)
+        self.s._banco.side_effect = registrar
+        self.google.destino.return_value = "4"
+        obs = [DestinoCopia(arquivo, v, self.ref.operacao, svc.ID_CICLO_2026) for v in ("2","3","4","4")]
+        with patch.object(svc, "observar", AsyncMock(side_effect=obs)):
+            self.assertEqual((await self.rodar())["estado"], "conferida")
+        self.s.copiar_modelo.assert_awaited_once()
+        self.google.lote.assert_awaited_once()
+
+    async def test_versao_avancou_durante_leitura(self):
+        self.google.destino.side_effect = ["1"] + ["2"] * 12
+        self.google.sem_edicao = AsyncMock(return_value=True)
+        self.assertEqual((await self.rodar())["estado"], "conferida")
+        self.google.sem_edicao.assert_awaited_once_with(self.d["destino"], "2")
+        self.google.lote.assert_awaited_once()
+
+    async def test_releitura_estavel_apos_gravacao(self):
+        versoes = iter(["2", "3", "3"])
+        self.google.destino.side_effect = lambda *_: next(versoes) if self.google.lote.await_count else "1"
+        self.assertEqual((await self.rodar())["estado"], "conferida")
         self.google.lote.assert_awaited_once()
 
     async def test_perda_da_resposta_final(self):
