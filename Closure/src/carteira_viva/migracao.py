@@ -12,7 +12,8 @@ BASE, PACOTE, COM_PORTE = "30/11", "04/12", "04/12 + Porte"
 COM_TIPOS = "04/12 + Porte + entidades"
 COM_TREINO = "04/12 + Porte + treinos"
 COM_TIPOS_TREINO = "04/12 + Porte + entidades + treinos"
-ATUAL = "04/12 + treinos extras"
+COM_EXTRAS = "04/12 + treinos extras"
+ATUAL = "04/12 + trilhas de Evocador"
 EXPANDIDA = "04/12 + quartetos antigos"
 INV = "Fichas de Invocações"
 PRINCIPAL = "Ficha Principal"
@@ -26,6 +27,8 @@ ASSINATURAS += [(INV, c + str(linha)) for vida, talisma in
                 (("H", "J"), ("AJ", "AL"), ("BL", "BN"), ("CN", "CP"))
                 for c, linha in ((vida, 37), (vida, 39), (talisma, 20), (vida, 42))]
 ASSINATURAS += [(PRINCIPAL, "Q89"), (LISTAS, "K2"), (LISTAS, "K31")]
+ASSINATURAS += [(INV, "L7"), (INV, "S7"), ("Ficha Amaldiçoada", "P62"),
+                (LISTAS, "IW2"), (LISTAS, "IX2"), (LISTAS, "IY2")]
 FOTO = json.loads(Path(__file__).with_name("edicoes_ficha.json").read_text(encoding="utf-8"))
 
 
@@ -189,12 +192,10 @@ class Plano:
 def valor_anterior(nome, a, versao, v):
     if versao == ATUAL:
         return False
-    recente = FOTO["anteriores_recentes"].get(nome, {}).get(a)
-    if recente is not None and recente == resumo(v):
-        return True
-    treino = FOTO["antes_dos_extras"].get(nome, {}).get(a)
-    if treino is not None and treino == resumo(v):
-        return True
+    for conjunto in ("anteriores_recentes", "antes_dos_extras", "antes_do_evocador"):
+        antigo = FOTO[conjunto].get(nome, {}).get(a)
+        if antigo is not None and antigo == resumo(v):
+            return True
     if versao != BASE and not (versao == PACOTE and (nome, a) == PORTE):
         return False
     anterior = FOTO["antes"].get(nome, {}).get(a)

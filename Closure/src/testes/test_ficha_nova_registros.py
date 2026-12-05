@@ -279,6 +279,18 @@ class Bonus(unittest.TestCase):
 
 
 class Configuracoes(unittest.TestCase):
+    def test_heranca_do_evocador_pede_revisao_da_trilha_sem_reprovar_a_entidade(self):
+        for base in ("Parceria", "Invocação Principal", "Múltiplas Invocações"):
+            escolhas = "1" if base == "Invocação Principal" else "0"
+            r = conferir({"caminho": "Evocador", "trilha": "Estudo",
+                          "trilha_propria.nome": "Estudo", "trilha_propria.caminho": "Evocador",
+                          "trilha_propria.base": base, "trilha_propria.visto": "TRUE",
+                          "invocador.ativas": "2 · 4 em combate" if base == "Múltiplas Invocações" else "2",
+                          "invocacao.1.trilha.escolhas": escolhas, "invocacao.1.trilha.limite": escolhas})
+            self.assertFalse(r.problemas)
+            self.assertIn("ok do mestre", ditos(r)["trilha"])
+            self.assertFalse(any("limite" in p.encontrado and "trilha" in p.encontrado for p in r.pendencias))
+
     def test_regras_diferentes_do_livro(self):
         d = ditos(conferir(), "Regra · ")
         self.assertEqual(d, {"Regra · deslocamento base": "a ficha usa 12, a referência é 9 (motivo: Campanha rápida)",
