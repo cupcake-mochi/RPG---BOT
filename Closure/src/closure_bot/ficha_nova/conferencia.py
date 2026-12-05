@@ -56,7 +56,8 @@ def conferir_nova(leitura: Leitura, ref: Referencias, regras: RegrasDaCampanha =
     for chave in ("aviso.pontos_disponiveis", "aviso.escolhas_de_pericia"):
         if v(chave) and (tipo := classificar_aviso(chave, v(chave))):
             if chave == "aviso.escolhas_de_pericia" and tipo == "nota" and str(v(chave)).startswith(
-                ("Revise o bônus", "Especialização extra", "Marque ", "Este Caminho", "Falta ", "Há mais marcos")
+                ("Revise o bônus", "Especialização extra", "Marque ", "Este Caminho", "Falta ", "Há mais marcos",
+                 "Sem Energia impede Sentir Energia")
             ):
                 tipo = "pendente"
             destino = {"erro": r.problemas, "pendente": r.pendencias, "nota": r.notas}[tipo]
@@ -132,6 +133,25 @@ def _slug(texto) -> str:
     return re.sub(r"[^a-z0-9]+", "_", texto).strip("_")
 
 
+def _especializacoes_ativas(f, nivel, bonus):
+    """Q78 e Q86 da Principal. No excesso, todas as linhas voltam ao bônus de treino."""
+    if nivel < 10:
+        return False
+
+    def v(chave):
+        return f[chave].valor if chave in f else None
+
+    corpo = sum(1 for chave, campo in f.items() if chave.startswith("marco_nivel.")
+                and chave.endswith(".escolha") and campo.valor == "Corpo"
+                and int(chave.split(".")[1]) <= nivel)
+    antiga = (v("origem") in ("Encarnado", "Encarnado · Sem Técnica")
+              and v("origem.marcante") == "Duas Vidas"
+              and "Especialidade Antiga" in (v("origem.menor_1"), v("origem.menor_2")))
+    usadas = sum(1 for chave, campo in f.items()
+                 if chave.startswith(("pericia.", "oficio.")) and chave.endswith(".especialista") and campo.valor)
+    return usadas <= corpo + int(antiga) + bonus.aplicar("Especialização extra", 0)
+
+
 def _treinos(f, ref, r, nivel, bonus) -> None:
     do_bonus = {f"{_slug(tipo)}.{_slug(nome)}": caixa for caixa in {*bonus.somas, *bonus.trocas} for tipo, _, nome in [caixa.partition(" · ")] if nome}
     maestria = ref.magia.maestria[nivel] if ref.magia else None
@@ -142,6 +162,7 @@ def _treinos(f, ref, r, nivel, bonus) -> None:
         r.pendencias.append(Problema("testes", "maestria", str(maestria), str(f["maestria"].valor), "geral--pericias"))
     tr = 0
     divergentes = []
+    ativas = _especializacoes_ativas(f, nivel, bonus)
     for base in sorted({k.rpartition(".")[0] for k in f if re.fullmatch(r"(?:pericia|oficio|tr)\.[a-z_]+\.bonus", k)}):
         pecas = {p: f[f"{base}.{p}"].valor for p in ("treino", "especialista", "atributo", "ajuste", "bonus") if f"{base}.{p}" in f}
         if not {"treino", "atributo", "bonus"} <= pecas.keys():
@@ -158,7 +179,7 @@ def _treinos(f, ref, r, nivel, bonus) -> None:
             continue
         esperado = total.valor + (pecas.get("ajuste") or 0)
         if pecas["treino"]:
-            esperado += maestria + (maestria // 2 if pecas.get("especialista") else 0)
+            esperado += maestria + (maestria // 2 if ativas and pecas.get("especialista") else 0)
         if base in do_bonus:
             esperado = bonus.aplicar(do_bonus[base], esperado)
             if esperado is None:

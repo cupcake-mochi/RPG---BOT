@@ -4,6 +4,7 @@ from dataclasses import dataclass, field
 import hashlib
 import json
 from pathlib import Path
+import re
 
 from closure_bot.ficha_nova.leitor import mapa, posicao
 from .segredos import ErroCarteira
@@ -13,7 +14,8 @@ COM_TIPOS = "04/12 + Porte + entidades"
 COM_TREINO = "04/12 + Porte + treinos"
 COM_TIPOS_TREINO = "04/12 + Porte + entidades + treinos"
 COM_EXTRAS = "04/12 + treinos extras"
-ATUAL = "04/12 + trilhas de Evocador"
+COM_EVOCADOR = "04/12 + trilhas de Evocador"
+ATUAL = "04/12 + revisão de uso"
 EXPANDIDA = "04/12 + quartetos antigos"
 INV = "Fichas de Invocações"
 PRINCIPAL = "Ficha Principal"
@@ -29,6 +31,11 @@ ASSINATURAS += [(INV, c + str(linha)) for vida, talisma in
 ASSINATURAS += [(PRINCIPAL, "Q89"), (LISTAS, "K2"), (LISTAS, "K31")]
 ASSINATURAS += [(INV, "L7"), (INV, "S7"), ("Ficha Amaldiçoada", "P62"),
                 (LISTAS, "IW2"), (LISTAS, "IX2"), (LISTAS, "IY2")]
+ASSINATURAS += [(PRINCIPAL, "AF26"), (PRINCIPAL, "BO8"), (PRINCIPAL, "BQ29"),
+                ("Ficha Amaldiçoada", "C149"), ("Acervo pessoal", "BD65"),
+                (INV, "AB44"), (INV, "J16"), (INV, "X14"),
+                (LISTAS, "W2"), (LISTAS, "IT2"), (LISTAS, "IV2")]
+HISTORICO = ("anteriores_recentes", "antes_dos_extras", "antes_do_evocador", "antes_da_revisao")
 FOTO = json.loads(Path(__file__).with_name("edicoes_ficha.json").read_text(encoding="utf-8"))
 
 
@@ -112,6 +119,11 @@ def fora_do_menu(c):
     regra = c.get("dataValidation", {}).get("condition", {})
     if regra.get("type") == "ONE_OF_LIST":
         return str(next(iter(valor.values()))) not in {v.get("userEnteredValue") for v in regra.get("values", [])}
+    if regra.get("type") == "CUSTOM_FORMULA":
+        # Campos numéricos antigos aceitam texto na origem. Preservar e avisar, sem converter.
+        for item in regra.get("values", []):
+            if re.fullmatch(r"=OR\(ISBLANK\(([A-Z]+[0-9]+)\);ISNUMBER\(\1\)\)", item.get("userEnteredValue", "")):
+                return "numberValue" not in valor
     return False
 
 
@@ -126,7 +138,8 @@ def edicao(ficha):
             # Uma edição no primeiro quarteto não atualiza as cópias já expandidas.
             if versao == ATUAL and any(
                 posicao(a)[0] >= 220 and resumo(ficha[INV].valor(a)) == original
-                for a, original in FOTO["anteriores_recentes"][INV].items()
+                for conjunto in HISTORICO
+                for a, original in FOTO[conjunto].get(INV, {}).items()
             ):
                 return EXPANDIDA
             return versao
@@ -192,7 +205,7 @@ class Plano:
 def valor_anterior(nome, a, versao, v):
     if versao == ATUAL:
         return False
-    for conjunto in ("anteriores_recentes", "antes_dos_extras", "antes_do_evocador"):
+    for conjunto in HISTORICO:
         antigo = FOTO[conjunto].get(nome, {}).get(a)
         if antigo is not None and antigo == resumo(v):
             return True
@@ -251,7 +264,7 @@ def planejar(origem, destino):
                 for k in ("userEnteredValue", "textFormatRuns", "note", "bold", "italic"):
                     if k == "note" and a in FOTO["notas_anteriores"].get(nome, {}):
                         nota = src.get(k, "")
-                        if not nota or resumo(nota) == FOTO["notas_anteriores"][nome][a]:
+                        if not nota or resumo(nota) in FOTO["notas_anteriores"][nome][a]:
                             continue
                         if dst.get(k) and nota != dst[k]:
                             # Conserva a orientação atual e a anotação particular.

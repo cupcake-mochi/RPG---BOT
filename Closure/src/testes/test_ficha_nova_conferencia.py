@@ -28,6 +28,43 @@ def conferir(a):
 
 
 class Preenchida(unittest.TestCase):
+    def test_excesso_suspende_especializacoes_ate_receber_vaga_valida(self):
+        a = por(cheia(), "principal", "Y11", "TRUE")
+        por(a, "principal", "AF10", "5")
+        self.assertNotIn("pericia.atletismo:", str(conferir(a).nao_conferido))
+        for k, v in {"C16": "TRUE", "D16": "Especialização extra", "G16": "somar", "I16": "1",
+                     "L16": "Item", "N16": "Medalha"}.items():
+            por(a, "configuracoes", k, v)
+        por(a, "principal", "AF10", "6")
+        self.assertNotIn("pericia.atletismo:", str(conferir(a).nao_conferido))
+        por(a, "configuracoes", "N16", "")
+        self.assertIn("pericia.atletismo:", str(conferir(a).nao_conferido))
+        por(a, "principal", "AH6", "Encarnado")
+        por(a, "pessoal", "C60", "Duas Vidas")
+        por(a, "pessoal", "C106", "Especialidade Antiga")
+        self.assertNotIn("pericia.atletismo:", str(conferir(a).nao_conferido))
+
+    def test_atributo_ausente_afeta_so_a_rolagem(self):
+        r = de_abas(por(cheia(), "principal", "CB29", "Escolha atributo"))
+        self.assertFalse(r.recusados)
+        self.assertEqual(set(r.invalidos), {"corpo_a_corpo"})
+        self.assertIn("a_distancia", r.ficha)
+
+    def test_sentir_energia_indisponivel_preserva_a_escolha_para_revisao(self):
+        a = por(cheia(), "principal", "AF26", "—")
+        bonus = "pericia.sentir_energia.bonus"
+        self.assertIn(bonus, de_abas(a).invalidos)
+        por(a, "principal", "AH6", "Restrição Celestial · Sem Energia")
+        por(a, "principal", "M26", "TRUE")
+        aviso = "Sem Energia impede Sentir Energia. Desmarque Treinado e Especialista."
+        por(a, "principal", "C34", aviso)
+        r = de_abas(a)
+        self.assertFalse(r.invalidos)
+        self.assertEqual(r.ficha[bonus].valor, "")
+        self.assertEqual(r.ficha["pericia.sentir_energia.treino"].valor, 1)
+        conferida = conferir_nova(r, REF)
+        self.assertIn(aviso, str(conferida.pendencias + conferida.problemas))
+
     def test_valores_digitados_na_copia(self):
         r = de_abas(cheia())
         self.assertEqual((r.recusados, r.invalidos, r.erros_da_ficha), ({}, {}, {}))

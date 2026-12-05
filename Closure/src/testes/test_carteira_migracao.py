@@ -42,15 +42,21 @@ class Plano(TestCase):
         v, n = self.velha, self.modelo
         por(v, "Configurações", "I50", numberValue=10)
         por(v, "Configurações", "N50", stringValue="Conforme a mesa")
+        treino = {"C16": {"boolValue": True}, "D16": {"stringValue": "Especialização extra"},
+                  "G16": {"stringValue": "somar"}, "I16": {"numberValue": 1},
+                  "L16": {"stringValue": "Item"}, "N16": {"stringValue": "Medalha"}}
+        for celula, valor in treino.items():
+            por(v, "Configurações", celula, **valor)
         n[mg.PRINCIPAL].celulas["AA36"] = {"note": "Nova regra"}
         v[mg.PRINCIPAL].celulas["AA36"] = {"note": "Regra anterior"}
-        mg.FOTO["notas_anteriores"][mg.PRINCIPAL]["AA36"] = mg.resumo("Regra anterior")
+        mg.FOTO["notas_anteriores"][mg.PRINCIPAL]["AA36"] = [mg.resumo("Regra anterior")]
         n[mg.PRINCIPAL].celulas["C34"] = {"note": "Orientação nova"}
         v[mg.PRINCIPAL].celulas["C34"] = {"note": "Recordação"}
         plano = mg.planejar(v, n)
         self.assertFalse(plano.revisar)
         self.assertEqual(n["Configurações"].valor("I50"), {"numberValue": 10})
         self.assertEqual(n["Configurações"].valor("N50"), {"stringValue": "Conforme a mesa"})
+        self.assertEqual({c: n["Configurações"].valor(c) for c in treino}, treino)
         self.assertEqual(n[mg.PRINCIPAL].celulas["AA36"]["note"], "Nova regra")
         self.assertEqual(n[mg.PRINCIPAL].celulas["C34"]["note"], "Orientação nova\n\nRecordação")
 
@@ -75,6 +81,45 @@ class Plano(TestCase):
         self.assertEqual(plano.revisar, [mg.INV+"!CN673"])
         self.assertEqual(n[mg.INV].valor("CL646"), {"stringValue": "Corvo"})
         self.assertEqual(mg.edicao(n), mg.ATUAL)
+
+    def test_expansao_anterior_conserva_talento_e_orientacao_atual(self):
+        n = self.modelo
+        del n[mg.INV].celulas["X221"]
+        for c in ("F", "AH", "BJ", "CL"):
+            por(n, mg.INV, c + "223", formulaValue='="Invocação"')
+        por(n, mg.INV, "AB237", formulaValue="=2")
+        n[mg.INV].celulas["L243"] = {"note": "Um lançamento por vez."}
+        v = deepcopy(n)
+        por(v, mg.INV, "AB237", formulaValue="=COUNTA(O349;X349;F378)")
+        por(v, mg.INV, "AC252", stringValue="Instinto")
+        v[mg.INV].celulas["L243"] = {"note": "Lembrete da mesa"}
+        self.assertEqual(mg.edicao(v), mg.EXPANDIDA)
+        plano = mg.planejar(v, n)
+        self.assertFalse(plano.revisar)
+        self.assertEqual(n[mg.INV].valor("AB237"), {"formulaValue": "=2"})
+        self.assertEqual(n[mg.INV].valor("AC252"), {"stringValue": "Instinto"})
+        self.assertEqual(n[mg.INV].celulas["L243"]["note"], "Um lançamento por vez.\n\nLembrete da mesa")
+        self.assertEqual(mg.edicao(n), mg.ATUAL)
+
+    def test_preserva_texto_em_campo_agora_numerico_e_avisa(self):
+        v, n = self.velha, self.modelo
+        por(v, mg.INV, "S26", stringValue="2 PE")
+        mg.planejar(v, n)
+        self.assertEqual(n[mg.INV].valor("S26"), {"stringValue": "2 PE"})
+        campo = {"dataValidation": {"condition": {
+            "type": "CUSTOM_FORMULA", "values": [{"userEnteredValue": "=OR(ISBLANK(S26);ISNUMBER(S26))"}]}}}
+        self.assertTrue(mg.fora_do_menu(dict(campo, userEnteredValue=n[mg.INV].valor("S26"))))
+        for valor in ({}, {"numberValue": 0}, {"numberValue": -1.5}, {"formulaValue": "=2"}):
+            self.assertFalse(mg.fora_do_menu(dict(campo, userEnteredValue=valor)))
+
+    def test_notas_padrao_de_duas_edicoes_nao_viram_anotacao_do_jogador(self):
+        nomes = ("Primeira orientação", "Orientação intermediária")
+        mg.FOTO["notas_anteriores"]["Configurações"]["D15"] = [mg.resumo(n) for n in nomes]
+        for antiga in nomes:
+            self.modelo["Configurações"].celulas["D15"] = {"note": "Atual"}
+            self.velha["Configurações"].celulas["D15"] = {"note": antiga}
+            mg.planejar(self.velha, self.modelo)
+            self.assertEqual(self.modelo["Configurações"].celulas["D15"]["note"], "Atual")
 
     def test_tipos_dados_ocultos_e_retrato(self):
         v, n = self.velha, self.modelo

@@ -161,6 +161,10 @@ def de_abas(abas: dict[str, list[list[str]]]) -> Leitura:
             continue
         onde = f"{m['abas'][c['aba']]['titulo']}!{c['celula']}"
         bruto = _celula(abas[c["aba"]], c["celula"])
+        if (bruto == "—" and c["chave"] == "pericia.sentir_energia.bonus"
+                and _celula(abas["principal"], "AH6") == "Restrição Celestial · Sem Energia"):
+            # A edição revisada indica uma perícia indisponível. M26 e Y26 continuam legíveis.
+            bruto = ""
         if bruto.upper() in ERROS:
             r.erros_da_ficha[c["chave"]] = f"{onde}: {bruto}"
             continue
