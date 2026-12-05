@@ -4,11 +4,31 @@ import sys
 import warnings
 
 
+def limitar_processo():
+    memoria = 256 * 1024 * 1024
+    if sys.platform != 'win32':
+        import resource
+        resource.setrlimit(resource.RLIMIT_AS, (memoria, memoria))
+        resource.setrlimit(resource.RLIMIT_CPU,(3,3))
+        return None
+
+    import win32api
+    import win32job
+    job = win32job.CreateJobObject(None, '')
+    tipo = win32job.JobObjectExtendedLimitInformation
+    limites = win32job.QueryInformationJobObject(job, tipo)
+    basicos = limites['BasicLimitInformation']
+    basicos['LimitFlags'] = win32job.JOB_OBJECT_LIMIT_PROCESS_MEMORY | win32job.JOB_OBJECT_LIMIT_PROCESS_TIME
+    basicos['PerProcessUserTimeLimit'] = 3 * 10_000_000  # unidades de 100 ns
+    limites['ProcessMemoryLimit'] = memoria
+    win32job.SetInformationJobObject(job, tipo, limites)
+    win32job.AssignProcessToJobObject(job, win32api.GetCurrentProcess())
+    return job
+
+
 def main():
     try:
-        import resource
-        resource.setrlimit(resource.RLIMIT_AS,(256*1024*1024,256*1024*1024))
-        resource.setrlimit(resource.RLIMIT_CPU,(3,3))
+        _job = limitar_processo()  # manter o handle aberto durante a conversão
         from PIL import Image,ImageOps
         Image.MAX_IMAGE_PIXELS=4_000_000
         warnings.simplefilter('error',Image.DecompressionBombWarning)
