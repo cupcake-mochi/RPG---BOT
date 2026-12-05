@@ -204,6 +204,17 @@ class Recusa(unittest.TestCase):
 
 
 class Invocacoes(unittest.TestCase):
+    def test_aviso_no_titulo_preserva_numero_e_bloco(self):
+        a = abas()
+        por(a, "invocacoes", "O134", "Escolha da trilha 1 · ⚠ chega no nível 8 dela")
+        por(a, "invocacoes", "X134", "Escolha da trilha 2 · ⚠ só na invocação principal")
+        por(a, "invocacoes", "F163", "Escolha da trilha 3 · ⚠ chega no nível 24 dela")
+        self.assertFalse(de_abas(a).recusados)
+        for falso in ("Escolha da trilha 3 · ⚠ só na invocação principal",
+                      "Escolha da trilha 2 · ⚠ chega no nível 8 dela", "Escolha da trilha 21"):
+            por(a, "invocacoes", "X134", falso)
+            self.assertIn("invocação 01", de_abas(a).recusados)
+
     def test_as_que_a_ficha_nao_criou_nao_sao_erro_nem_dado(self):
         r = de_abas(abas())
         self.assertEqual(r.nao_criados, NAO_CRIADOS)

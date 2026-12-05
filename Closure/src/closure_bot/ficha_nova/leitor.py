@@ -54,6 +54,10 @@ def _anda(celula: str, dl: int, dc: int) -> str:
 
 def _vale(achado: str, rotulo: str) -> bool:
     """Rótulo com * no fim vale pelo começo (a ficha completa o texto com nome ou aviso)."""
+    if rotulo in ("Escolha da trilha 1", "Escolha da trilha 2", "Escolha da trilha 3"):
+        nivel = 8 * int(rotulo[-1])
+        return achado in (rotulo, f"{rotulo} · ⚠ chega no nível {nivel} dela",
+                          f"{rotulo} · ⚠ só na invocação principal")
     return achado.startswith(rotulo[:-1]) if rotulo.endswith("*") else achado == rotulo
 
 

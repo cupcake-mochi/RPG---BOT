@@ -278,6 +278,10 @@ def _avisos_da_ficha(f, r) -> None:
         escolhas, limite = v(base + "trilha.escolhas"), v(base + "trilha.limite")
         if isinstance(escolhas, int) and isinstance(limite, int) and escolhas > limite:
             diz(base + "trilha", f"{escolhas} escolhas da trilha, limite {limite}", True)
+        elif isinstance(limite, int):
+            for slot in range(1, 4):
+                if slot > limite and v(f"{base}ext.{slot}.nome"):
+                    diz(base + "trilha", f"Escolha da trilha {slot} ainda não liberada", True)
     contagem["invocação(ões)"] = invocacoes
     feitas = ", ".join(f"{q} {nome}" for nome, q in contagem.items() if q)
     if feitas:

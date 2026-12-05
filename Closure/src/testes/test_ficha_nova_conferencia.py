@@ -80,6 +80,14 @@ class Preenchida(unittest.TestCase):
             self.assertIn(f"Invocação 01 (Rex) · {campo}", [p.campo for p in r.pendencias], celula)
             self.assertEqual(r.problemas, [], celula)
 
+    def test_escolha_fora_da_faixa_mesmo_com_total_permitido(self):
+        a = cheia()
+        for cel, valor in (("AB25", "1"), ("AB26", "1"), ("X137", "Exemplo"),
+                           ("X134", "Escolha da trilha 2 · ⚠ chega no nível 16 dela")):
+            por(a, "invocacoes", cel, valor)
+        r = conferir(a)
+        self.assertIn("Escolha da trilha 2 ainda não liberada", [p.encontrado for p in r.pendencias])
+
     def test_cartao_sem_nome_e_aviso_leve(self):
         r = conferir(por(por(cheia(), "amaldicoada", "Q134", "Dê um nome"), "amaldicoada", "C152", "1 Melhoria sem peso"))
         self.assertIn(("Feitiço 03", "Dê um nome"), [(p.campo, p.encontrado) for p in r.pendencias])
