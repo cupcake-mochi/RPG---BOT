@@ -23,6 +23,7 @@ def modelos():
     por(modelo, mg.PRINCIPAL, "AF11", formulaValue="=2")
     por(modelo, mg.PRINCIPAL, "AF12", formulaValue="=3")
     velha = deepcopy(modelo)
+    del velha[mg.AJUSTES]
     por(velha, mg.PRINCIPAL, "AF11", formulaValue="=1")
     foto = deepcopy(mg.FOTO)
     for n, aba in modelo.items():
@@ -37,6 +38,43 @@ class Plano(TestCase):
     def setUp(self):
         self.velha, self.modelo, foto = modelos()
         self.enterContext(patch.object(mg, "FOTO", foto))
+
+    def test_historico_novo_e_aba_particular(self):
+        self.velha["Diário"] = mg.Aba(203, (10, 2), {}, {})
+        por(self.velha, "Diário", "A1", stringValue="Recordação")
+        plano = mg.planejar(self.velha, self.modelo)
+        self.assertEqual(plano.proprias, ["Diário"])
+        self.assertIn(mg.AJUSTES, self.modelo)
+        self.assertEqual(self.modelo["Diário"].valor("A1"), {"stringValue": "Recordação"})
+
+    def test_conflito_de_nome_ou_id_na_origem_nao_altera_o_destino(self):
+        original = deepcopy(self.modelo)
+        gid = mg.FOTO["abas"][mg.AJUSTES]["id"]
+        for nome, ident in [(mg.AJUSTES, gid), (mg.AJUSTES, 200), (mg.AJUSTES.lower(), 200), ("Diário", gid)]:
+            v = deepcopy(self.velha)
+            v[nome] = mg.Aba(ident, (40, 9), {}, {})
+            with self.assertRaises(mg.Incompativel):
+                mg.planejar(v, self.modelo)
+            self.assertEqual(self.modelo, original)
+
+    def test_preserva_o_historico_existente_e_recusa_formula_ou_estrutura_alterada(self):
+        v = deepcopy(self.modelo)
+        por(v, mg.AJUSTES, "A6", stringValue="05/12/2026")
+        por(v, mg.AJUSTES, "I35", stringValue="=anotação literal")
+        self.assertEqual(mg.edicao(v), mg.ATUAL)
+        with self.assertRaises(mg.Incompativel):
+            mg.conferir_modelo(v)  # O destino de fábrica precisa estar vazio.
+        self.assertFalse(mg.planejar(v, self.modelo).revisar)
+        self.assertEqual(v[mg.AJUSTES].valores(), self.modelo[mg.AJUSTES].valores())
+        for cel, valor in [("B7", {"formulaValue": "=1"}), ("B5", {"stringValue": "Outro"}),
+                            ("A36", {"numberValue": 1})]:
+            alterada = deepcopy(v)
+            por(alterada, mg.AJUSTES, cel, **valor)
+            with self.assertRaises(mg.Incompativel):
+                mg.edicao(alterada)
+        del v[mg.AJUSTES]
+        with self.assertRaises(mg.Incompativel):
+            mg.edicao(v)
 
     def test_campanha_e_notas_do_jogador_com_as_orientacoes_novas(self):
         v, n = self.velha, self.modelo

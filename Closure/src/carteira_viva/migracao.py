@@ -15,12 +15,14 @@ COM_TREINO = "04/12 + Porte + treinos"
 COM_TIPOS_TREINO = "04/12 + Porte + entidades + treinos"
 COM_EXTRAS = "04/12 + treinos extras"
 COM_EVOCADOR = "04/12 + trilhas de Evocador"
-ATUAL = "04/12 + revisão de uso"
+COM_REVISAO = "04/12 + revisão de uso"
+ATUAL = "05/12 + histórico de ajustes"
 EXPANDIDA = "04/12 + quartetos antigos"
 INV = "Fichas de Invocações"
 PRINCIPAL = "Ficha Principal"
 PESSOAL = "Ficha Pessoal"
 LISTAS = "Listas de Configurações"
+AJUSTES = "Histórico de ajustes"
 PORTE = ("Acervo pessoal", "CZ41")
 ASSINATURAS = [(PRINCIPAL, "AF11"), (PRINCIPAL, "BM10"), (LISTAS, "S2"),
                ("Listas da Ficha Amaldiçoada", "AK22"), PORTE, (PRINCIPAL, "C34")]
@@ -35,7 +37,8 @@ ASSINATURAS += [(PRINCIPAL, "AF26"), (PRINCIPAL, "BO8"), (PRINCIPAL, "BQ29"),
                 ("Ficha Amaldiçoada", "C149"), ("Acervo pessoal", "BD65"),
                 (INV, "AB44"), (INV, "J16"), (INV, "X14"),
                 (LISTAS, "W2"), (LISTAS, "IT2"), (LISTAS, "IV2")]
-HISTORICO = ("anteriores_recentes", "antes_dos_extras", "antes_do_evocador", "antes_da_revisao")
+ASSINATURAS += [("Configurações", "C14"), ("Configurações", "I13")]
+HISTORICO = ("anteriores_recentes", "antes_dos_extras", "antes_do_evocador", "antes_da_revisao", "antes_dos_ajustes")
 FOTO = json.loads(Path(__file__).with_name("edicoes_ficha.json").read_text(encoding="utf-8"))
 
 
@@ -127,14 +130,48 @@ def fora_do_menu(c):
     return False
 
 
+def linha_de_ajuste(a):
+    i, j = posicao(a)
+    return 5 <= i < 35 and 0 <= j < 9
+
+
+def conferir_historico(ficha, versao):
+    ref = FOTO["abas"][AJUSTES]
+    for nome, aba in ficha.items():
+        if nome != AJUSTES and (aba.gid == ref["id"] or nome.casefold() == AJUSTES.casefold()):
+            raise Incompativel(nome)
+    historico = ficha.get(AJUSTES)
+    if versao != ATUAL:
+        # Nas edições de 18 abas este nome pode ser uma criação particular.
+        if historico is not None:
+            raise Incompativel(AJUSTES)
+        return
+    if historico is None:
+        raise Incompativel(AJUSTES)
+    fixos = {}
+    for a, c in historico.celulas.items():
+        if "userEnteredValue" not in c:
+            continue
+        v = c["userEnteredValue"]
+        if not v or "formulaValue" in v:
+            raise Incompativel(f"{AJUSTES}!{a}")
+        if not linha_de_ajuste(a):
+            fixos[a] = v
+    if resumo(fixos) != ref["valores"]:
+        raise Incompativel(AJUSTES)
+
+
 def edicao(ficha):
     for nome, ref in FOTO["abas"].items():
         aba = ficha.get(nome)
+        if nome == AJUSTES and aba is None:
+            continue
         if aba is None or list(aba.tamanho) != ref["tamanho"] or aba.gid != ref["id"]:
             raise Incompativel(nome)
     assinaturas = [resumo(ficha[n].valor(a)) for n, a in ASSINATURAS]
     for versao, esperadas in FOTO["edicoes"].items():
         if esperadas == assinaturas:
+            conferir_historico(ficha, versao)
             # Uma edição no primeiro quarteto não atualiza as cópias já expandidas.
             if versao == ATUAL and any(
                 posicao(a)[0] >= 220 and resumo(ficha[INV].valor(a)) == original
@@ -245,7 +282,7 @@ def planejar(origem, destino):
             if src == dst:
                 continue
             v, padrao = src.get("userEnteredValue"), dst.get("userEnteredValue")
-            edita = nome in abertas or (nome, a) == (LISTAS, "IZ2")
+            edita = nome in abertas or (nome, a) == (LISTAS, "IZ2") or (nome == AJUSTES and linha_de_ajuste(a))
             retrato = (nome, a) == (PRINCIPAL, "AJ9")
             proteger = not retrato and (not edita or (nome, a) in rotulos or padrao and "formulaValue" in padrao)
             mudou = v != padrao
