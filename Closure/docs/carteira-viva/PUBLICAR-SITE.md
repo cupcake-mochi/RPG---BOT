@@ -35,6 +35,17 @@ motor carregado usa uns 60 MB; o bot ficou em uns 150 MB no dia todo.
 Servidores liberados em `CARTEIRA_GUILDS`: o servidor principal (`GUILD_ID` do
 bot) e o servidor que tem campanha cadastrada no `ficha-campanhas.json`.
 
+### Migração da ficha no Era (06/12/2026)
+
+- Na Discloud, a variável `CARTEIRA_MIGRACAO_GUILDS` do site contém somente
+  `1361766037405564988`. Isso libera cadastro e leitura da ficha atual no Era e
+  permite ao dono do cartão preparar, conferir e confirmar a migração.
+- Use somente IDs já presentes em `CARTEIRA_GUILDS`. Para suspender a migração,
+  remova o ID da variável e faça o rebuild do site. Se já houver jogadores com
+  fichas migradas, preserve a leitura da ficha nova ao alterar a liberação.
+- O teste em produção migrou uma ficha antiga de nível 10 e confirmou o novo
+  link, a leitura, a análise no site e a análise privada no Discord.
+
 ### Criar ficha vazia, liberada pra todos (24/11/2026)
 
 - `/personagem criar` (PR #140) foi testado em 24/11 pelo Mizuki e por um jogador convidado, os dois com sucesso.

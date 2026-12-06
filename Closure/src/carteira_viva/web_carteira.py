@@ -83,7 +83,7 @@ async def estado(request):
     m=await identidade(request)
     s['nome']=m.nome
     s['preencher']=request.app[CFG].pode_preencher(m.usuario)
-    s['migrar']=request.app[CFG].pode_atualizar(m.usuario)
+    s['migrar']=request.app[CFG].pode_atualizar(m.usuario, m.servidor)
     s['idioma']=await request.app[DADOS].chamar('cadastro.idioma_carteira',m)
     s['modelos']=await request.app[DADOS].chamar('cadastro.modelos',m)
     return await finalizar(request,m,s)
@@ -218,7 +218,7 @@ async def retorno_modelo(request, state):
     d = await banco(request, "consumir_modelo", sid(request), state)
     cfg, p = request.app[CFG], request.app[PROVEDORES]
     gid, pid, uid = d["servidor"], d["personagem"], d["usuario"]
-    if gid not in cfg.servidores or not cfg.pode_atualizar(uid):
+    if gid not in cfg.servidores or not cfg.pode_atualizar(uid, gid):
         raise AcessoNegado("Atualização indisponível.")
     destino = cfg.origem + f"/carteira/{gid}/{pid}"
     if "error" in request.query or not request.query.get("code"):
@@ -277,7 +277,7 @@ async def migrar(request):
     from .migracao_servico import migrar as preparar
     m = await identidade(request, mutacao=True)
     _, pid = contexto(request)
-    if not request.app[CFG].pode_atualizar(m.usuario):
+    if not request.app[CFG].pode_atualizar(m.usuario, m.servidor):
         raise AcessoNegado("Atualização indisponível.")
     d = await corpo(request)
     if d == {"seletor": True}:

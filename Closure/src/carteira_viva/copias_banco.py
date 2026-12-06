@@ -63,7 +63,7 @@ class Copias:
         """Adaptador interno. Não aceitar esses dados de uma rota pública de criação."""
         self._membro(membro)
         from .modelos import CICLO_2026
-        if modelo == CICLO_2026 and not self.pode_ficha_nova(membro.usuario):
+        if modelo == CICLO_2026 and not self.pode_ficha_nova(membro.usuario, membro.servidor):
             raise AcessoNegado("A ficha nova ainda não foi liberada para esta conta.")
         if not isinstance(pedido, str) or not 1 <= len(pedido.strip()) <= 200:
             raise ErroCarteira('Identificação de pedido inválida.')
@@ -110,7 +110,7 @@ class Copias:
         c = self._conexao_do_dono(membro, ref.conexao)
         d = self.cifra.abrir(self._ctx_copia(row), row['conteudo'])
         from .modelos import CICLO_2026
-        if d['modelo'] == CICLO_2026 and not self.pode_ficha_nova(membro.usuario):
+        if d['modelo'] == CICLO_2026 and not self.pode_ficha_nova(membro.usuario, membro.servidor):
             raise AcessoNegado("A ficha nova ainda não foi liberada para esta conta.")
         if type(d.get('protocolo_copia', 1)) is not int or d.get('protocolo_copia', 1) not in (1, 2):
             raise Conflito('Protocolo de cópia não suportado. Não continue esta operação.')

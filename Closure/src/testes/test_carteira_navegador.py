@@ -63,6 +63,25 @@ class NavegadorTeste(unittest.IsolatedAsyncioTestCase):
                 self.assertTrue(retorno.headers["Location"].endswith(self.pid + "?modelo=ok"))
                 self.assertEqual(versao.call_args.args[1], ID_CICLO_2026)
 
+    async def test_migracao_liberada_por_servidor_e_nao_global(self):
+        from carteira_viva.web import CFG
+        cfg = replace(self.cfg, migracao_servidores=frozenset({"111"}))
+        self.assertTrue(cfg.pode_ficha_nova("222", "111"))
+        self.assertFalse(cfg.pode_ficha_nova("222", "333"))
+        self.assertFalse(cfg.pode_criar("222"))
+        self.assertFalse(cfg.pode_preencher("222"))
+        await self.login()
+        with patch.dict(self.app, {CFG: cfg}):
+            state = await (await self.get("sessao")).json()
+            self.assertTrue(state["migrar"])
+            outra = await (await self.client.get("/api/carteira/333/sessao")).json()
+            self.assertFalse(outra["migrar"])
+            path = "personagens/" + self.pid + "/migrar"
+            self.assertEqual((await self.post(path, {"seletor": True})).status, 200)
+            r = await self.client.post("/api/carteira/333/" + path, json={"seletor": True},
+                headers={"Origin": self.cfg.origem, "X-CSRF-Token": self.state["csrf"]})
+            self.assertEqual(r.status, 403)
+
     async def aguardar_leitura(self,task):
         evento=asyncio.create_task(self.prov.entrou.wait())
         try:

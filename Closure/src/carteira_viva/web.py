@@ -291,7 +291,7 @@ async def validar_selecao(request, ticket, acao, acesso, arquivo):
     p = request.app[PROVEDORES]
     validar = p.validar_modelo if acao == "modelo" else p.validar_arquivo
     ctx = await request.app[DADOS].chamar("contexto", ticket)
-    if request.app[CFG].pode_ficha_nova(ctx["usuario"]):
+    if request.app[CFG].pode_ficha_nova(ctx["usuario"], ctx["servidor"]):
         return await validar(acesso, arquivo, nova=True)
     return await validar(acesso, arquivo)
 

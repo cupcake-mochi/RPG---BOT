@@ -30,6 +30,7 @@ class ConfigWeb:
     preencher: frozenset[str] = frozenset()
     ficha_nova: frozenset[str] = frozenset()
     atualizar: frozenset[str] = frozenset()
+    migracao_servidores: frozenset[str] = frozenset()
 
     def __post_init__(self):
         u = urlsplit(self.origem)
@@ -39,6 +40,8 @@ class ConfigWeb:
             raise ErroCarteira("Use uma origem HTTPS; HTTP só é permitido no loopback de desenvolvimento.")
         if len(self.servico_token) < 32 or not self.servidores:
             raise ErroCarteira("Configure segredo de serviço e servidores de teste permitidos.")
+        if not self.migracao_servidores <= self.servidores:
+            raise ErroCarteira("Autorize a migração apenas em servidores atendidos pela Carteira.")
         for valor in (self.discord_id, self.discord_secret, self.discord_bot_token,
                       self.google_id, self.google_secret, self.projeto_google, self.picker_key):
             if not isinstance(valor, str) or not valor.strip():
@@ -53,11 +56,13 @@ class ConfigWeb:
     def pode_preencher(self, usuario):
         return "todos" in self.preencher or usuario in self.preencher
 
-    def pode_ficha_nova(self, usuario):
-        return "todos" in self.ficha_nova or usuario in self.ficha_nova
+    def pode_ficha_nova(self, usuario, servidor=None):
+        return (str(servidor) in self.migracao_servidores
+                or "todos" in self.ficha_nova or usuario in self.ficha_nova)
 
-    def pode_atualizar(self, usuario):
-        return self.pode_ficha_nova(usuario) and usuario in self.atualizar and usuario != "todos"
+    def pode_atualizar(self, usuario, servidor=None):
+        return (str(servidor) in self.migracao_servidores
+                or (self.pode_ficha_nova(usuario) and usuario in self.atualizar and usuario != "todos"))
 
     @property
     def segura(self):
@@ -81,6 +86,8 @@ class ConfigWeb:
                    preencher=frozenset(x.strip() for x in os.getenv("CARTEIRA_PREENCHER", "").split(",") if x.strip()),
                    ficha_nova=frozenset(x.strip() for x in os.getenv("CARTEIRA_FICHA_NOVA", "").split(",") if x.strip()),
                    atualizar=frozenset(x.strip() for x in os.getenv("CARTEIRA_ATUALIZAR", "").split(",") if x.strip()),
+                   migracao_servidores=frozenset(x.strip() for x in
+                       os.getenv("CARTEIRA_MIGRACAO_GUILDS", "").split(",") if x.strip()),
                    desenvolvimento=os.getenv("CARTEIRA_DEV") == "1",
                    dados_livro=Path(os.environ["CARTEIRA_BOOK_DATA"]) if os.getenv("CARTEIRA_BOOK_DATA") else None,
                    campanhas=Path(os.environ["CARTEIRA_CAMPAIGNS_PATH"]) if os.getenv("CARTEIRA_CAMPAIGNS_PATH") else None)

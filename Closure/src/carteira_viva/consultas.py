@@ -171,7 +171,7 @@ class Consultas:
         m, chave = await self._contexto(servidor, usuario, personagem)
         d = await self._banco("detalhes", m, personagem)
         nova = d.get("contrato") == VERSAO
-        if nova and not self.provedores.cfg.pode_ficha_nova(usuario):
+        if nova and not self.provedores.cfg.pode_ficha_nova(usuario, servidor):
             raise ErroProvedor("ficha_nova")
         cache = d["leitura"]
         if (not forcar and cache and cache["fresca"] and cache["schema"] == SCHEMA):
@@ -264,7 +264,7 @@ class Consultas:
             raise ErroCarteira("A análise ainda não foi configurada neste serviço.")
         m, chave = await self._contexto(servidor, usuario, personagem)
         d = await self._banco("detalhes", m, personagem)
-        if d.get("contrato") == VERSAO and not self.provedores.cfg.pode_ficha_nova(usuario):
+        if d.get("contrato") == VERSAO and not self.provedores.cfg.pode_ficha_nova(usuario, servidor):
             raise ErroProvedor("ficha_nova")
         campanha = await asyncio.to_thread(self.motor.campanha, servidor)
         a = d["analise"]

@@ -46,9 +46,11 @@ def referencia_validada(previa):
 
 
 class Modelos:
-    def pode_ficha_nova(self, usuario):
+    def pode_ficha_nova(self, usuario, servidor=None):
         cfg = getattr(self, "config_web", None)
-        return cfg is not None and cfg.pode_ficha_nova(usuario)
+        if cfg is None:
+            return False
+        return cfg.pode_ficha_nova(usuario) if servidor is None else cfg.pode_ficha_nova(usuario, servidor)
 
     def _modelo(self, servidor):
         row = self.db.execute("SELECT * FROM modelos_servidor WHERE servidor=?", (servidor,)).fetchone()

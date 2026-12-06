@@ -237,7 +237,7 @@ class Anexos(IsolatedAsyncioTestCase):
 
 class Diario(Fixtures, TestCase):
     def test_candidata_exige_comparacao_do_mesmo_modelo_e_conteudo(self):
-        self.c.config_web = SimpleNamespace(pode_ficha_nova=lambda uid: uid == self.m.usuario)
+        self.c.config_web = SimpleNamespace(pode_ficha_nova=lambda uid, gid: uid == self.m.usuario)
         fonte = self.c.contexto_preencher(self.m, self.criar(arquivo="o"*25)["id"])
         ref = self.c.preparar_copia_modelo(self.m, conexao=fonte.conexao, modelo=svc.CICLO_2026, pedido="teste")
         self.c.fixar_versao_copia(self.m, ref, "7")
@@ -254,7 +254,7 @@ class Diario(Fixtures, TestCase):
         self.assertEqual(self.c.contexto_copia(self.m, ref)["versao_destino"], "2")
 
     def test_dono_cas_e_troca_de_fonte(self):
-        self.c.config_web = SimpleNamespace(pode_ficha_nova=lambda uid: uid == self.m.usuario)
+        self.c.config_web = SimpleNamespace(pode_ficha_nova=lambda uid, gid: uid == self.m.usuario)
         p = self.criar(arquivo="o"*25)
         fonte = self.c.contexto_preencher(self.m, p["id"])
         ref = self.c.preparar_copia_modelo(self.m, conexao=fonte.conexao, modelo=svc.CICLO_2026, pedido="um")
