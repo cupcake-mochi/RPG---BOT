@@ -32,8 +32,21 @@ class ConsultaDoLivro(unittest.TestCase):
             capitulos = {(b["capitulo"], b["capitulo_titulo"])
                          for ancora, b in self.livro.items() if ancora.startswith(prefixo)}
             self.assertEqual(capitulos, {(numero, titulo)})
-        self.fontes("No livro, como funciona Criar uma invocação?",
-                    ["construcao--entidades-criar", "construcao--entidades-aquisicao"])
+        texto, _ = self.fontes("No livro, como funciona Criar uma invocação?",
+                               ["construcao--entidades-criar", "construcao--entidades-aquisicao"])
+        self.assertIn("Capítulo 16 · Construir invocações", texto)
+
+    def test_indice_entrega_numero_e_titulo_dos_capitulos_de_invocacoes(self):
+        for pergunta in (
+            "Closure, no livro do Ciclo Maldito, em que capítulos ficam a construção e o uso de invocações?",
+            "Kal'tsit, na R76 do Ciclo Maldito, qual é a diferença entre os capítulos 16 e 17 sobre invocações?",
+        ):
+            with self.subTest(pergunta=pergunta):
+                texto, _ = self.fontes(pergunta, ["construcao--entidades-criar", "campo--inv-campo"])
+                self.assertIn("[Índice do livro]\nCapítulo 16 · Construir invocações\n"
+                              "Capítulo 17 · Invocações em campo", texto)
+        texto, _ = self.montar("O que você achou dos capítulos 16 e 17 da novela?")
+        self.assertNotIn("[Índice do livro]", texto)
 
     def test_reacao_fora_do_turno_traz_esclarecimento_r60_nas_duas_lores(self):
         for persona in ('kal', 'clo'):
