@@ -317,7 +317,7 @@ class Servico(IsolatedAsyncioTestCase):
         self.d = dict(origem=svc.ID_CICLO_2026, destino="c"*25, estado="identificada", versao_destino="1")
         self.fichas = {self.fonte.arquivo: velha, self.d["destino"]: modelo}
         self.google = SimpleNamespace(antes=AsyncMock(), destino=AsyncMock(return_value="1"),
-            fonte=AsyncMock(return_value=("2", ["Mestre"])),
+            fonte=AsyncMock(return_value=svc.MetadadosOrigem("2", "2026-12-05T12:00:00Z", ("Mestre",))),
             ler=AsyncMock(side_effect=lambda f: deepcopy(self.fichas[f])),
             lote=AsyncMock(side_effect=self.gravar))
         self.enterContext(patch.object(svc, "Google", return_value=self.google))
@@ -407,8 +407,6 @@ class Servico(IsolatedAsyncioTestCase):
             self.gravar(*args)
             raise TimeoutError
         self.google.lote.side_effect = perder
-        with self.assertRaises(TimeoutError):
-            await self.rodar()
         self.assertEqual((await self.rodar())["estado"], "conferida")
         self.google.lote.assert_awaited_once()
 
@@ -424,11 +422,47 @@ class Servico(IsolatedAsyncioTestCase):
 
     async def test_falha_antes_de_gravar_lote_bloqueia_confirmacao(self):
         self.google.lote.side_effect = TimeoutError
-        with self.assertRaises(TimeoutError):
-            await self.rodar()
+        with patch.object(svc.asyncio, "sleep", AsyncMock()):
+            self.assertEqual((await self.rodar())["estado"], "incompleta")
         self.assertEqual((await self.rodar(self.ref.operacao))["estado"], "incompleta")
         self.google.lote.assert_awaited_once()
         self.assertFalse(self.trocada)
+
+    async def test_drive_muda_a_versao_da_origem_depois_da_gravacao(self):
+        async def gravar(*args):
+            self.gravar(*args)
+            dado = self.google.fonte.return_value
+            self.google.fonte.return_value = svc.MetadadosOrigem("3", dado.modificado, dado.acessos)
+        self.google.lote.side_effect = gravar
+        r = await self.rodar()
+        self.assertEqual(r["estado"], "conferida")
+        self.assertEqual((await self.rodar(r["operacao"]))["estado"], "trocada")
+        self.google.lote.assert_awaited_once()
+
+    async def test_versao_nova_sem_horario_novo_ainda_exige_conteudo_identico(self):
+        async def gravar(*args):
+            self.gravar(*args)
+            dado = self.google.fonte.return_value
+            self.google.fonte.return_value = svc.MetadadosOrigem("3", dado.modificado, dado.acessos)
+            por(self.fichas[self.fonte.arquivo], mg.PRINCIPAL, "AO25", stringValue="Editado")
+        self.google.lote.side_effect = gravar
+        with self.assertRaisesRegex(Conflito, "conteúdo"):
+            await self.rodar()
+        self.assertEqual((await self.rodar(self.ref.operacao))["estado"], "incompleta")
+        self.assertFalse(self.trocada)
+        self.google.lote.assert_awaited_once()
+
+    async def test_mudanca_real_de_permissao_exige_nova_conferencia(self):
+        async def gravar(*args):
+            self.gravar(*args)
+            dado = self.google.fonte.return_value
+            self.google.fonte.return_value = svc.MetadadosOrigem(
+                "3", dado.modificado, dado.acessos, (("m", "user", "writer"),))
+        self.google.lote.side_effect = gravar
+        with self.assertRaisesRegex(Conflito, "origem mudou"):
+            await self.rodar()
+        self.assertFalse(self.trocada)
+        self.google.lote.assert_awaited_once()
 
     async def test_edicao_em_qualquer_ficha_impede_troca(self):
         await self.rodar()

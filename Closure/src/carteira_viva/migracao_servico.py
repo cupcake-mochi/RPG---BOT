@@ -1,5 +1,7 @@
 """Prepara e verifica uma cópia particular. A troca na Carteira é um segundo pedido."""
 import asyncio
+from dataclasses import dataclass
+import logging
 from urllib.parse import urlencode
 
 import httpx
@@ -9,7 +11,7 @@ from . import migracao as mg
 from .copias_banco import ReferenciaCopia, hash_texto
 from .copias_google import DRIVE, ID, observar
 from .modelos import CICLO_2026, ID_CICLO_2026
-from .provedores import ErroProvedor
+from .provedores import ErroProvedor, MODIFICADO
 from .segredos import AcessoNegado, Conflito, json_bytes
 
 SHEETS = "https://sheets.googleapis.com/v4/spreadsheets/"
@@ -17,6 +19,20 @@ CAMPOS = ("sheets(properties(sheetId,title,gridProperties(rowCount,columnCount))
           "data(startRow,startColumn,rowData(values(userEnteredValue,effectiveValue(errorValue),"
           "dataValidation(condition),note,textFormatRuns,"
           "userEnteredFormat(textFormat(bold,italic))))))")
+log = logging.getLogger(__name__)
+TENTATIVAS_LEITURA = 3
+
+
+@dataclass(frozen=True)
+class MetadadosOrigem:
+    versao: str
+    modificado: str | None
+    acessos: tuple[str, ...]
+    permissoes: tuple[tuple[str, str, str], ...] = ()
+
+    def mesma_modificacao(self, outra):
+        return (self.modificado is not None and self.modificado == outra.modificado
+                and self.acessos == outra.acessos and self.permissoes == outra.permissoes)
 
 
 class Google:
@@ -36,13 +52,18 @@ class Google:
     async def fonte(self, arquivo):
         await self.antes()
         meta = await self.p._json(DRIVE + "/" + arquivo + "?" + urlencode(dict(
-            fields="id,version,ownedByMe,trashed,permissions(type,role,displayName,deleted)")), self.token.acesso)
+            fields="id,version,modifiedTime,ownedByMe,trashed,permissions(id,type,role,displayName,deleted)")),
+            self.token.acesso)
         if (meta.get("id") != arquivo or meta.get("ownedByMe") is not True
                 or meta.get("trashed") is not False or not meta.get("version")):
             raise AcessoNegado("É preciso ser dono da ficha.")
-        acessos = [p.get("displayName") or p["type"] for p in meta.get("permissions", [])
-                   if not p.get("deleted") and p["role"] != "owner"]
-        return meta["version"], acessos
+        membros = [p for p in meta.get("permissions", []) if not p.get("deleted") and p["role"] != "owner"]
+        acessos = tuple(sorted(p.get("displayName") or p["type"] for p in membros))
+        permissoes = tuple(sorted((p.get("id", ""), p["type"], p["role"]) for p in membros))
+        modificado = meta.get("modifiedTime")
+        if not isinstance(modificado, str) or not MODIFICADO.fullmatch(modificado):
+            modificado = None
+        return MetadadosOrigem(meta["version"], modificado, acessos, permissoes)
 
     async def destino(self, ref, d):
         await self.antes()
@@ -50,7 +71,6 @@ class Google:
         return meta.versao
 
     async def sem_edicao(self, arquivo, versao):
-        from .provedores import MODIFICADO
         await self.antes()
         meta = await self.p._json(DRIVE + "/" + arquivo + "?" + urlencode(dict(
             fields="id,version,createdTime,modifiedTime")), self.token.acesso)
@@ -120,6 +140,22 @@ async def anexos(g, fonte, destino, origem, plano, validar):
         plano.pedidos.append({"deleteSheet": {"sheetId": gid}})
 
 
+async def ler_origem(google, arquivo, referencia, atual, assinatura=None):
+    """Reconcilia a versão só com modificação, acessos e conteúdo preservados."""
+    for _ in range(TENTATIVAS_LEITURA):
+        if atual != referencia and not referencia.mesma_modificacao(atual):
+            raise Conflito("A ficha de origem mudou.")
+        grade = await google.ler(arquivo)
+        depois = await google.fonte(arquivo)
+        if depois == atual:
+            if assinatura is not None and await asyncio.to_thread(mg.assinatura, grade) != assinatura:
+                raise Conflito("O conteúdo da ficha de origem mudou.")
+            return depois, grade
+        del grade
+        atual = depois
+    raise Conflito("A versão da ficha de origem ainda está mudando.")
+
+
 async def migrar(servico, membro, personagem, confirmar=None, *, sessao):
     b = servico._banco
     fonte = await b("contexto_preencher", membro, personagem)
@@ -140,8 +176,8 @@ async def migrar(servico, membro, personagem, confirmar=None, *, sessao):
     g = Google(servico, token, cred.conta, conferir)
     if fonte.arquivo == ID_CICLO_2026:
         raise AcessoNegado("Selecione sua ficha pessoal.")
-    versao, acessos = await g.fonte(fonte.arquivo)
-    origem = await g.ler(fonte.arquivo)
+    referencia = await g.fonte(fonte.arquivo)
+    referencia, origem = await ler_origem(g, fonte.arquivo, referencia, referencia)
     edicao = mg.edicao(origem)
     if edicao == mg.ATUAL:
         return {"estado": "atual"}
@@ -209,9 +245,16 @@ async def migrar(servico, membro, personagem, confirmar=None, *, sessao):
     if not destino or destino in (d["origem"], fonte.arquivo):
         raise Conflito("Destino inválido.")
 
+    assinatura = await asyncio.to_thread(mg.assinatura, origem)
+
     async def validar():
-        if (await g.fonte(fonte.arquivo))[0] != versao:
-            raise Conflito("A ficha de origem mudou.")
+        nonlocal referencia
+        observada = await g.fonte(fonte.arquivo)
+        if observada != referencia:
+            if not referencia.mesma_modificacao(observada):
+                raise Conflito("A ficha de origem mudou.")
+            referencia, _ = await ler_origem(g, fonte.arquivo, referencia, observada, assinatura)
+            log.warning("Migração retomada após avanço da versão da origem sem edição.")
         return await g.destino(ref, d)
 
     async def guardar(anterior, novo):
@@ -221,7 +264,7 @@ async def migrar(servico, membro, personagem, confirmar=None, *, sessao):
     dados = dict(arquivo=destino, anterior=fonte.arquivo)
     diario = d.get("migracao")
     atual = await validar()
-    assinatura = await asyncio.to_thread(mg.assinatura, origem)
+    resposta_incerta = False
     if diario is None:
         # Drive pode avançar a versão ao finalizar files.copy. Só retomar antes
         # do diário, com horário original, modelo vazio e versão estável na leitura.
@@ -266,24 +309,32 @@ async def migrar(servico, membro, personagem, confirmar=None, *, sessao):
         await guardar(inicio, diario)
         if await validar() != atual:
             raise Conflito("A cópia foi editada antes da gravação.")
-        await g.lote(destino, plano.pedidos)
+        try:
+            await g.lote(destino, plano.pedidos)
+        except (TimeoutError, ErroProvedor) as erro:
+            if isinstance(erro, ErroProvedor) and erro.codigo != "temporario":
+                raise
+            resposta_incerta = True
+            log.warning("Migração com resposta de gravação incerta. Conferindo a cópia.")
     # Se o POST final perdeu a resposta, só se relê. Nunca reenviar lotes ou copyTo.
     if diario["estado"] == "preparando" or diario["fonte"] != assinatura:
         return dict(estado="incompleta", **dados)
     atual = await validar()
-    for tentativa in range(2):
+    for tentativa in range(TENTATIVAS_LEITURA):
         lida = await g.ler(destino)
         corresponde = await asyncio.to_thread(mg.assinatura, lida) == diario["esperado"]
         depois = await validar()
         if depois == atual and corresponde:
             break
-        if tentativa or depois == atual:
+        if tentativa + 1 == TENTATIVAS_LEITURA or (depois == atual and not resposta_incerta):
             return dict(estado="incompleta", **dados)
         atual = depois
+        if resposta_incerta:
+            await asyncio.sleep(tentativa + 1)
         del lida
     if confirmar is None:
         alertas = [f"{nome}!{a}" for nome, s in lida.items() for a in s.alertas]
-        return dict(estado="conferida", operacao=ref.operacao, acessos=acessos, alertas=alertas,
+        return dict(estado="conferida", operacao=ref.operacao, acessos=list(referencia.acessos), alertas=alertas,
                     **dados, **diario["relatorio"])
     m = await servico._membro(membro.servidor, membro.usuario)
     await sessao()
