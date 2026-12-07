@@ -80,7 +80,7 @@ class PaginasFicha(discord.ui.View):
     async def on_timeout(self):
         async with self._troca:
             self.stop()
-            # A mensagem continua útil depois da navegação: volta ao resumo.
+            # A mensagem continua útil depois da navegação: volta à primeira página.
             self.indice = 0
             self._atualizar()
             for item in self.children:

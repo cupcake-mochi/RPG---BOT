@@ -138,6 +138,15 @@ class NavegadorTeste(unittest.IsolatedAsyncioTestCase):
         r=await self.post('personagens/'+self.pid+'/analisar',{'idioma':'en'});self.assertEqual(r.status,200,await r.text());a=await r.json();self.assertGreater(a['total'],0)
         self.assertNotIn('access_token',str(a));self.assertNotIn('csrf',a);self.assertNotIn('resultado',a)
         self.assertNotIn('controls for 10 min',a['rodape'])
+        self.assertEqual(a['titulo'],'How to read the analysis')
+        self.assertEqual(a['cor'],0x547D8C)
+        self.assertNotIn('Overall result',a['rodape'])
+        r=await self.post('personagens/'+self.pid+'/analise', {'pagina':1,'idioma':'en'})
+        self.assertEqual(r.status,200,await r.text())
+        b=await r.json()
+        self.assertEqual(b['pagina'],1)
+        self.assertIn('Overall result',b['rodape'])
+        self.assertNotEqual(b['cor'],a['cor'])
     async def test_navegar_na_analise_revalida_cargo_sem_google(self):
         await self.b('configurar',self.prov.pessoas['555'],revisores={'888'});await self.login('777')
         self.assertEqual((await self.post('personagens/'+self.pid+'/analisar')).status,200);n=self.prov.leituras

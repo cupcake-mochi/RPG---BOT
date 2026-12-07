@@ -25,10 +25,10 @@ import discord
 from discord import app_commands
 from discord.ext import commands
 
+from ..apresentacao import COR_INFORMATIVA
 from ..ficha_corretor import LIVRO, Problema, Referencias, Resultado, conferir
 from ..ficha_leitor import Campo, FichaIlegivel, de_link, de_xlsx, exportacao_pendente
 from ..ficha_nova import de_link_novo
-from ..ficha_nova.leitor import VERSAO
 from ..ficha_nova.conferencia import conferir_nova
 from ..ficha_paginacao import enviar_relatorio
 from ..ficha_r53 import escolher_leitura, rotulo_chave, transicoes
@@ -280,12 +280,47 @@ def _nome_grupo(grupo: str, ficha: dict[str, Campo]) -> str:
     return (grupo + (" — " + nome if nome else ""))[:220]
 
 
+def _abertura_analise(persona, *, en=False) -> discord.Embed:
+    if en:
+        titulo = "How to read the analysis"
+        descricao = ("The bot reads your sheet and checks what it can against the rules. Each report shows the values "
+                     "at the time of analysis. The sheet stays intact, and the GM makes the final decision.")
+        cores = ("**Green ✅ Checked and correct.** The values match in the checks performed.\n"
+                 "**Red ❌ Fix this.** A value differs from the expected result, or a choice is invalid.\n"
+                 "**Yellow ⚠️ Pending.** A choice, detail or approval is missing.\n"
+                 "**Yellow 👀 GM review.** Ask the GM to check the source of an adjustment or a custom rule.\n"
+                 "**Yellow ⏳ Manual check.** See the limits page for what still needs to be checked by hand.")
+        passos = ("Open page 2 to see your sheet’s results. Fix the relevant inputs, keep the formulas and "
+                  "wait for the sheet to recalculate. Then run the analysis again. No export is needed for "
+                  "the latest sheet. If you use an older XLSX file, download a fresh copy.")
+        rotulos = ("Colours and symbols", "What to do next")
+    else:
+        titulo = "Como ler a análise"
+        descricao = ("O bot lê a ficha e compara com as regras o que consegue conferir. Cada relatório mostra os dados "
+                     "no momento da análise. A ficha fica intacta e a decisão final é do mestre.")
+        cores = ("**Verde ✅ Conferido e certo.** Os valores bateram nas verificações feitas.\n"
+                 "**Vermelho ❌ Precisa corrigir.** Um valor diverge do esperado ou uma escolha é inválida.\n"
+                 "**Amarelo ⚠️ Pendência.** Falta uma escolha, informação ou aprovação.\n"
+                 "**Amarelo 👀 Pro mestre conferir.** Peça ao mestre para revisar a origem do ajuste ou a regra personalizada.\n"
+                 "**Amarelo ⏳ Conferência manual.** Veja nos limites da análise o que ainda precisa ser revisado à mão.")
+        passos = ("Abra a página 2 para ver o resultado da sua ficha. Corrija os campos preenchidos, preserve as fórmulas "
+                  "e espere a planilha recalcular. Depois, analise de novo. A ficha nova dispensa exportação. "
+                  "Se você usa uma ficha antiga em XLSX, baixe o arquivo de novo.")
+        rotulos = ("Cores e símbolos", "O que fazer agora")
+    embed = discord.Embed(title=titulo, description=descricao, color=COR_INFORMATIVA)
+    embed.set_author(name=persona.nome, icon_url=persona.avatar_url or None)
+    embed.add_field(name=rotulos[0], value=cores, inline=False)
+    embed.add_field(name=rotulos[1], value=passos, inline=False)
+    return embed
+
+
 def paginas(resultado: Resultado, ficha: dict[str, Campo], persona, manifesto: dict | None = None) -> list[discord.Embed]:
-    """Resumo e páginas por assunto. Só apresenta o Resultado; não refaz nem altera contas."""
+    """Apresenta a legenda, o resultado e os detalhes por assunto."""
     if atual() == "en":
         from ..ficha_ingles import paginas as english_pages
         return english_pages(resultado, ficha, persona, manifesto)
-    saida: list[tuple[str, discord.Embed]] = []
+    abertura = _abertura_analise(persona)
+    saida: list[tuple[str, discord.Embed]] = [(abertura.title, abertura)]
 
     def adicionar(categoria, campos, *, estado="aprovada", estados_por_campo=None):
         atual = None
@@ -316,29 +351,8 @@ def paginas(resultado: Resultado, ficha: dict[str, Campo], persona, manifesto: d
     resumo.add_field(name="Resultado", value=f"**{titulo_estado}**\n"
                      + " · ".join((_quantidade(len(resultado.problemas), "erro"), _quantidade(len(resultado.pendencias), "pendência"),
                                     _quantidade(len(resultado.notas), "observação", "observações") + " para o mestre")), inline=False)
-    resumo.add_field(name="Como ler o resultado", value=
-                     "❌ **Erro:** a leitura encontrou uma divergência ou escolha inválida. Confira as entradas que geram o resultado; preserve as fórmulas.\n"
-                     "⚠️ **Pendência:** falta uma informação, escolha ou aprovação para concluir a conferência.\n"
-                     "👀 **Observação:** o mestre precisa conferir a origem e a validade do ajuste. Não significa erro confirmado.\n"
-                     "Depois de corrigir, espere a planilha calcular e envie uma nova análise. "
-                     + ("A ficha nova dispensa exportação. " if getattr(ficha.get("formato.versao"), "valor", "") == VERSAO
-                        else "Para XLSX, baixe um arquivo novo. ") +
-                     "Este painel não se atualiza sozinho.", inline=False)
     revisao = [("❌ Precisa corrigir", resultado.problemas), ("⚠️ Falta ou pede atenção", resultado.pendencias),
                ("👀 Pro mestre conferir", resultado.notas)]
-    for nome, problemas in revisao:
-        if problemas:
-            linhas, tamanho = [], 0
-            for p in problemas[:3]:
-                linha = _linha(p, ficha)
-                if tamanho + len(linha) > 600:
-                    break
-                linhas.append(linha)
-                tamanho += len(linha) + 3
-            valor = "\n".join("• " + l for l in linhas)
-            if len(linhas) < len(problemas):
-                valor += f"\n• Mais {len(problemas) - len(linhas)} na página Correções e revisão."
-            resumo.add_field(name=nome, value=valor, inline=False)
     pessoais, grupos, testes = [], OrderedDict(), OrderedDict()
     for linha in resultado.conferidos:
         numerico = re.fullmatch(r"(.+): bônus ([+-]\d+(?:\.\d+)?)", linha)
@@ -377,7 +391,6 @@ def paginas(resultado: Resultado, ficha: dict[str, Campo], persona, manifesto: d
                      "PE: pontos de energia · PV: pontos de vida · XP: pontos de experiência.", inline=False)
     resumo.add_field(name="Revisão do mestre", value="Use `GC:guia mestre` ou `/ficha mestre` para cruzar este painel com a revisão completa. "
                      "O guia orienta; a decisão continua com o mestre.", inline=False)
-    saida.append(("Resumo", resumo))
     campos_revisao = []
     for nome, problemas in revisao:
         if problemas:
@@ -386,6 +399,7 @@ def paginas(resultado: Resultado, ficha: dict[str, Campo], persona, manifesto: d
     # inclusive quando erros e pendências ocupam páginas diferentes.
     adicionar("Correções e revisão", campos_revisao, estado="pendente",
               estados_por_campo={"❌ Precisa corrigir": "reprovada"})
+    saida.append(("Resumo", resumo))
     adicionar("Personagem", _campos("Outros valores conferidos", extras))
     campos_testes = []
     for categoria, linhas in testes.items():
@@ -430,15 +444,20 @@ def paginas(resultado: Resultado, ficha: dict[str, Campo], persona, manifesto: d
     adicionar("Limites da análise", campos_limites, estado="pendente")
     visual = "pendente" if resultado.veredito=="aprovada" and (resultado.pendencias or resultado.nao_conferido or resultado.notas) else resultado.veredito
     for i, (categoria, embed) in enumerate(saida):
-        embed.set_footer(text=f"Página {i + 1} de {len(saida)} · {categoria} · Veredito geral: {visual} · regras do livro"
-                         + (" · controles por 10 min" if len(saida) > 1 else "")
-                         + " · o mestre pode recusar mesmo com tudo certo")
+        rodape = f"Página {i + 1} de {len(saida)} · {categoria}"
+        if i:
+            rodape += f" · Veredito geral: {visual} · regras do livro · o mestre pode recusar mesmo com tudo certo"
+        embed.set_footer(text=rodape + " · controles por 10 min")
     return [embed for _, embed in saida]
+
+
+def pagina_resumo(relatorio: list[discord.Embed]) -> discord.Embed:
+    return next(p for p in relatorio if p.footer.text.split(" · ")[1] in ("Resumo", "Summary"))
 
 
 def painel(resultado: Resultado, ficha: dict[str, Campo], persona, manifesto: dict | None = None) -> discord.Embed:
     """Compatibilidade para quem só precisa do resumo da análise."""
-    return paginas(resultado, ficha, persona, manifesto)[0]
+    return pagina_resumo(paginas(resultado, ficha, persona, manifesto))
 
 
 class Ficha(commands.Cog):
