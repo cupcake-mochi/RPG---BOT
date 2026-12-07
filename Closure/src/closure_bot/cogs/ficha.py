@@ -455,7 +455,7 @@ class Ficha(commands.Cog):
         leituras = 1
         nova = None
         try:
-            if link and arquivo is None and self._ficha_nova_ligada(usuario):
+            if link and arquivo is None and self._ficha_nova_ligada(usuario, servidor):
                 nova = await de_link_novo(link)
             if nova is not None:
                 ficha = nova.ficha
@@ -468,7 +468,7 @@ class Ficha(commands.Cog):
             else:
                 raise FichaIlegivel("mande o link da ficha aberta pra leitura ou o .xlsx anexo")
         except FichaIlegivel as erro:
-            if arquivo is not None and self._ficha_nova_ligada(usuario):
+            if arquivo is not None and self._ficha_nova_ligada(usuario, servidor):
                 return ("I couldn’t read this attachment. For the new sheet, submit a Google Sheets viewer link "
                         "or use `/character register` for private review. XLSX works with older templates only."
                         if atual() == "en" else
@@ -497,8 +497,8 @@ class Ficha(commands.Cog):
         persona = self.bot.personas[de_plantao(datetime.now(FUSO))]
         return paginas(resultado, ficha, persona, getattr(self.bot, "manifesto", None))
 
-    def _ficha_nova_ligada(self, usuario: int | None) -> bool:
-        return getattr(self.bot.config, "le_ficha_nova", lambda _: False)(usuario) is True
+    def _ficha_nova_ligada(self, usuario: int | None, servidor: int | None = None) -> bool:
+        return getattr(self.bot.config, "le_ficha_nova", lambda *_: False)(usuario, servidor) is True
 
     async def _ler_estavel(self, link: str) -> tuple[dict[str, Campo], int]:
         """Lê o link e, se algum cartão R53 estiver no meio de um salvamento, relê poucas vezes."""

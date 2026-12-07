@@ -13,7 +13,7 @@ class Comandos(unittest.IsolatedAsyncioTestCase):
     def setUp(self):
         from closure_bot.cogs.ficha import Ficha
         from closure_bot.cogs.guias import Guias
-        self.bot = NS(config=NS(dados=RAIZ / "dados", le_ficha_nova=lambda uid: uid == 1),
+        self.bot = NS(config=NS(dados=RAIZ / "dados", le_ficha_nova=lambda uid, guild=None: uid == 1),
                       personas={"closure": PERSONA, "kaltsit": PERSONA})
         self.cog = Ficha(self.bot)
         self.bot.get_cog = {"Ficha": self.cog, "Guias": Guias(self.bot)}.get
@@ -44,6 +44,27 @@ class Comandos(unittest.IsolatedAsyncioTestCase):
             self.assertIn(comando, texto)
             self.assertNotIn("ANALISE", texto)
         anexo.read.assert_not_awaited()
+
+    async def test_leitura_por_servidor_e_fallback_para_legado(self):
+        from closure_bot.config import carregar
+        era = 1361766037405564988
+        cfg = carregar(RAIZ / "nao-existe-teste.env", {"FICHA_NOVA_SERVIDORES": str(era)})
+        self.assertTrue(cfg.le_ficha_nova(987, era))
+        self.assertFalse(cfg.le_ficha_nova(987, 999))
+        self.bot.config = cfg
+        url = links.FICHA_CICLO_MALDITO_2026
+        with patch("closure_bot.cogs.ficha.de_link_novo", return_value=de_abas(abas())) as nova:
+            await self.cog.analisar_fonte(link=url, usuario=987, servidor=era)
+            nova.assert_awaited_once_with(url)
+        from closure_bot.ficha_leitor import FichaIlegivel
+        with (
+            patch("closure_bot.cogs.ficha.de_link_novo", return_value=None) as nova,
+            patch.object(self.cog, "_ler_estavel", side_effect=FichaIlegivel("legado de teste")) as legado,
+        ):
+            await self.cog.analisar_fonte(link=url, usuario=987, servidor=era)
+            await self.cog.analisar_fonte(link=url, usuario=987, servidor=999)
+            nova.assert_awaited_once_with(url)
+            self.assertEqual(legado.await_count, 2)
 
     async def test_guia_e_links_do_usuario(self):
         for idioma in ("pt-BR", "en"):

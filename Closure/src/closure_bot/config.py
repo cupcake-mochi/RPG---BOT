@@ -113,12 +113,13 @@ class Config:
     carteira_token: str = field(default="", repr=False)
     ficha_nova: frozenset[int] = frozenset()  # quem pode mandar a ficha nova (30/11/2026); vazio = desligado
     ficha_nova_todos: bool = False
+    ficha_nova_servidores: frozenset[int] = frozenset()
 
     def escuta(self, canal_id: int) -> bool:
         return not self.canais or canal_id in self.canais
 
-    def le_ficha_nova(self, usuario: int | None) -> bool:
-        return self.ficha_nova_todos or (usuario is not None and usuario in self.ficha_nova)
+    def le_ficha_nova(self, usuario: int | None, servidor: int | None = None) -> bool:
+        return self.ficha_nova_todos or servidor in self.ficha_nova_servidores or usuario in self.ficha_nova
 
     def usa_argon(self, canal_id: int) -> bool:
         """Seleção explícita por canal; nenhum texto do usuário ativa o modelo pago."""
@@ -155,6 +156,9 @@ def carregar(arquivo: Path | None = None, ambiente: dict[str, str] | None = None
     ficha_nova = valores.get("FICHA_NOVA", "").replace(" ", "").lower()
     if ficha_nova not in ("", "todos") and any(not c.isdigit() or int(c) <= 0 for c in ficha_nova.split(",")):
         raise ValueError("FICHA_NOVA deve ser vazio, todos ou IDs positivos separados por vírgula")
+    ficha_nova_servidores = valores.get("FICHA_NOVA_SERVIDORES", "").replace(" ", "")
+    if ficha_nova_servidores and any(not c.isdigit() or int(c) <= 0 for c in ficha_nova_servidores.split(",")):
+        raise ValueError("FICHA_NOVA_SERVIDORES deve conter IDs positivos separados por vírgula")
     limite = int(valores.get("ARGON_MAX_SAIDA") or 4096)
     if not 256 <= limite <= 32768:
         raise ValueError("ARGON_MAX_SAIDA deve ficar entre 256 e 32768")
@@ -192,4 +196,5 @@ def carregar(arquivo: Path | None = None, ambiente: dict[str, str] | None = None
         carteira_token=carteira_token,
         ficha_nova=frozenset(int(c) for c in ficha_nova.split(",") if c.isdigit()),
         ficha_nova_todos=ficha_nova == "todos",
+        ficha_nova_servidores=frozenset(int(c) for c in ficha_nova_servidores.split(",") if c),
     )
