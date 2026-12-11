@@ -137,13 +137,24 @@ class Orcamento(unittest.IsolatedAsyncioTestCase):
                 r.fechar()
 
     async def test_subteto_argon_reserva_concorrente(self):
+        # O subteto cabe uma reserva do Argon e não duas. Medido em vez de fixo: desde o fim da promoção
+        # (12/2026) uma reserva passou de US$ 0,06 e o subteto fixo travava a primeira chamada pra sempre.
+        reservas = []
+        async def espiar(url, *args):
+            if ARGON in url:
+                reservas.append(medidor._reservado_argon)
+            return BOA
+        medidor = Modelos([("vertex", FLASH)], {"vertex": "v"}, enviar=espiar, argon_teto_usd=1000)
+        await medidor.responder(ENTRADA, usar_argon=True)
+        uma = reservas[0]
+        self.assertGreater(uma, 0)
         entrou, terminar = asyncio.Event(), asyncio.Event()
         async def enviar(url, *args):
             if ARGON in url:
                 entrou.set()
                 await terminar.wait()
             return BOA
-        m = Modelos([("vertex", FLASH)], {"vertex": "v"}, enviar=enviar, argon_teto_usd=.06)
+        m = Modelos([("vertex", FLASH)], {"vertex": "v"}, enviar=enviar, argon_teto_usd=uma * 1.5)
         tarefa = asyncio.create_task(m.responder(ENTRADA, usar_argon=True))
         await entrou.wait()
         self.assertEqual((await m.responder(ENTRADA, usar_argon=True)).modelo, FLASH)
