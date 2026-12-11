@@ -332,7 +332,7 @@ class CamadaDoDiscord(unittest.IsolatedAsyncioTestCase):
         self.assertTrue({"personagem", "personagens", "character"} <= {c.name for c in self.bot.tree.get_commands()})
 
     async def test_comandos_registrados(self):
-        self.assertEqual({c.name for c in self.bot.tree.get_commands()}, {"ajuda", "atalho", "guia", "ficha", "livro", "ping", "status", "teste_webhook", "clima", "clima_canal", "clima_canal_desligar",
+        self.assertEqual({c.name for c in self.bot.tree.get_commands()}, {"ajuda", "atalho", "guia", "ficha", "ficha_pdf", "livro", "ping", "status", "teste_webhook", "clima", "clima_canal", "clima_canal_desligar",
                           "idioma", "language", "lnt", "cargo_admin",
                           "meus_dados", "meus_pronomes", "meu_fato", "esquecer_fato", "apagar_meus_dados", "responder_nsfw", "nsfw_canal"})
 
@@ -1131,7 +1131,10 @@ class CamadaDoDiscord(unittest.IsolatedAsyncioTestCase):
         m = _mensagem("GC:ficha", canal)
         m.attachments = [anexo]
         await atalho.on_message(m)
-        embed = canal.send.call_args.kwargs["embed"]
+        from closure_bot.cogs.ficha import pagina_resumo
+        enviado = canal.send.call_args.kwargs
+        self.assertEqual(enviado["embed"].title, "Como ler a análise")  # a legenda abre desde 07/12/2026
+        embed = pagina_resumo(enviado["view"].paginas)
         self.assertEqual(embed.title, "Ficha de Kaori")
         self.assertIn("Vida 23", {c.name: c.value for c in embed.fields}["✅ Conferido e certo"])
         sem_nada = _mensagem("GC:ficha", canal)
