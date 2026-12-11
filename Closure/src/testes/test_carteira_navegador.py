@@ -45,6 +45,43 @@ class NavegadorTeste(unittest.IsolatedAsyncioTestCase):
         self.state=await (await self.get('sessao')).json()
         self.assertEqual(self.state['usuario'],uid)
         return state
+    async def test_seletor_da_atualizacao_so_para_conta_e_modelo_autorizados(self):
+        from carteira_viva.modelos import ID_CICLO_2026
+        await self.login()
+        path = "personagens/" + self.pid + "/migrar"
+        self.assertEqual((await self.post(path, {"seletor": True})).status, 403)
+        with patch.object(type(self.cfg), "pode_atualizar", return_value=True):
+            self.assertEqual((await self.post(path, {"seletor": True}, csrf="incorreto")).status, 403)
+            r = await self.post(path, {"seletor": True})
+            self.assertEqual(r.status, 200, await r.text())
+            params = parse_qs(urlsplit((await r.json())["url"]).query)
+            self.assertEqual(params["file_ids"], [ID_CICLO_2026])
+            self.prov.conta = "ficticia"
+            with patch.object(self.prov, "versao_arquivo", return_value="1") as versao:
+                retorno = await self.client.get("/oauth/google/retorno", allow_redirects=False,
+                    params={"state": params["state"][0], "code": "teste"})
+                self.assertTrue(retorno.headers["Location"].endswith(self.pid + "?modelo=ok"))
+                self.assertEqual(versao.call_args.args[1], ID_CICLO_2026)
+
+    async def test_migracao_liberada_por_servidor_e_nao_global(self):
+        from carteira_viva.web import CFG
+        cfg = replace(self.cfg, migracao_servidores=frozenset({"111"}))
+        self.assertTrue(cfg.pode_ficha_nova("222", "111"))
+        self.assertFalse(cfg.pode_ficha_nova("222", "333"))
+        self.assertFalse(cfg.pode_criar("222"))
+        self.assertFalse(cfg.pode_preencher("222"))
+        await self.login()
+        with patch.dict(self.app, {CFG: cfg}):
+            state = await (await self.get("sessao")).json()
+            self.assertTrue(state["migrar"])
+            outra = await (await self.client.get("/api/carteira/333/sessao")).json()
+            self.assertFalse(outra["migrar"])
+            path = "personagens/" + self.pid + "/migrar"
+            self.assertEqual((await self.post(path, {"seletor": True})).status, 200)
+            r = await self.client.post("/api/carteira/333/" + path, json={"seletor": True},
+                headers={"Origin": self.cfg.origem, "X-CSRF-Token": self.state["csrf"]})
+            self.assertEqual(r.status, 403)
+
     async def aguardar_leitura(self,task):
         evento=asyncio.create_task(self.prov.entrou.wait())
         try:
@@ -101,6 +138,15 @@ class NavegadorTeste(unittest.IsolatedAsyncioTestCase):
         r=await self.post('personagens/'+self.pid+'/analisar',{'idioma':'en'});self.assertEqual(r.status,200,await r.text());a=await r.json();self.assertGreater(a['total'],0)
         self.assertNotIn('access_token',str(a));self.assertNotIn('csrf',a);self.assertNotIn('resultado',a)
         self.assertNotIn('controls for 10 min',a['rodape'])
+        self.assertEqual(a['titulo'],'How to read the analysis')
+        self.assertEqual(a['cor'],0x547D8C)
+        self.assertNotIn('Overall result',a['rodape'])
+        r=await self.post('personagens/'+self.pid+'/analise', {'pagina':1,'idioma':'en'})
+        self.assertEqual(r.status,200,await r.text())
+        b=await r.json()
+        self.assertEqual(b['pagina'],1)
+        self.assertIn('Overall result',b['rodape'])
+        self.assertNotEqual(b['cor'],a['cor'])
     async def test_navegar_na_analise_revalida_cargo_sem_google(self):
         await self.b('configurar',self.prov.pessoas['555'],revisores={'888'});await self.login('777')
         self.assertEqual((await self.post('personagens/'+self.pid+'/analisar')).status,200);n=self.prov.leituras

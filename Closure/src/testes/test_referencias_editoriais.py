@@ -39,6 +39,26 @@ class GuardasEditoriais(unittest.TestCase):
         self.alterar('origens--encarnado-beneficios', '**Corpo**', 'Corpo')
         self.assertEqual(Referencias.do_livro(self.dados), atual)
 
+    def test_ramos_e_treinos_r68_e_r76(self):
+        atual = Referencias.do_livro(self.dados)
+        for ancora, r68, r76, alterado in (
+            ('origens--origem-restricao', '**Sem Energia**', '**[Sem Energia](#origens--restricao-sem-energia).**',
+             '**[Sem Energia](#origens--restricao-corpo).**'),
+            ('origens--origem-restricao', '**Restrição corporal**', '**[Restrição corporal](#origens--restricao-corpo).**',
+             '**[Outro ramo](#origens--restricao-corpo).**'),
+            ('construcao--entidades-atributos', '**4 + metade da Inteligência**, arredondada para baixo',
+             'divida a **Inteligência dela por dois**, arredonde para baixo e **some 4**',
+             'divida a **Inteligência dela por dois**, arredonde para cima e **some 4**'),
+        ):
+            with self.subTest(regra=r68):
+                texto = next(b['texto'] for b in self.blocos if b['ancora'] == ancora)
+                antes, depois = (r68, r76) if r68 in texto else (r76, r68)
+                self.alterar(ancora, antes, depois)
+                self.assertEqual(Referencias.do_livro(self.dados), atual)
+                self.alterar(ancora, antes, alterado)
+                with self.assertRaisesRegex(ValueError, 'o livro mudou'):
+                    Referencias.do_livro(self.dados)
+
     def test_mudanca_no_requisito_ou_nome_ainda_bloqueia(self):
         for antes, depois in (
             ('sem precisar escolher **Corpo**', 'precisa escolher **Corpo**'),

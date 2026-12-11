@@ -17,6 +17,37 @@ PRONTO = bool(site_prompt.motores()) and (site_prompt.CACHE / "nucleo.js").exist
 
 @unittest.skipUnless(PRONTO, "sem motor ou página montada")
 class ConsultaDoLivro(unittest.TestCase):
+    def test_criacao_traz_o_link_da_ficha_do_pdf_r76(self):
+        texto, _ = self.fontes("No livro, como funciona Criar um personagem?", ["ab--ab-criacao"])
+        urls = re.findall(r"https://docs\.google\.com/spreadsheets/[^\s)]+", texto)
+        self.assertEqual(urls, [
+            "https://docs.google.com/spreadsheets/d/10w6qrKJu2aIZy0eEzHZ-KZMLkMLWFHA_GdUGkRLcubI/edit"
+        ])
+
+    def test_invocacoes_seguem_a_ordem_de_construcao_e_uso_r76(self):
+        for prefixo, numero, titulo in [
+            ("construcao--", 16, "Construir invocações"),
+            ("campo--", 17, "Invocações em campo"),
+        ]:
+            capitulos = {(b["capitulo"], b["capitulo_titulo"])
+                         for ancora, b in self.livro.items() if ancora.startswith(prefixo)}
+            self.assertEqual(capitulos, {(numero, titulo)})
+        texto, _ = self.fontes("No livro, como funciona Criar uma invocação?",
+                               ["construcao--entidades-criar", "construcao--entidades-aquisicao"])
+        self.assertIn("Capítulo 16 · Construir invocações", texto)
+
+    def test_indice_entrega_numero_e_titulo_dos_capitulos_de_invocacoes(self):
+        for pergunta in (
+            "Closure, no livro do Ciclo Maldito, em que capítulos ficam a construção e o uso de invocações?",
+            "Kal'tsit, na R76 do Ciclo Maldito, qual é a diferença entre os capítulos 16 e 17 sobre invocações?",
+        ):
+            with self.subTest(pergunta=pergunta):
+                texto, _ = self.fontes(pergunta, ["construcao--entidades-criar", "campo--inv-campo"])
+                self.assertIn("[Índice do livro]\nCapítulo 16 · Construir invocações\n"
+                              "Capítulo 17 · Invocações em campo", texto)
+        texto, _ = self.montar("O que você achou dos capítulos 16 e 17 da novela?")
+        self.assertNotIn("[Índice do livro]", texto)
+
     def test_reacao_fora_do_turno_traz_esclarecimento_r60_nas_duas_lores(self):
         for persona in ('kal', 'clo'):
             for nova_terra in (False, True):

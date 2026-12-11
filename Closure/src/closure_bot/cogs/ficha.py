@@ -25,8 +25,11 @@ import discord
 from discord import app_commands
 from discord.ext import commands
 
+from ..apresentacao import COR_INFORMATIVA
 from ..ficha_corretor import LIVRO, Problema, Referencias, Resultado, conferir
 from ..ficha_leitor import Campo, FichaIlegivel, de_link, de_xlsx, exportacao_pendente
+from ..ficha_nova import de_link_novo
+from ..ficha_nova.conferencia import conferir_nova
 from ..ficha_paginacao import enviar_relatorio
 from ..ficha_r53 import escolher_leitura, rotulo_chave, transicoes
 from ..plantao import CLOSURE, FUSO, KALTSIT, de_plantao
@@ -171,6 +174,10 @@ def _linha(p: Problema, ficha=None) -> str:
     clara = linha_clara(p, ficha or {})
     if clara is not None:
         return clara
+    if p.regra == "aviso_da_ficha":  # ficha nova: o texto é da própria ficha, o bot só repassa
+        return f"**{p.campo}** · a ficha diz: {p.encontrado}"
+    if p.regra == "registro":  # ficha nova: missões, inventário e Configurações já vêm com a frase pronta
+        return f"**{_rotulo(p.campo)}**: {p.encontrado}"
     if p.regra == "buff":
         valor = p.encontrado
         if re.fullmatch(r"\d+(?:[.,]\d+)?", valor):
@@ -273,12 +280,47 @@ def _nome_grupo(grupo: str, ficha: dict[str, Campo]) -> str:
     return (grupo + (" — " + nome if nome else ""))[:220]
 
 
+def _abertura_analise(persona, *, en=False) -> discord.Embed:
+    if en:
+        titulo = "How to read the analysis"
+        descricao = ("The bot reads your sheet and checks what it can against the rules. Each report shows the values "
+                     "at the time of analysis. The sheet stays intact, and the GM makes the final decision.")
+        cores = ("**Green ✅ Checked and correct.** The values match in the checks performed.\n"
+                 "**Red ❌ Fix this.** A value differs from the expected result, or a choice is invalid.\n"
+                 "**Yellow ⚠️ Pending.** A choice, detail or approval is missing.\n"
+                 "**Yellow 👀 GM review.** Ask the GM to check the source of an adjustment or a custom rule.\n"
+                 "**Yellow ⏳ Manual check.** See the limits page for what still needs to be checked by hand.")
+        passos = ("Open page 2 to see your sheet’s results. Fix the relevant inputs, keep the formulas and "
+                  "wait for the sheet to recalculate. Then run the analysis again. No export is needed for "
+                  "the latest sheet. If you use an older XLSX file, download a fresh copy.")
+        rotulos = ("Colours and symbols", "What to do next")
+    else:
+        titulo = "Como ler a análise"
+        descricao = ("O bot lê a ficha e compara com as regras o que consegue conferir. Cada relatório mostra os dados "
+                     "no momento da análise. A ficha fica intacta e a decisão final é do mestre.")
+        cores = ("**Verde ✅ Conferido e certo.** Os valores bateram nas verificações feitas.\n"
+                 "**Vermelho ❌ Precisa corrigir.** Um valor diverge do esperado ou uma escolha é inválida.\n"
+                 "**Amarelo ⚠️ Pendência.** Falta uma escolha, informação ou aprovação.\n"
+                 "**Amarelo 👀 Pro mestre conferir.** Peça ao mestre para revisar a origem do ajuste ou a regra personalizada.\n"
+                 "**Amarelo ⏳ Conferência manual.** Veja nos limites da análise o que ainda precisa ser revisado à mão.")
+        passos = ("Abra a página 2 para ver o resultado da sua ficha. Corrija os campos preenchidos, preserve as fórmulas "
+                  "e espere a planilha recalcular. Depois, analise de novo. A ficha nova dispensa exportação. "
+                  "Se você usa uma ficha antiga em XLSX, baixe o arquivo de novo.")
+        rotulos = ("Cores e símbolos", "O que fazer agora")
+    embed = discord.Embed(title=titulo, description=descricao, color=COR_INFORMATIVA)
+    embed.set_author(name=persona.nome, icon_url=persona.avatar_url or None)
+    embed.add_field(name=rotulos[0], value=cores, inline=False)
+    embed.add_field(name=rotulos[1], value=passos, inline=False)
+    return embed
+
+
 def paginas(resultado: Resultado, ficha: dict[str, Campo], persona, manifesto: dict | None = None) -> list[discord.Embed]:
-    """Resumo e páginas por assunto. Só apresenta o Resultado; não refaz nem altera contas."""
+    """Apresenta a legenda, o resultado e os detalhes por assunto."""
     if atual() == "en":
         from ..ficha_ingles import paginas as english_pages
         return english_pages(resultado, ficha, persona, manifesto)
-    saida: list[tuple[str, discord.Embed]] = []
+    abertura = _abertura_analise(persona)
+    saida: list[tuple[str, discord.Embed]] = [(abertura.title, abertura)]
 
     def adicionar(categoria, campos, *, estado="aprovada", estados_por_campo=None):
         atual = None
@@ -309,27 +351,8 @@ def paginas(resultado: Resultado, ficha: dict[str, Campo], persona, manifesto: d
     resumo.add_field(name="Resultado", value=f"**{titulo_estado}**\n"
                      + " · ".join((_quantidade(len(resultado.problemas), "erro"), _quantidade(len(resultado.pendencias), "pendência"),
                                     _quantidade(len(resultado.notas), "observação", "observações") + " para o mestre")), inline=False)
-    resumo.add_field(name="Como ler o resultado", value=
-                     "❌ **Erro:** a leitura encontrou uma divergência ou escolha inválida. Confira as entradas que geram o resultado; preserve as fórmulas.\n"
-                     "⚠️ **Pendência:** falta uma informação, escolha ou aprovação para concluir a conferência.\n"
-                     "👀 **Observação:** o mestre precisa conferir a origem e a validade do ajuste. Não significa erro confirmado.\n"
-                     "Depois de corrigir, espere a planilha calcular e envie uma nova análise; para XLSX, baixe um arquivo novo. "
-                     "Este painel não se atualiza sozinho.", inline=False)
     revisao = [("❌ Precisa corrigir", resultado.problemas), ("⚠️ Falta ou pede atenção", resultado.pendencias),
                ("👀 Pro mestre conferir", resultado.notas)]
-    for nome, problemas in revisao:
-        if problemas:
-            linhas, tamanho = [], 0
-            for p in problemas[:3]:
-                linha = _linha(p, ficha)
-                if tamanho + len(linha) > 600:
-                    break
-                linhas.append(linha)
-                tamanho += len(linha) + 3
-            valor = "\n".join("• " + l for l in linhas)
-            if len(linhas) < len(problemas):
-                valor += f"\n• Mais {len(problemas) - len(linhas)} na página Correções e revisão."
-            resumo.add_field(name=nome, value=valor, inline=False)
     pessoais, grupos, testes = [], OrderedDict(), OrderedDict()
     for linha in resultado.conferidos:
         numerico = re.fullmatch(r"(.+): bônus ([+-]\d+(?:\.\d+)?)", linha)
@@ -368,7 +391,6 @@ def paginas(resultado: Resultado, ficha: dict[str, Campo], persona, manifesto: d
                      "PE: pontos de energia · PV: pontos de vida · XP: pontos de experiência.", inline=False)
     resumo.add_field(name="Revisão do mestre", value="Use `GC:guia mestre` ou `/ficha mestre` para cruzar este painel com a revisão completa. "
                      "O guia orienta; a decisão continua com o mestre.", inline=False)
-    saida.append(("Resumo", resumo))
     campos_revisao = []
     for nome, problemas in revisao:
         if problemas:
@@ -377,6 +399,7 @@ def paginas(resultado: Resultado, ficha: dict[str, Campo], persona, manifesto: d
     # inclusive quando erros e pendências ocupam páginas diferentes.
     adicionar("Correções e revisão", campos_revisao, estado="pendente",
               estados_por_campo={"❌ Precisa corrigir": "reprovada"})
+    saida.append(("Resumo", resumo))
     adicionar("Personagem", _campos("Outros valores conferidos", extras))
     campos_testes = []
     for categoria, linhas in testes.items():
@@ -421,15 +444,20 @@ def paginas(resultado: Resultado, ficha: dict[str, Campo], persona, manifesto: d
     adicionar("Limites da análise", campos_limites, estado="pendente")
     visual = "pendente" if resultado.veredito=="aprovada" and (resultado.pendencias or resultado.nao_conferido or resultado.notas) else resultado.veredito
     for i, (categoria, embed) in enumerate(saida):
-        embed.set_footer(text=f"Página {i + 1} de {len(saida)} · {categoria} · Veredito geral: {visual} · regras do livro"
-                         + (" · controles por 10 min" if len(saida) > 1 else "")
-                         + " · o mestre pode recusar mesmo com tudo certo")
+        rodape = f"Página {i + 1} de {len(saida)} · {categoria}"
+        if i:
+            rodape += f" · Veredito geral: {visual} · regras do livro · o mestre pode recusar mesmo com tudo certo"
+        embed.set_footer(text=rodape + " · controles por 10 min")
     return [embed for _, embed in saida]
+
+
+def pagina_resumo(relatorio: list[discord.Embed]) -> discord.Embed:
+    return next(p for p in relatorio if p.footer.text.split(" · ")[1] in ("Resumo", "Summary"))
 
 
 def painel(resultado: Resultado, ficha: dict[str, Campo], persona, manifesto: dict | None = None) -> discord.Embed:
     """Compatibilidade para quem só precisa do resumo da análise."""
-    return paginas(resultado, ficha, persona, manifesto)[0]
+    return pagina_resumo(paginas(resultado, ficha, persona, manifesto))
 
 
 class Ficha(commands.Cog):
@@ -440,11 +468,17 @@ class Ficha(commands.Cog):
         self.referencias = Referencias.do_livro(bot.config.dados)
         self.campanhas = bot.config.dados.parent / "src" / "var" / "ficha-campanhas.json"
 
-    async def analisar_fonte(self, *, link: str | None = None, arquivo: discord.Attachment | None = None, servidor: int | None = None) -> list[discord.Embed] | str:
+    async def analisar_fonte(self, *, link: str | None = None, arquivo: discord.Attachment | None = None, servidor: int | None = None,
+                             usuario: int | None = None) -> list[discord.Embed] | str:
         """Lê e confere a ficha. Devolve as páginas, ou o erro de leitura. Serve à barra e ao GC:ficha."""
         leituras = 1
+        nova = None
         try:
-            if arquivo is not None:
+            if link and arquivo is None and self._ficha_nova_ligada(usuario, servidor):
+                nova = await de_link_novo(link)
+            if nova is not None:
+                ficha = nova.ficha
+            elif arquivo is not None:
                 if not arquivo.filename.lower().endswith(".xlsx") or arquivo.size > LIMITE_ANEXO:
                     raise FichaIlegivel("o anexo precisa ser a ficha em .xlsx")
                 ficha = await asyncio.to_thread(de_xlsx, await arquivo.read())
@@ -453,6 +487,12 @@ class Ficha(commands.Cog):
             else:
                 raise FichaIlegivel("mande o link da ficha aberta pra leitura ou o .xlsx anexo")
         except FichaIlegivel as erro:
+            if arquivo is not None and self._ficha_nova_ligada(usuario, servidor):
+                return ("I couldn’t read this attachment. For the new sheet, submit a Google Sheets viewer link "
+                        "or use `/character register` for private review. XLSX works with older templates only."
+                        if atual() == "en" else
+                        "Não consegui ler o anexo. Na ficha nova, envie o link do Google Planilhas com acesso de leitor "
+                        "ou use `/personagem cadastrar` para análise privada. O XLSX só funciona nos modelos antigos.")
             from ..ficha_ingles import detail
             return tr("Não deu pra ler a ficha: {0}.").format(detail(str(erro)) if atual()=="en" else erro)
         pendente = exportacao_pendente(ficha)
@@ -461,7 +501,10 @@ class Ficha(commands.Cog):
         from ..ficha_configuracao import carregar_campanha
         try:
             regras, aprovados = carregar_campanha(self.campanhas, servidor)
-            resultado = await asyncio.to_thread(conferir, ficha, self.referencias, regras, aprovados)
+            if nova is not None:
+                resultado = await asyncio.to_thread(conferir_nova, nova, self.referencias, regras)
+            else:
+                resultado = await asyncio.to_thread(conferir, ficha, self.referencias, regras, aprovados)
         except (ValueError, OSError) as erro:
             log.error("cadastro de campanha indisponível: %s", type(erro).__name__)
             return tr("Não deu para carregar a configuração autorizada desta campanha. O operador precisa conferir o cadastro do bot.")
@@ -472,6 +515,9 @@ class Ficha(commands.Cog):
         log.info("ficha analisada: %s, %d problema(s)", resultado.veredito, len(resultado.problemas))
         persona = self.bot.personas[de_plantao(datetime.now(FUSO))]
         return paginas(resultado, ficha, persona, getattr(self.bot, "manifesto", None))
+
+    def _ficha_nova_ligada(self, usuario: int | None, servidor: int | None = None) -> bool:
+        return getattr(self.bot.config, "le_ficha_nova", lambda *_: False)(usuario, servidor) is True
 
     async def _ler_estavel(self, link: str) -> tuple[dict[str, Campo], int]:
         """Lê o link e, se algum cartão R53 estiver no meio de um salvamento, relê poucas vezes."""
@@ -504,7 +550,8 @@ class Ficha(commands.Cog):
             await interacao.response.send_message(tr("Mande o link da ficha ou o .xlsx, um dos dois."), ephemeral=True)
             return
         await interacao.response.defer(thinking=True)  # o painel fica no canal, pra o mestre ver
-        resposta = await self.analisar_fonte(link=link, arquivo=arquivo, servidor=interacao.guild_id)
+        resposta = await self.analisar_fonte(link=link, arquivo=arquivo, servidor=interacao.guild_id,
+                                             usuario=getattr(getattr(interacao, "user", None), "id", None))
         # depois do defer público o Discord não deixa nem o aviso de erro ser só pra quem pediu
         await enviar_relatorio(resposta, partial(interacao.followup.send, wait=True, allowed_mentions=discord.AllowedMentions.none()))
 

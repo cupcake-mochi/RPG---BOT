@@ -154,6 +154,7 @@ class WebTeste(WebFixture, unittest.IsolatedAsyncioTestCase):
     async def test_backup_exclui_fluxo_oauth_pendente_sem_apagar_o_ativo(self):
         from carteira_viva.backup import gravar_backup, _extrair
         import sqlite3
+        from contextlib import closing
         await self.ate_picker()
         destino = Path(self.tmp.name) / "teste.cvb"
         raw = Path(self.tmp.name) / "conferir.sqlite3"
@@ -161,7 +162,7 @@ class WebTeste(WebFixture, unittest.IsolatedAsyncioTestCase):
             c = self.app[DADOS].store.c
             gravar_backup(c, destino)
             _extrair(destino, raw, c.cifra, self.agora(), "cadastro")
-            with sqlite3.connect(raw) as db:
+            with closing(sqlite3.connect(raw)) as db:
                 return db.execute("SELECT count(*) FROM web_fluxos").fetchone()[0]
         count = await asyncio.wrap_future(self.app[DADOS].executor.submit(verificar))
         self.assertEqual(count, 0)

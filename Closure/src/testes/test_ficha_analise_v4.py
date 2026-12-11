@@ -4,7 +4,7 @@ from pathlib import Path
 from types import SimpleNamespace
 import unittest
 
-from closure_bot.cogs.ficha import paginas
+from closure_bot.cogs.ficha import pagina_resumo, paginas
 from closure_bot.ficha_corretor import Referencias, conferir
 from closure_bot.ficha_leitor import Campo, de_xlsx
 
@@ -56,7 +56,7 @@ class AnaliseV4(unittest.TestCase):
         self.assertIn("Atletismo: bônus +7", r.conferidos)
         self.assertEqual({p.campo for p in r.pendencias}, {"item.1.volume", "carga.total"})
         ps = paginas(r, self.fichas["especialista"], SimpleNamespace(nome="Closure", chave="closure", avatar_url=None))
-        self.assertEqual(ps[0].colour.value, 0xD4A017)
+        self.assertEqual(pagina_resumo(ps).colour.value, 0xD4A017)
         self.assertTrue(all(p.colour.value != 0xCC0102 for p in ps))
         self.assertTrue(any(p.colour.value == 0x2E8B57 for p in ps[1:]))
 
@@ -96,7 +96,7 @@ class AnaliseV4(unittest.TestCase):
         texto = "\n".join(c.name + "\n" + c.value for p in testes for c in p.fields)
         for s in ("TR Físico", "Atletismo", "Condução", "Invocação 1", "+5"):
             self.assertIn(s, texto)
-        self.assertNotIn("**Atletismo**", "\n".join(c.value for c in ps[0].fields))
+        self.assertNotIn("**Atletismo**", "\n".join(c.value for c in pagina_resumo(ps).fields))
         for p in ps:
             self.assertLessEqual(len(p), 6000)
             self.assertTrue(all(len(c.value) <= 1024 for c in p.fields))

@@ -77,19 +77,45 @@ class Sessoes:
         if tocar:self.c.db.execute('UPDATE web_sessoes SET usado=? WHERE id=?',(self.c.agora(),digest(cookie)))
         return self.estado(cookie)
 
-    def login(self,cookie,csrf,servidor,personagem,*,idioma=None):
+    def login(self,cookie,csrf,servidor,personagem,*,idioma=None,destino=None):
         with self.c._transacao():
             r=self._row(cookie);self._csrf(r,csrf)
             if r['fase']=='ativa':raise Conflito('Encerre a sessão para trocar de conta.')
             if r['tentativas']>=10:raise ErroCarteira('Reabra a Carteira para entrar.')
             estado,verificador=secrets.token_urlsafe(32),secrets.token_urlsafe(48)
-            dados=self._dados(r)|{'verificador':verificador,'servidor':servidor,'personagem':personagem,'idioma':idioma}
+            dados=self._dados(r)|{'verificador':verificador,'servidor':servidor,'personagem':personagem,'idioma':idioma,'destino':destino}
             self.c.db.execute("UPDATE web_sessoes SET fase='oauth',estado=?,dados=?,tentativas=tentativas+1 WHERE id=?",
                 (digest(estado),self.c.cifra.cifrar(['sessao',r['id']],dados),r['id']))
             return {'estado':estado,'verificador':verificador}
 
     def tem_estado(self,estado):
         return bool(self.c.db.execute('SELECT 1 FROM web_sessoes WHERE estado=?',(digest(estado),)).fetchone())
+
+    def pedir_modelo(self, cookie, csrf, membro, personagem):
+        with self.c._transacao():
+            if self.identidade(cookie, csrf) != membro.usuario:
+                raise AcessoNegado("A sessão mudou.")
+            fonte = self.c.contexto_preencher(membro, personagem)
+            r = self._row(cookie)
+            estado, verificador = secrets.token_urlsafe(32), secrets.token_urlsafe(48)
+            dados = self._dados(r)
+            dados["modelo"] = dict(verificador=verificador, servidor=membro.servidor, personagem=personagem,
+                                    revisao=fonte.revisao, usuario=membro.usuario, expira=self.c.agora()+600)
+            self.c.db.execute("UPDATE web_sessoes SET estado=?,dados=? WHERE id=?",
+                (digest(estado), self.c.cifra.cifrar(["sessao", r["id"]], dados), r["id"]))
+            return dict(estado=estado, verificador=verificador)
+
+    def consumir_modelo(self, cookie, estado):
+        with self.c._transacao():
+            r = self._row(cookie)
+            dados = self._dados(r)
+            modelo = dados.pop("modelo", None)
+            if (r["fase"] != "ativa" or not modelo or self.c.agora() >= modelo["expira"]
+                    or not hmac.compare_digest(r["estado"] or "", digest(estado))):
+                raise AcessoNegado("Seletor encerrado.")
+            self.c.db.execute("UPDATE web_sessoes SET estado=NULL,dados=? WHERE id=?",
+                (self.c.cifra.cifrar(["sessao", r["id"]], dados), r["id"]))
+            return modelo
 
     def consumir(self,cookie,estado):
         with self.c._transacao():
@@ -98,7 +124,7 @@ class Sessoes:
                 raise SessaoEncerrada('Retorno de login inválido.')
             self.c.db.execute("UPDATE web_sessoes SET fase='processando' WHERE id=?",(r['id'],))
             d=self._dados(r)
-            return {k:d[k] for k in ('verificador','servidor','personagem','idioma')}
+            return {k:d.get(k) for k in ('verificador','servidor','personagem','idioma','destino')}
 
     def finalizar(self,cookie,estado,novo,usuario):
         with self.c._transacao():

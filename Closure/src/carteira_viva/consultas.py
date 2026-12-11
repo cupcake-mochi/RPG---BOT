@@ -5,6 +5,7 @@ from dataclasses import asdict
 import logging
 import time
 from weakref import WeakValueDictionary
+from closure_bot.ficha_nova.leitor import Leitura, VERSAO
 
 from .fila import Fila
 from .cotas import Cotas
@@ -38,6 +39,12 @@ class Tempos:
 
 def preparar_snapshot(leituras, versoes):
     from closure_bot.ficha_r53 import escolher_leitura, transicoes
+    if isinstance(leituras[-1], Leitura):
+        leitura = leituras[-1]
+        return {"ficha": {k: asdict(v) for k, v in leitura.ficha.items()},
+                "nova": {"recusados": leitura.recusados, "invalidos": leitura.invalidos,
+                         "erros_da_ficha": leitura.erros_da_ficha, "nao_criados": sorted(leitura.nao_criados)},
+                "versao_google": versoes[-1], "leituras_google": len(leituras), "em_transicao": 0}
     ficha = escolher_leitura(leituras)
     indice = next(i for i in reversed(range(len(leituras))) if leituras[i] is ficha)
     return {"ficha": {k: asdict(v) for k, v in ficha.items()},
@@ -163,6 +170,9 @@ class Consultas:
     async def atualizar(self, servidor, usuario, personagem, *, forcar=False):
         m, chave = await self._contexto(servidor, usuario, personagem)
         d = await self._banco("detalhes", m, personagem)
+        nova = d.get("contrato") == VERSAO
+        if nova and not self.provedores.cfg.pode_ficha_nova(usuario, servidor):
+            raise ErroProvedor("ficha_nova")
         cache = d["leitura"]
         if (not forcar and cache and cache["fresca"] and cache["schema"] == SCHEMA):
             _, d = await self._atual(servidor, usuario, personagem, chave, cache["id"])
@@ -186,11 +196,12 @@ class Consultas:
                         await asyncio.sleep(self.esperas[tentativa - 1])
                         tempos.marcar("espera")
                     await self.cotas.esperar(digest(cred.conta))
-                    ficha, versao = await self.provedores.ler_analise(token.acesso, ref.arquivo)
+                    leitor = self.provedores.ler_nova if nova else self.provedores.ler_analise
+                    ficha, versao = await leitor(token.acesso, ref.arquivo)
                     tempos.marcar("leitura")
                     leituras.append(ficha)
                     versoes.append(versao)
-                    if not await asyncio.to_thread(transicoes, ficha):
+                    if nova or not await asyncio.to_thread(transicoes, ficha):
                         break
                 # Não misturar campos de respostas diferentes.
                 campos = await asyncio.to_thread(preparar_snapshot, leituras, versoes)
@@ -223,13 +234,17 @@ class Consultas:
             from closure_bot.ficha_leitor import Campo
             membro, d = await self._atual(servidor, usuario, personagem, chave, lid)
             ficha = {k: Campo(**v) for k, v in d["leitura"]["campos"]["ficha"].items()}
+            nova = d.get("contrato") == VERSAO
+            if nova:
+                info = d["leitura"]["campos"]["nova"]
+                ficha = Leitura(ficha, **{**info, "nao_criados": set(info["nao_criados"])})
             resultado = await asyncio.to_thread(self.motor.conferir, ficha, campanha)
             if origem["em_transicao"]:
                 resultado["nao_conferido"].append("Cartões ainda estavam salvando nesta leitura; espere e analise novamente.")
                 if resultado["veredito"] == "aprovada":
                     resultado["veredito"] = "pendente"
             saida = {"origem": origem, "campanha": {"servidor": servidor, "nome": campanha.nome,
-                     "revisao": campanha.revisao}, "mecanica": "R53", "analisado_em": self.agora(),
+                     "revisao": campanha.revisao}, "mecanica": VERSAO if nova else "R53", "analisado_em": self.agora(),
                      "motor_revisao": self.motor.revisao, "resultado": resultado}
             if len(json_bytes(saida)) > 2 * 1024 * 1024:
                 raise ErroCarteira("O resultado ultrapassou o limite de resposta.")
@@ -249,6 +264,8 @@ class Consultas:
             raise ErroCarteira("A análise ainda não foi configurada neste serviço.")
         m, chave = await self._contexto(servidor, usuario, personagem)
         d = await self._banco("detalhes", m, personagem)
+        if d.get("contrato") == VERSAO and not self.provedores.cfg.pode_ficha_nova(usuario, servidor):
+            raise ErroProvedor("ficha_nova")
         campanha = await asyncio.to_thread(self.motor.campanha, servidor)
         a = d["analise"]
         if (not a or not a["fonte_atual"] or a["campanha_revisao"] != campanha.revisao or

@@ -113,7 +113,7 @@ class RespostaAoJogador(unittest.IsolatedAsyncioTestCase):
         with patch('closure_bot.cogs.ficha.de_link', AsyncMock(return_value=de_csv(csv_da_ficha(13, 'em_dia')))):
             paineis = await cog.analisar_fonte(link='https://exemplo/ficha', servidor=123)
         self.assertIsInstance(paineis, list)
-        self.assertTrue(paineis[0].title.startswith('Ficha de'))
+        self.assertTrue(any(p.title.startswith('Ficha de') for p in paineis[1:]))
 
     def test_pedido_tem_traducao_inglesa(self):
         from closure_bot.cogs.ficha import MOTIVO_EXPORTACAO, pedido_de_exportacao

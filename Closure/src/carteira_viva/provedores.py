@@ -365,7 +365,26 @@ class Provedores:
             raise ErroProvedor("escopo")
         return self.token_google(token)
 
-    async def validar_arquivo(self, acesso: str, arquivo: str) -> dict:
+    async def _layout_novo(self, acesso, arquivo):
+        from .leitura_google import formato_novo
+        url = "https://sheets.googleapis.com/v4/spreadsheets/" + arquivo
+        meta = await self._json(url + "?" + urlencode({"fields": "spreadsheetId,sheets(properties(sheetId,title))"}), acesso)
+        return formato_novo(meta, arquivo)
+
+    async def ler_nova(self, acesso, arquivo):
+        from .leitura_google import do_lote_novo, faixas_nova
+        antes = await self.versao_arquivo(acesso, arquivo)
+        if not await self._layout_novo(acesso, arquivo):
+            raise ErroProvedor("formato")
+        query = urlencode([("ranges", f) for f in faixas_nova().values()] + [("valueRenderOption", "FORMATTED_VALUE")])
+        obj = await self._json("https://sheets.googleapis.com/v4/spreadsheets/" + arquivo + "/values:batchGet?" + query,
+                               acesso, limite=16 * 1024 * 1024)
+        leitura = await asyncio.to_thread(do_lote_novo, obj, arquivo)
+        if antes != await self.versao_arquivo(acesso, arquivo):
+            raise ErroProvedor("alterada")
+        return leitura, antes
+
+    async def validar_arquivo(self, acesso: str, arquivo: str, *, nova=False) -> dict:
         if not isinstance(arquivo, str) or not ARQUIVO.fullmatch(arquivo):
             raise ErroProvedor("arquivo")
         meta = await self._json("https://www.googleapis.com/drive/v3/files/" + arquivo +
@@ -373,6 +392,20 @@ class Provedores:
         if (meta.get("id") != arquivo or meta.get("mimeType") != MIME or
                 meta.get("isAppAuthorized") is not True or meta.get("trashed") is True):
             raise ErroProvedor("arquivo")
+        if nova:
+            from closure_bot.ficha_leitor import FichaIlegivel
+            from closure_bot.ficha_nova.leitor import VERSAO
+            try:
+                if await self._layout_novo(acesso, arquivo):
+                    leitura, versao = await self.ler_nova(acesso, arquivo)
+                    if "nome" not in leitura.ficha:
+                        raise ErroProvedor("formato")
+                    nome = leitura.ficha["nome"].valor
+                    return {"arquivo": arquivo, "nome_arquivo": str(meta.get("name", "Planilha"))[:200],
+                            "nome": nome if 0 < len(nome) <= 100 else "Novo personagem",
+                            "contrato": VERSAO, "prova_parcial": True, "versao_drive": versao}
+            except FichaIlegivel:
+                raise ErroProvedor("formato") from None
         prova = await self._json("https://sheets.googleapis.com/v4/spreadsheets/" + arquivo +
                                  "/values/" + quote("ANALISE!A1:D32", safe="") +
                                  "?valueRenderOption=UNFORMATTED_VALUE", acesso)
@@ -401,13 +434,26 @@ class Provedores:
         return {"arquivo": arquivo, "nome_arquivo": str(meta.get("name", "Planilha"))[:200],
                 "nome": nome, "contrato": f"analise-{versao}", "prova_parcial": True}
 
-    async def validar_modelo(self, acesso: str, arquivo: str) -> dict:
+    async def validar_modelo(self, acesso: str, arquivo: str, *, nova=False) -> dict:
         from .sondagem_modelo import VERSAO_SONDAGEM, faixas_sondagem, sondar
         if not isinstance(arquivo, str) or not ARQUIVO.fullmatch(arquivo):
             raise ErroProvedor("arquivo")
         url = "https://www.googleapis.com/drive/v3/files/" + arquivo + "?fields=id,version,trashed,isAppAuthorized"
         antes = await self._json(url, acesso)
-        previa = await self.validar_arquivo(acesso, arquivo)
+        previa = await self.validar_arquivo(acesso, arquivo, nova=True) if nova else await self.validar_arquivo(acesso, arquivo)
+        from closure_bot.ficha_nova.leitor import VERSAO
+        if previa["contrato"] == VERSAO:
+            leitura, versao = await self.ler_nova(acesso, arquivo)
+            if versao != antes.get("version") or versao != previa["versao_drive"]:
+                raise ErroProvedor("alterada")
+            if leitura.recusados or leitura.erros_da_ficha or leitura.invalidos:
+                raise ErroProvedor("formato")
+            sinais = ["automacoes_nao_verificadas"]
+            if any(k.startswith("missoes.") and c.parte == "entrada" and c.valor != "" for k, c in leitura.ficha.items()):
+                sinais.append("missoes_preenchidas")
+            if leitura.ficha["ienes.saldo"].valor:
+                sinais.append("estado_salarial_presente")
+            return {**previa, "revisao_livro": VERSAO, "sinais": sinais, "sondagem_versao": VERSAO_SONDAGEM}
         if previa["contrato"] not in MODELO_CONTRATOS:
             raise ErroProvedor("formato")
         sheets_url = "https://sheets.googleapis.com/v4/spreadsheets/" + arquivo

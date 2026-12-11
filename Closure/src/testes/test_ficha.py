@@ -24,8 +24,8 @@ from closure_bot.ficha_leitor import Campo, FichaIlegivel, de_csv, de_link, de_x
 
 DADOS = Path(__file__).parent / "dados"
 RAIZ = Path(__file__).resolve().parents[2]
-# Antiga oficial (B47), hoje histórica: só exemplo de formato. Modelos atuais em dados/ficha/MODELOS.md.
-FICHA_HISTORICA_B47 = "https://docs.google.com/spreadsheets/d/1u0zWQFVaRTTc_VlrAJsabgAiJ1D4rTYhzG7QQWof1ro/edit"
+# O mesmo link da antiga B47 passou a exportar a ANALISE R53. Modelos atuais em dados/ficha/MODELOS.md.
+FICHA_HISTORICA = "https://docs.google.com/spreadsheets/d/1u0zWQFVaRTTc_VlrAJsabgAiJ1D4rTYhzG7QQWof1ro/edit"
 
 
 def _ficha(nome):
@@ -73,7 +73,7 @@ class Normalizacao(unittest.TestCase):
             de_csv('"a","b"\n"c","d"\n')
 
     def test_id_da_planilha(self):
-        self.assertEqual(id_da_planilha(FICHA_HISTORICA_B47), "1u0zWQFVaRTTc_VlrAJsabgAiJ1D4rTYhzG7QQWof1ro")
+        self.assertEqual(id_da_planilha(FICHA_HISTORICA), "1u0zWQFVaRTTc_VlrAJsabgAiJ1D4rTYhzG7QQWof1ro")
         for ruim in ("https://exemplo.com/planilha", "abc", "https://docs.google.com/spreadsheets/d/x/edit"):
             with self.assertRaises(FichaIlegivel):
                 id_da_planilha(ruim)
@@ -406,16 +406,18 @@ class Comando(unittest.IsolatedAsyncioTestCase):
     @unittest.skipIf(openpyxl is None, "openpyxl não instalado")
     def test_painel_avisa_reserva_inexistente_sem_marcar_numero_como_certo(self):
         from types import SimpleNamespace
-        from closure_bot.cogs.ficha import painel
+        from closure_bot.cogs.ficha import pagina_resumo, paginas
         ref = Referencias.do_livro(RAIZ / "dados")
         ficha = _com_campos("kaori", origem="Corpo Amaldiçoado", origem__menor_1="Núcleo Dependente",
                             buff__energia=1, energia_max=9, aviso__escolhas_de_pericia="Tudo escolhido",
                             aviso__testes_disponiveis="0 de 2")
         persona = SimpleNamespace(chave="kaltsit", nome="Kal'tsit", avatar_url=None)
-        embed = painel(conferir(ficha, ref), ficha, persona)
+        relatorio = paginas(conferir(ficha, ref), ficha, persona)
+        embed = pagina_resumo(relatorio)
+        correcoes = {c.name: c.value for c in relatorio[1].fields}
         campos = {c.name: c.value for c in embed.fields}
         self.assertEqual(embed.colour.value, 0xD4A017)  # aceita, mas com pendência de reserva inexistente
-        self.assertIn("sem barra de Integridade (Núcleo Dependente)", campos["⚠️ Falta ou pede atenção"])
+        self.assertIn("sem barra de Integridade (Núcleo Dependente)", correcoes["⚠️ Falta ou pede atenção"])
         self.assertNotIn("Integridade 26", campos["✅ Conferido e certo"])
 
     async def test_ligado_registra_e_desligado_nao(self):
@@ -442,15 +444,17 @@ class Comando(unittest.IsolatedAsyncioTestCase):
     @unittest.skipIf(openpyxl is None, "openpyxl não instalado")
     def test_painel_diz_o_que_falta_o_que_bateu_e_quem_fala(self):
         from types import SimpleNamespace
-        from closure_bot.cogs.ficha import FALA, painel
+        from closure_bot.cogs.ficha import FALA, pagina_resumo, paginas, painel
         ref = Referencias.do_livro(RAIZ / "dados")
         ficha = _adulterada("kaori", "defesa", "15")
         closure = SimpleNamespace(chave="closure", nome="Closure", avatar_url=None)
-        embed = painel(conferir(ficha, ref), ficha, closure, {"edicao_livro": "R51"})
+        relatorio = paginas(conferir(ficha, ref), ficha, closure, {"edicao_livro": "R51"})
+        embed = pagina_resumo(relatorio)
+        correcoes = {c.name: c.value for c in relatorio[1].fields}
         self.assertEqual(embed.colour.value, 0xCC0102)  # erro mantém vermelho
         campos = {c.name: c.value for c in embed.fields}
         self.assertEqual((embed.title, embed.author.name, embed.description), ("Ficha de Kaori", "Closure", FALA["closure"]["reprovada"]))
-        self.assertIn("**Defesa**: A ficha informa 15; a conferência indica 13.", campos["❌ Precisa corrigir"])
+        self.assertIn("**Defesa**: A ficha informa 15; a conferência indica 13.", correcoes["❌ Precisa corrigir"])
         self.assertIn("Vida 23", campos["✅ Conferido e certo"])
         self.assertIn("Conferência parcial", campos["⏳ Ainda não conferido"])
         # A edição técnica continua no ping/manifesto; o painel usa linguagem comum.
@@ -460,7 +464,7 @@ class Comando(unittest.IsolatedAsyncioTestCase):
         limpa = _com_campos("kaori", aviso__escolhas_de_pericia="Tudo escolhido", aviso__testes_disponiveis="0 de 2")
         self.assertTrue(conferir(limpa, ref).nao_conferido)  # partes ausentes e erros históricos não são aprovação integral
         self.assertEqual(painel(conferir(limpa, ref), limpa, closure).colour.value, 0xD4A017)
-        cheia = painel(conferir(_ficha("revestimento"), ref), _ficha("revestimento"), closure)
+        cheia = paginas(conferir(_ficha("revestimento"), ref), _ficha("revestimento"), closure)[1]
         campos_cheia = {c.name: c.value for c in cheia.fields}
         self.assertIn("Buff/Debuff de defesa", campos_cheia["👀 Pro mestre conferir"])
         self.assertNotIn("Selo", "\n".join(campos_cheia.values()))
@@ -473,11 +477,13 @@ class Comando(unittest.IsolatedAsyncioTestCase):
 
 @unittest.skipUnless(os.environ.get("FICHA_ONLINE") == "1", "precisa de internet: rode com FICHA_ONLINE=1")
 class PeloLink(unittest.TestCase):
-    def test_ficha_historica_pelo_link_corresponde_ao_manifesto_b47(self):
-        from closure_bot.ficha_esquema import campos_b47, variante
-        ficha = asyncio.run(de_link(FICHA_HISTORICA_B47))
-        self.assertEqual(set(ficha),set(campos_b47()))
-        self.assertEqual(variante(ficha),'b47-v11')
+    def test_ficha_historica_pelo_link_corresponde_ao_manifesto_da_edicao(self):
+        from closure_bot.ficha_esquema import campos_b47, campos_r53, variante
+        ficha = asyncio.run(de_link(FICHA_HISTORICA))
+        manifestos = {"b47-v11": campos_b47, "r53-v12": campos_r53}
+        edicao = variante(ficha)
+        self.assertIn(edicao, manifestos)
+        self.assertEqual(set(ficha), set(manifestos[edicao]()))
         self.assertNotEqual(conferir(ficha, Referencias.do_livro(RAIZ / "dados")).veredito,'formato desconhecido')
 
 

@@ -315,6 +315,8 @@ class Fluxos:
                 raise ErroFluxo("etapa")
             if (membro.servidor, membro.usuario, membro.presente) != (r["servidor"], r["usuario"], True):
                 raise AcessoNegado("A participação no servidor mudou.")
+            if d["modelo_arquivo"] != self.c.modelo_criacao(membro):
+                raise Conflito("O modelo mudou durante a confirmação.")
             g = self.google(ticket, cookie)
             atual = self.c.db.execute("SELECT * FROM conexoes WHERE usuario=? AND conta_hash=? AND cliente_hash=?",
                                       (membro.usuario, digest(g["conta"]), digest(self.cliente))).fetchone()
@@ -375,6 +377,7 @@ class DadosAsync:
     async def iniciar(self):
         def criar():
             c = Cadastro(self.cfg.banco, self.cfg.chaves, agora=self.agora)
+            c.config_web = self.cfg
             self.store = Fluxos(c, self.cfg.origem, self.cfg.google_id)
             c.limpar()
         await asyncio.wrap_future(self.executor.submit(criar))

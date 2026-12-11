@@ -160,7 +160,9 @@ class Referencias:
         origens = tuple(nome.strip() for nome in re.findall(r"^\| ([^|]+?) \| [^|]+ \| [^|]+ \|$", bloco("origens--origens"), re.M)
                         if nome.strip() != "Origem")
         restricao = bloco("origens--origem-restricao")
-        ramos = tuple(r for r in ("Sem Energia", "Restrição corporal") if f"**{r}**" in restricao)
+        destinos = {"Sem Energia": "origens--restricao-sem-energia", "Restrição corporal": "origens--restricao-corpo"}
+        ramos = tuple(nome for nome, destino in destinos.items()
+                      if f"**{nome}**" in restricao or f"**[{nome}](#{destino}).**" in restricao)
         aceitam = re.search(r"acompanha \*\*([^*]+)\*\*", bloco("origens--origem-sem-tecnica"))
         aceitam_sem_tecnica = tuple(re.split(r", | ou ", aceitam.group(1))) if aceitam else ()
         texto_marcos = bloco("aptidoes--apt-marcos")

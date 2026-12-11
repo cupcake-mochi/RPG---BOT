@@ -9,18 +9,21 @@ from urllib.parse import urlsplit
 # não a revisão do livro nem a versão do bot.
 FICHA_ERA_REVOLUCAO = 'https://docs.google.com/spreadsheets/d/1MQqhHbIzzyoMQY5zLKOciiT5k9Y6AMI4MCSrPhu8V_k/edit'
 FICHA_CICLO_MALDITO = 'https://docs.google.com/spreadsheets/d/1pgLDZOYpUJrqTcwomaQl8Bjn-AuAcu_Aowd30G7YiJw/edit'
+FICHA_CICLO_MALDITO_2026 = 'https://docs.google.com/spreadsheets/d/10w6qrKJu2aIZy0eEzHZ-KZMLkMLWFHA_GdUGkRLcubI/edit'
 FICHA_OFICIAL = FICHA_CICLO_MALDITO  # nome antigo, mantido para quem importava a constante
 MODELOS_FICHA = {
     'character_template_era_revolucao': (FICHA_ERA_REVOLUCAO, 'Era da Revolução', 'Era da Revolução'),
     'character_template_ciclo_maldito': (FICHA_CICLO_MALDITO, 'Ciclo Maldito', 'Ciclo Maldito'),
 }
 
-def links(config):
+def links(config, usuario=None):
     candidatos={
         'book':getattr(config,'livro_url',''), 'dark_book':getattr(config,'livro_noturno_url',''),
         **{k:v[0] for k,v in MODELOS_FICHA.items()}, 'privacy':getattr(config,'politica_url',''),
         'terms':getattr(config,'termos_url',''),
     }
+    if getattr(config, "le_ficha_nova", lambda _: False)(usuario) is True:
+        candidatos["character_template_ciclo_maldito"] = FICHA_CICLO_MALDITO_2026
     def valido(url):
         if not isinstance(url,str) or len(url)>1000 or re.search(r'[\s<>\[\]()]',url):return False
         try:
@@ -29,7 +32,7 @@ def links(config):
         except ValueError:return False
     return {key:url for key,url in candidatos.items() if valido(url)}
 
-def resposta(texto,config,persona,idioma='pt-BR'):
+def resposta(texto,config,persona,idioma='pt-BR',usuario=None):
     norm=''.join(c for c in unicodedata.normalize('NFD',texto.lower()) if unicodedata.category(c)!='Mn')
     if len(norm)>350 or re.search(r'https?://|```',norm):return None
     if re.search(r'\b(?:nao|do not|don.t)\s+(?:me\s+)?(?:mand|envi|send|share)',norm):return None
@@ -38,11 +41,14 @@ def resposta(texto,config,persona,idioma='pt-BR'):
     if re.search(r'\b(?:livro|rulebook|rule book)\b',norm):
         if re.search(r'\b(?:dnd|tormenta|pathfinder|arknights|jujutsu kaisen)\b|d&d',norm) and 'ciclo' not in norm:return None
         resource='book'
+    elif re.fullmatch(r'(?:(?:qual (?:e )?o|manda o|me passa o) link da ficha digital(?: do ciclo maldito)?|'
+                      r'what is the link to the digital character sheet)[?!.\s]*', norm.strip()):
+        resource='character_template'
     elif re.search(r'\b(?:ficha|fichas|sheet|sheets|spreadsheet)\b',norm) and re.search(r'\b(?:oficial|oficiais|official|modelo|modelos|template|templates)\b',norm):
         resource='character_template'
     elif re.search(r'\b(?:privacidade|privacy)\b',norm):resource='privacy'
     elif re.search(r'\b(?:termos|terms)\b',norm):resource='terms'
-    urls=links(config)
+    urls=links(config,usuario)
     if resource=='character_template':
         # "era" sozinho é verbo comum; só o nome do mundo escolhe um modelo.
         era=bool(re.search(r'\brevolu(?:cao|tion)\b',norm));ciclo='ciclo maldito' in norm

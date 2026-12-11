@@ -24,6 +24,7 @@ from .copias_banco import Copias
 from .criacao import Criacoes
 from .financeiro_banco import Financeiro
 from .atestados_banco import Atestados
+from .preencher_banco import BancoPreencher
 from .permissoes import Acao, Membro, NUMEROS, Permissoes, PUBLICOS, cartao_publico, permitido
 from .segredos import AcessoNegado, Cifra, Conflito, ErroCarteira, json_bytes
 
@@ -78,7 +79,7 @@ class CredencialGoogle:
     autorizacao: str = field(repr=False)
 
 
-class Cadastro(Cartoes, Modelos, Conferencias, Copias, Criacoes, Financeiro, Atestados):
+class Cadastro(Cartoes, Modelos, Conferencias, Copias, Criacoes, Financeiro, Atestados, BancoPreencher):
     def __init__(self, caminho: Path, chaves: tuple[bytes, ...], *,
                  remocoes: Path | None = None, agora: Callable[[], float] = time.time):
         self.cifra = Cifra(chaves)  # Não criar banco se a chave estiver ausente/inválida.
@@ -401,6 +402,17 @@ class Cadastro(Cartoes, Modelos, Conferencias, Copias, Criacoes, Financeiro, Ate
                 self._auditar(membro.servidor, membro.usuario, personagem, "trocar_arquivo")
         except sqlite3.IntegrityError:
             raise Conflito("Esse arquivo já tem um cadastro neste servidor.") from None
+
+    def registrar_migracao(self, membro, fonte, ref, anterior, novo):
+        """Avança o diário cifrado uma vez. Uma escrita incerta só permite releitura."""
+        with self._transacao():
+            self.conferir_preencher(membro, fonte)
+            d = self.contexto_copia(membro, ref)
+            if (fonte.conexao != ref.conexao or d['estado'] != 'identificada'
+                    or d.get('migracao') != anterior or d['destino'] == fonte.arquivo
+                    or self.db.execute("SELECT 1 FROM fontes WHERE arquivo=?", (d['destino'],)).fetchone()):
+                raise Conflito("A cópia mudou durante a atualização.")
+            self._guardar_copia(ref, {**d, 'migracao': novo})
 
     def reservar_leitura(self, membro: Membro, personagem: str) -> ReferenciaLeitura:
         with self._transacao():

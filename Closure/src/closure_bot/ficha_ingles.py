@@ -62,7 +62,9 @@ def label(text):
 
 @lru_cache(maxsize=1)
 def patterns():
-    data=json.loads((Path(__file__).parent/'recursos/ficha-en.json').read_text())
+    data=json.loads((Path(__file__).parent/'recursos/ficha-en.json').read_text(encoding="utf8"))
+    from .ficha_nova.ingles import MENSAGENS
+    data.update(MENSAGENS)
     result=[]
     for pt,en in data.items():
         if not re.search(r'\{\d+(?::[^}]+)?\}',pt):continue
@@ -98,6 +100,12 @@ def line(p, sheet=None):
         return clear
     from .cogs.ficha import _rotulo
     name=label(_rotulo(p.campo));found=p.encontrado;expected=detail(p.esperado)
+    if p.regra in ("aviso", "aviso_da_ficha"):
+        return f"**{name}** · Sheet warning · {found}"
+    if p.regra == "registro":
+        return f"**{name}** · {detail(found)}"
+    if found == "vazio":
+        found = "empty"
     if p.regra=='buff':
         if re.fullmatch(r'\d+(?:[.,]\d+)?',found):found='+'+found
         return f'**{name}**: {found}'
@@ -117,7 +125,7 @@ def checked(text):
 
 
 def paginas(result,sheet,persona,manifest=None):
-    from .cogs.ficha import COR,_campos,_rotulo,GRUPO,_nome_grupo,_valor_legivel
+    from .cogs.ficha import COR,_abertura_analise,_campos,GRUPO,_nome_grupo,_valor_legivel
     from .ficha_leitor import Campo
     name=str(sheet.get('nome',Campo('','','')).valor).strip()
     title=('Character sheet · '+name if name else 'Unnamed character sheet')[:256]
@@ -135,7 +143,8 @@ def paginas(result,sheet,persona,manifest=None):
           'formato desconhecido':'I don’t recognize this sheet format. Could you get the current version?'}[visual]
     def base(state='aprovada'):
         e=discord.Embed(title=title,color=COR[state]);e.set_author(name=persona.nome,icon_url=persona.avatar_url or None);return e
-    pages=[]
+    intro=_abertura_analise(persona,en=True)
+    pages=[(intro.title,intro)]
     def add(category,fields,state='aprovada',states=None):
         current=None;rank={'aprovada':0,'pendente':1,'reprovada':2};curstate=state
         for n,v in fields:
@@ -146,23 +155,7 @@ def paginas(result,sheet,persona,manifest=None):
             current.add_field(name=n[:256],value=v,inline=False)
     summary=base(visual if visual in COR else 'pendente');summary.description=description
     summary.add_field(name='Result',value=f'**{verdict.capitalize()}**\n{len(result.problemas)} error(s) · {len(result.pendencias)} pending check(s) · {len(result.notas)} note(s) for the GM',inline=False)
-    summary.add_field(name='How to read the results',value=
-        '❌ **Error:** the data contains a mismatch or an invalid choice. Check the inputs behind the result; preserve the formulas.\n'
-        '⚠️ **Pending:** information, a choice or an approval is needed to finish the check.\n'
-        '👀 **Note:** the GM needs to check the source and validity of the adjustment. This is not a confirmed error.\n'
-        'After making corrections, wait for the sheet to finish calculating and submit another analysis; for XLSX, download a fresh file. '
-        'This panel does not update automatically.',inline=False)
     reviews=[('❌ Corrections required',result.problemas),('⚠️ Missing or needs attention',result.pendencias),('👀 GM review',result.notas)]
-    for heading,items in reviews:
-        if items:
-            lines=[];size=0
-            for p in items[:3]:
-                value=line(p,sheet)
-                if size+len(value)>600:break
-                lines.append(value);size+=len(value)+3
-            value='\n'.join('• '+v for v in lines)
-            if len(lines)<len(items):value+=f'\n• {len(items)-len(lines)} more on the Corrections and review pages.'
-            summary.add_field(name=heading,value=value,inline=False)
     personal=[];groups=OrderedDict();tests=OrderedDict()
     for value in result.conferidos:
         m=re.fullmatch(r'(.+): bônus ([+-]\d+(?:\.\d+)?)',value)
@@ -188,10 +181,10 @@ def paginas(result,sheet,persona,manifest=None):
     summary.add_field(name='Abbreviations',value='HP: health points · EP: energy points · DC: difficulty class · TR: saving throw (Teste de Resistência on the sheet) · XP: experience points · GM: game master.',inline=False)
     summary.add_field(name='GM review',value='Use `GC:guide gm` or `/ficha mestre` to review the whole sheet alongside this panel. The guide explains the process; the GM makes the decision.',inline=False)
     summary.add_field(name='Sheet and rule names',value='Official sheet labels, option names, exported keys and player-written text keep their original spelling so you can find them in the sheet.',inline=False)
-    pages.append(('Summary',summary))
     fields=[]
     for heading,items in reviews:fields+=_campos(heading,[line(p,sheet) for p in items])
     add('Corrections and review',fields,'pendente',{'❌ Corrections required':'reprovada'})
+    pages.append(('Summary',summary))
     add('Character',_campos('Other checked values',[checked(t) for t in personal if not t.startswith(prefixes)]))
     fields=[]
     for category,values in tests.items():fields+=_campos(category,values)
@@ -207,5 +200,8 @@ def paginas(result,sheet,persona,manifest=None):
     for category,fields in entities.items():add(category,fields)
     add('Analysis limits',_campos('Manual review and missing inputs',[detail(t) for t in result.nao_conferido]),'pendente')
     for i,(category,e) in enumerate(pages):
-        e.set_footer(text=f'Page {i+1} of {len(pages)} · {category} · Overall result: {verdict} · rulebook rules'+(' · controls for 10 min' if len(pages)>1 else '')+' · the GM can decline even when all checked values match')
+        footer=f'Page {i+1} of {len(pages)} · {category}'
+        if i:
+            footer+=f' · Overall result: {verdict} · rulebook rules · the GM can decline even when all checked values match'
+        e.set_footer(text=footer+' · controls for 10 min')
     return [e for _,e in pages]

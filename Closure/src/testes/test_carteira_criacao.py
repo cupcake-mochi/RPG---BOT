@@ -408,7 +408,7 @@ class WebCriacao(WebFixture, unittest.IsolatedAsyncioTestCase):
         await super().asyncSetUp()
 
     async def abrir_cliente(self):
-        self.cfg = replace(self.cfg, criar=frozenset({"222"}))
+        self.cfg = replace(self.cfg, criar=frozenset({"222"}), preencher=frozenset({"222"}))
         self.prov.cfg = self.cfg
         await super().abrir_cliente()
 
@@ -437,6 +437,7 @@ class WebCriacao(WebFixture, unittest.IsolatedAsyncioTestCase):
         self.assertEqual(self.s["fase"], "concluido", self.s)
         self.assertEqual(self.s["resultado"]["arquivo"], COPIA)
         self.assertEqual(self.s["resultado"]["perfil"]["nome"], "Nome confirmado")
+        self.assertEqual(self.s["preencher"], f"/carteira/111/{self.s['resultado']['id']}/preencher")
         self.assertEqual(len(self.prov.drive.posts()), 1)
         self.assertEqual(await self.scalar("SELECT count(*) FROM copias_rest"), 0)
         self.assertEqual(await self.scalar("SELECT arquivo FROM fontes"), COPIA)
@@ -476,6 +477,13 @@ class WebCriacao(WebFixture, unittest.IsolatedAsyncioTestCase):
         self.prov.drive.autorizado = True
         await self.oauth("google")
         self.assertEqual(self.s["fase"], "revisar")
+
+    async def test_mudanca_do_modelo_apos_revisao_impede_copia(self):
+        await self.ate_revisar()
+        with patch.object(Cadastro, "modelo_criacao", return_value=F1):
+            r = await self.confirmar()
+        self.assertEqual(r.status, 409)
+        self.assertEqual(self.prov.drive.posts(), [])
 
     async def test_pagina_nao_recebe_token_nem_escolhe_outro_arquivo(self):
         await self.ate_revisar()

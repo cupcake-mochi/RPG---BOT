@@ -11,7 +11,8 @@ from unittest.mock import patch
 
 import discord
 
-from closure_bot.cogs.ficha import paginas
+from closure_bot.apresentacao import COR_INFORMATIVA
+from closure_bot.cogs.ficha import pagina_resumo, paginas
 from closure_bot.ficha_corretor import Problema, Referencias, Resultado, conferir, conferir_feiticos, conferir_invocacoes
 from closure_bot.ficha_leitor import Campo, de_linhas
 from closure_bot.ficha_paginacao import PaginasFicha, enviar_relatorio
@@ -38,8 +39,8 @@ class Apresentacao(unittest.TestCase):
                 r = Resultado('pendente', nao_conferido=['Histórico exige revisão do mestre'])
                 persona = SimpleNamespace(chave=guia, nome=guia, avatar_url=None)
                 ps = paginas(r, {}, persona)
-                self.assertNotIn('pendências', ps[0].description.lower())
-                self.assertIn('0 pendências', texto(ps[:1]))
+                self.assertNotIn('pendências', pagina_resumo(ps).description.lower())
+                self.assertIn('0 pendências', texto([pagina_resumo(ps)]))
                 self.assertEqual(r.veredito, 'pendente')
 
     def resultado(self, ficha, numero):
@@ -70,12 +71,13 @@ class Apresentacao(unittest.TestCase):
                 self.assertLessEqual(len(ps[0]), 2500)
                 self.assertGreater(len(ps), 1)
                 self.assertTrue(resultado.nao_conferido)  # fixtures têm limites mecânicos reais
-                self.assertIn("Conferência parcial", texto(ps[:1]))
+                self.assertIn("Conferência parcial", texto([pagina_resumo(ps)]))
                 for i, p in enumerate(ps):
                     self.assertTrue(p.footer.text.startswith(f"Página {i+1} de {len(ps)} · "))
                     self.assertEqual(p.author.name, "Closure")
                     self.assertNotEqual(p.colour.value, 0xCC0102)  # nenhum erro nessas fichas
-                    self.assertIn("Veredito geral: pendente", p.footer.text)
+                    if i:
+                        self.assertIn("Veredito geral: pendente", p.footer.text)
                     self.assertLessEqual(len(p), 6000)
                     self.assertLessEqual(len(p.fields), 25)
                     self.assertTrue(all(0 < len(c.value) <= 1024 and len(c.name) <= 256 for c in p.fields))
@@ -86,25 +88,37 @@ class Apresentacao(unittest.TestCase):
     def test_domada_mostra_nome_do_buff_e_numeros_legiveis(self):
         ficha = self.ficha(2)
         ps = paginas(self.resultado(ficha, 2), ficha, PERSONA)
-        self.assertIn("**Invocação 1 · Buff/Debuff de Constituição**: +1", texto(ps[:1]))
-        self.assertIn("**Invocação 1 · Buff/Debuff de Vida**: +2", texto(ps[:1]))
+        self.assertIn("**Invocação 1 · Buff/Debuff de Constituição**: +1", texto(ps[1:]))
+        self.assertIn("**Invocação 1 · Buff/Debuff de Vida**: +2", texto(ps[1:]))
         inv = [p for p in ps if " · Invocação 1 · " in p.footer.text]
         for valor in ("Vida 34", "Defesa 13", "acerto +5", "CD 13", "entrada 2 PE", "retorno 4 PE", "Constituição 3"):
             self.assertIn(valor, texto(inv))
         self.assertNotIn("vida.max", texto(inv))
 
-    def test_cores_e_alertas_continuam_no_resumo(self):
+    def test_abertura_e_neutra_e_alertas_comecam_na_pagina_dois(self):
         erro = Problema("conta", "defesa", "13", "19")
         pendencia = Problema("aviso", "aviso.testes_disponiveis", "", "1 de 2")
         for r, cor in ((Resultado("reprovada", problemas=[erro], pendencias=[pendencia]), 0xCC0102),
                        (Resultado("aprovada", pendencias=[pendencia]), 0xD4A017),
                        (Resultado("aprovada"), 0x2E8B57)):
-            ps = paginas(r, {}, PERSONA)
-            self.assertEqual(ps[0].colour.value, cor)
-            if r.problemas:
-                self.assertIn("A ficha informa 19; a conferência indica 13.", texto(ps[:1]))
-            if r.pendencias:
-                self.assertIn("faltam escolher 1 de 2", texto(ps[:1]))
+            ps = paginas(r, {"nome": Campo("Nome do ensaio", "", "entrada")}, PERSONA)
+            abertura = ps[0]
+            self.assertEqual(abertura.title, "Como ler a análise")
+            self.assertEqual(abertura.colour.value, COR_INFORMATIVA)
+            self.assertIn("Página 1 de", abertura.footer.text)
+            self.assertNotIn("Veredito geral", abertura.footer.text)
+            self.assertNotIn("Nome do ensaio", str(abertura.to_dict()))
+            self.assertEqual(pagina_resumo(ps).colour.value, cor)
+            if r.problemas or r.pendencias:
+                self.assertEqual(ps[1].description, "**Correções e revisão**")
+                self.assertEqual(ps[1].colour.value, cor)
+            else:
+                self.assertIs(ps[1], pagina_resumo(ps))
+            for existe, trecho in ((r.problemas, "A ficha informa 19; a conferência indica 13."),
+                                   (r.pendencias, "faltam escolher 1 de 2")):
+                self.assertNotIn(trecho, texto(ps[:1]))
+                if existe:
+                    self.assertIn(trecho, texto(ps[1:2]))
 
     def test_erro_global_nao_contamina_valores_conferidos_ou_limites(self):
         r = Resultado("reprovada", problemas=[Problema("conta", "defesa", "13", "19")],
@@ -115,12 +129,12 @@ class Apresentacao(unittest.TestCase):
         antes = copy.deepcopy(r)
         ps = paginas(r, {}, PERSONA)
         cores = {p.description.strip("*"): p.colour.value for p in ps[1:]}
-        self.assertEqual(ps[0].colour.value, 0xCC0102)
+        self.assertEqual(pagina_resumo(ps).colour.value, 0xCC0102)
         self.assertEqual(cores["Correções e revisão"], 0xCC0102)
         self.assertEqual(cores["Limites da análise"], 0xD4A017)
         for categoria in ("Personagem", "TR e perícias", "Feitiços e técnicas", "Invocação 2"):
             self.assertEqual(cores[categoria], 0x2E8B57, categoria)
-        self.assertTrue(all("Veredito geral: reprovada" in p.footer.text for p in ps))
+        self.assertTrue(all("Veredito geral: reprovada" in p.footer.text for p in ps[1:]))
         self.assertEqual(r, antes)  # apresentação não altera a avaliação
 
     def test_resumo_distingue_pendencias_ajustes_e_partes_nao_conferidas(self):
@@ -136,14 +150,14 @@ class Apresentacao(unittest.TestCase):
                     r = Resultado(veredito, **campos)
                     antes = copy.deepcopy(r)
                     ps = paginas(r, {}, PERSONA)
-                    resumo = texto(ps[:1])
+                    resumo = texto([pagina_resumo(ps)])
                     self.assertIn('Conferência parcial; ' + esperado, resumo)
                     if not r.pendencias:
                         self.assertIn('0 pendências', resumo)
                         self.assertNotIn('pendências abertas', resumo)
                     self.assertEqual(r, antes)
-                    self.assertEqual(ps[0].colour.value, 0xD4A017)
-                    self.assertIn('Veredito geral: pendente', ps[0].footer.text)
+                    self.assertEqual(pagina_resumo(ps).colour.value, 0xD4A017)
+                    self.assertIn('Veredito geral: pendente', pagina_resumo(ps).footer.text)
                     for limite in r.nao_conferido:
                         self.assertIn(limite, texto(ps))
 
@@ -164,7 +178,7 @@ class Apresentacao(unittest.TestCase):
                 r = Resultado("pendente", conferidos=["Repertório: capacidade 3 espaços"],
                               **{campo: [Problema("aviso", "tr", "revisão", "pendente")]})
                 ps = paginas(r, {}, PERSONA)
-                self.assertEqual(ps[0].colour.value, 0xD4A017)
+                self.assertEqual(pagina_resumo(ps).colour.value, 0xD4A017)
                 self.assertEqual(next(p for p in ps if p.description == "**Correções e revisão**").colour.value, 0xD4A017)
                 self.assertEqual(next(p for p in ps if p.description == "**Personagem**").colour.value, 0x2E8B57)
 
@@ -175,7 +189,7 @@ class Apresentacao(unittest.TestCase):
             with self.subTest(guia=chave):
                 ps = paginas(r, {}, SimpleNamespace(chave=chave, nome=nome, avatar_url=None))
                 self.assertTrue(all(p.author.name == nome for p in ps))
-                self.assertEqual(ps[0].colour.value, 0xCC0102)
+                self.assertEqual(pagina_resumo(ps).colour.value, 0xCC0102)
                 self.assertEqual(ps[-1].colour.value, 0x2E8B57)
 
     def test_aviso_de_dados_ausentes_e_so_do_formato_antigo(self):
@@ -377,7 +391,7 @@ class Navegacao(unittest.IsolatedAsyncioTestCase):
              patch("closure_bot.cogs.ficha.conferir", side_effect=lambda *args: trabalho_sincrono(Resultado("aprovada"))):
             paineis = await cog.analisar_fonte(arquivo=arquivo, servidor=123)
         self.assertEqual(progressos, [True, True])
-        self.assertEqual(paineis[0].title, "Ficha de Ensaio de responsividade")
+        self.assertEqual(pagina_resumo(paineis).title, "Ficha de Ensaio de responsividade")
 
 
 if __name__ == "__main__":

@@ -110,7 +110,7 @@ class ConsultaAmpla(unittest.TestCase):
         for caminho in cat["CAMINHOS"]:
             for nome in [caminho["nome"], *caminho["trilhas"]]:
                 self.assertIn("### " + nome, texto)
-        self.assertIn("Batedor é uma Trilha com três rotas", texto)
+        self.assertIn("**Rotas do Batedor**\n\n| Nível | Yumi | Besta | Arma de Fogo |", texto)
 
     def test_panorama_traz_recortes_literais_e_tem_limite(self):
         texto, _ = self.montar("me recomende uma trilha para lutar com armas diferentes")

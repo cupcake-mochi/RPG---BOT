@@ -1,0 +1,857 @@
+,,,,,呪,召喚  /  FICHAS DE INVOCAÇÕES,,,,,,,,,,,,,IDENTIFICAÇÃO
+,,,,,,Ciclo Maldito,,,,,,,,,,,,,Teste do Bot
+,,,,,,,,,,,,,,,,,,,テステ・ド・ボト
+,,,,,Nível do invocador,,,,,,Maestria,,,,,,,Trilha,,,,,,,Defesa usa
+,,,,,10,,,,,,2,,,,,,,Analista,,,,,,,Essência
+,,,,,Parcela da defesa,,,,,,Ativas · máximo,,,,,,,Corpos mantidos,,,,,,,Repertório usa
+,,,,,0,,,,,,2,,,,,,,3
+
+,,,,,Quarteto 1     /     Rex   ·   Quarta
+,,,,,Rex,,,,,,,01,,Nível da entidade,,,10,Classe,,,3,,Maestria,,,2,Grau,,,,,,,,,,,,,01,,Nível da entidade,,,10,Classe,,,3,,Maestria,,,2,Grau,,,,,,,,,,,,,01,,Nível da entidade,,,10,Classe,,,3,,Maestria,,,2,Grau,,,,,,Quarta,,,,,,,01,,Nível da entidade,,,10,Classe,,,3,,Maestria,,,2,Grau
+,,,,,◇  Identidade e vínculo     ·     Invocação 01,,,,,,,FALSE,,◇  Perícias,,,,,,,,,◇  Ações em campo,,,,,,,,,,◇  Invocação 02   ·   ↑ Escreva o nome acima,,,,,,,FALSE,,◇  Perícias,,,,,,,,,◇  Ações em campo,,,,,,,,,,◇  Invocação 03   ·   ↑ Escreva o nome acima,,,,,,,FALSE,,◇  Perícias,,,,,,,,,◇  Ações em campo,,,,,,,,,,◇  Identidade e vínculo     ·     Invocação 04,,,,,,,FALSE,,◇  Perícias,,,,,,,,,◇  Ações em campo
+,,,,,Retrato da invocação,,,,Tipo,,,,,Perícia,Atr.,Tr.,Total,Perícia,Atr.,Tr.,Total,,Básica,,Mordida,,,,,,,,Retrato da invocação,,,,Tipo,,,,,Perícia,Atr.,Tr.,Total,Perícia,Atr.,Tr.,Total,,Básica,,,,,,,,,,Retrato da invocação,,,,Tipo,,,,,Perícia,Atr.,Tr.,Total,Perícia,Atr.,Tr.,Total,,Básica,,,,,,,,,,Retrato da invocação,,,,Tipo,,,,,Perícia,Atr.,Tr.,Total,Perícia,Atr.,Tr.,Total,,Básica
+,,,,,,,,,Shikigami de técnica,,,,,Atletismo,FOR,TRUE,5,Sobrevivência,INT,FALSE,0,,Classe,,,,PE,,,,,,,,,,,,,,,Atletismo,FOR,FALSE,0,Sobrevivência,INT,FALSE,0,,Classe,,,,PE,,,,,,,,,,,,,,,Atletismo,FOR,FALSE,0,Sobrevivência,INT,FALSE,0,,Classe,,,,PE,,,,,,,,,,,,,,,Atletismo,FOR,FALSE,0,Sobrevivência,INT,FALSE,0,,Classe,,,,PE
+,,,,,,,,,Autonomia,,,,,Acrobacia,DES,FALSE,0,Natureza,INT,FALSE,0,,0,,,,0,,,,,,,,,,Autonomia,,,,,Acrobacia,DES,FALSE,0,Natureza,INT,FALSE,0,,0,,,,,,,,,,,,,,Autonomia,,,,,Acrobacia,DES,FALSE,0,Natureza,INT,FALSE,0,,0,,,,,,,,,,,,,,Autonomia,,,,,Acrobacia,DES,FALSE,0,Natureza,INT,FALSE,0,,0
+,,,,,,,,,Autônoma,,,,,Furtividade,DES,FALSE,0,Lidar com Animais,INT,FALSE,0,,,,,,,,,,,,,,,,,,,,,Furtividade,DES,FALSE,0,Lidar com Animais,INT,FALSE,0,,,,,,,,,,,,,,,,,,,,,Furtividade,DES,FALSE,0,Lidar com Animais,INT,FALSE,0,,,,,,,,,,,,,,,,,,,,,Furtividade,DES,FALSE,0,Lidar com Animais,INT,FALSE,0
+,,,,,,,,,Aquisição,,,,,Pontaria,DES,FALSE,0,Tecnologia,INT,FALSE,0,,,,,,,,,,,,,,,,Aquisição,,,,,Pontaria,DES,FALSE,0,Tecnologia,INT,FALSE,0,,,,,,,,,,,,,,,,Aquisição,,,,,Pontaria,DES,FALSE,0,Tecnologia,INT,FALSE,0,,,,,,,,,,,,,,,,Aquisição,,,,,Pontaria,DES,FALSE,0,Tecnologia,INT,FALSE,0
+,,,,,,,,,,,,,,Prestidigitação,DES,FALSE,0,Sentir Energia,ESS,FALSE,0,,Especial,,Uivo,,,,,,,,,,,,,,,,,Prestidigitação,DES,FALSE,0,Sentir Energia,ESS,FALSE,0,,Especial,,,,,,,,,,,,,,,,,,,Prestidigitação,DES,FALSE,0,Sentir Energia,ESS,FALSE,0,,Especial,,,,,,,,,,,,,,,,,,,Prestidigitação,DES,FALSE,0,Sentir Energia,ESS,FALSE,0,,Especial
+,,,,,,,,,Obtida no nível,,,,,Investigação,INT,FALSE,0,Percepção,ESS,FALSE,0,,Classe,,,,PE,,,,,,,,,,Obtida no nível,,,,,Investigação,INT,FALSE,0,Percepção,ESS,FALSE,0,,Classe,,,,PE,,,,,,,,,,Obtida no nível,,,,,Investigação,INT,FALSE,0,Percepção,ESS,FALSE,0,,Classe,,,,PE,,,,,,,,,,Obtida no nível,,,,,Investigação,INT,FALSE,0,Percepção,ESS,FALSE,0,,Classe,,,,PE
+,,,,,,,,,,,,,,Intuição,INT,FALSE,0,Persuasão,ESS,FALSE,0,,2,,,,6,,,,,,,,,,,,,,,Intuição,INT,FALSE,0,Persuasão,ESS,FALSE,0,,1,,,,,,,,,,,,,,,,,,,Intuição,INT,FALSE,0,Persuasão,ESS,FALSE,0,,1,,,,,,,,,,,,,,,,,,,Intuição,INT,FALSE,0,Persuasão,ESS,FALSE,0,,1
+,,,,,,,,,Talismã,,,,,Ocultismo,INT,FALSE,0,Enganação,ESS,FALSE,0,,,,,,,,,,,,,,,,Talismã,,,,,Ocultismo,INT,FALSE,0,Enganação,ESS,FALSE,0,,,,,,,,,,,,,,,,Talismã,,,,,Ocultismo,INT,FALSE,0,Enganação,ESS,FALSE,0,,,,,,,,,,,,,,,,Talismã,,,,,Ocultismo,INT,FALSE,0,Enganação,ESS,FALSE,0
+,,,,,,,,,,,,,,Religião,INT,FALSE,0,Intimidação,ESS,FALSE,0,,,,,,,,,,,,,,,,,,,,,Religião,INT,FALSE,0,Intimidação,ESS,FALSE,0,,,,,,,,,,,,,,,,,,,,,Religião,INT,FALSE,0,Intimidação,ESS,FALSE,0,,,,,,,,,,,,,,,,,,,,,Religião,INT,FALSE,0,Intimidação,ESS,FALSE,0
+,,,,,,,,,Ofício compatível,,,,,História,INT,FALSE,0,Atuação,ESS,FALSE,0,,Repertório,,,,,,,,,,,,,,Ofício compatível,,,,,História,INT,FALSE,0,Atuação,ESS,FALSE,0,,Repertório,,,,,,,,,,,,,,Ofício compatível,,,,,História,INT,FALSE,0,Atuação,ESS,FALSE,0,,Repertório,,,,,,,,,,,,,,Ofício compatível,,,,,História,INT,FALSE,0,Atuação,ESS,FALSE,0,,Repertório
+,,,,,,,,,,,,,,Hierarquia,INT,FALSE,0,Provocar,ESS,FALSE,0,,Especiais + domínio,,,,1 + 0 de 3,,,,,,,,,,,,,,,Hierarquia,INT,FALSE,0,Provocar,ESS,FALSE,0,,Especiais + domínio,,,,0 + 0 de 3,,,,,,,,,,,,,,,Hierarquia,INT,FALSE,0,Provocar,ESS,FALSE,0,,Especiais + domínio,,,,0 + 0 de 3,,,,,,,,,,,,,,,Hierarquia,INT,FALSE,0,Provocar,ESS,FALSE,0,,Especiais + domínio,,,,0 + 0 de 3
+,,,,,,,,,"Corpo, sentidos e comunicação",,,,,Medicina,INT,FALSE,0,,,,,,Dado da básica,,,,2d6,,,,,,,,,,"Corpo, sentidos e comunicação",,,,,Medicina,INT,FALSE,0,,,,,,Dado da básica,,,,2d6,,,,,,,,,,"Corpo, sentidos e comunicação",,,,,Medicina,INT,FALSE,0,,,,,,Dado da básica,,,,2d6,,,,,,,,,,"Corpo, sentidos e comunicação",,,,,Medicina,INT,FALSE,0,,,,,,Dado da básica,,,,2d6
+,,,,,,,,,,,,,,Treinadas / limite,,,,B/D do limite,,,,,Repertório da trilha,,,,0,,,,,,,,,,,,,,,Treinadas / limite,,,,B/D do limite,,,,,Repertório da trilha,,,,0,,,,,,,,,,,,,,,Treinadas / limite,,,,B/D do limite,,,,,Repertório da trilha,,,,0,,,,,,,,,,,,,,,Treinadas / limite,,,,B/D do limite,,,,,Repertório da trilha,,,,0
+,,,,,,,,,,,,,,1 / 4,,,,0,,,,,Limite da trilha,,,,0,,,,,,,,,,,,,,,0 / 4,,,,0,,,,,Limite da trilha,,,,0,,,,,,,,,,,,,,,0 / 4,,,,0,,,,,Limite da trilha,,,,0,,,,,,,,,,,,,,,0 / 4,,,,0,,,,,Limite da trilha,,,,0
+,,,,,,,,,,,,,,,,,,,,,,,Abra as cartas pelo + à esquerda das linhas.,,,,,,,,,,,,,,,,,,,,,,,,,,,,Abra as cartas pelo + à esquerda das linhas.,,,,,,,,,,,,,,,,,,,,,,,,,,,,Abra as cartas pelo + à esquerda das linhas.,,,,,,,,,,,,,,,,,,,,,,,,,,,,Abra as cartas pelo + à esquerda das linhas.
+
+,,,,,"◇  Vida, combate e resistências",,,,,,,,,◇  Equipamento e famílias,,,,,,,,,◇  Atributos e talentos,,,,,,,,,,"◇  Vida, combate e resistências",,,,,,,,,◇  Equipamento e famílias,,,,,,,,,◇  Atributos e talentos,,,,,,,,,,"◇  Vida, combate e resistências",,,,,,,,,◇  Equipamento e famílias,,,,,,,,,◇  Atributos e talentos,,,,,,,,,,"◇  Vida, combate e resistências",,,,,,,,,◇  Equipamento e famílias,,,,,,,,,◇  Atributos e talentos
+,,,,,Vida atual,,Vida máx.,,Temporária,,± Vida,,,Espaço,Item,,Vol.,Família,Escolha,,,,Atributo,Pts.,B/D,Total,Talento,Escolha,,,,,Vida atual,,Vida máx.,,Temporária,,± Vida,,,Espaço,Item,,Vol.,Família,Escolha,,,,Atributo,Pts.,B/D,Total,Talento,Escolha,,,,,Vida atual,,Vida máx.,,Temporária,,± Vida,,,Espaço,Item,,Vol.,Família,Escolha,,,,Atributo,Pts.,B/D,Total,Talento,Escolha,,,,,Vida atual,,Vida máx.,,Temporária,,± Vida,,,Espaço,Item,,Vol.,Família,Escolha,,,,Atributo,Pts.,B/D,Total,Talento,Escolha
+,,,,,20,,52,,0,,,,,Mão 1,Colar,,1,1 · Livre,Alcance,,,,FOR,3,0,3,Nível 1 · CE 1,,,,,,8,,32,,0,,,,,Mão 1,,,,1 · Livre,,,,,FOR,0,0,0,Nível 1 · CE 1,,,,,,8,,32,,0,,,,,Mão 1,,,,1 · Livre,,,,,FOR,0,0,0,Nível 1 · CE 1,,,,,,8,,32,,0,,,,,Mão 1,,,,1 · Livre,,,,,FOR,0,0,0,Nível 1 · CE 1
+,,,,,Combate,,Total,B/D,Resistência,,Total,B/D,,Mão 2,,,,2 · Aberta,,,,,DES,0,0,0,Nível 6 · CE 1,,,,,,Combate,,Total,B/D,Resistência,,Total,B/D,,Mão 2,,,,2 · Aberta,,,,,DES,0,0,0,Nível 6 · CE 1,,,,,,Combate,,Total,B/D,Resistência,,Total,B/D,,Mão 2,,,,2 · Aberta,,,,,DES,0,0,0,Nível 6 · CE 1,,,,,,Combate,,Total,B/D,Resistência,,Total,B/D,,Mão 2,,,,2 · Aberta,,,,,DES,0,0,0,Nível 6 · CE 1
+,,,,,Ataque,,5,0,Físico,,3,0,,Veste,,,,3 · Aberta,,,,,CON,2,0,2,Nível 10 · CE 2,,,,,,Ataque,,,0,Físico,,0,0,,Veste,,,,3 · Aberta,,,,,CON,0,0,0,Nível 10 · CE 2,,,,,,Ataque,,,0,Físico,,0,0,,Veste,,,,3 · Aberta,,,,,CON,0,0,0,Nível 10 · CE 2,,,,,,Ataque,,,0,Físico,,0,0,,Veste,,,,3 · Aberta,,,,,CON,0,0,0,Nível 10 · CE 2
+,,,,,CD,,13,0,Vigor,,4,0,,Guardado 1,,,,4 · Fechada,,,,,INT,0,0,0,Nível 14 · CE 3,,,,,,CD,,,0,Vigor,,0,0,,Guardado 1,,,,4 · Fechada,,,,,INT,0,0,0,Nível 14 · CE 3,,,,,,CD,,,0,Vigor,,0,0,,Guardado 1,,,,4 · Fechada,,,,,INT,0,0,0,Nível 14 · CE 3,,,,,,CD,,,0,Vigor,,0,0,,Guardado 1,,,,4 · Fechada,,,,,INT,0,0,0,Nível 14 · CE 3
+,,,,,Defesa,,10,0,Intelecto,,0,0,,Guardado 2,,,,5 · Fechada,,,,,ESS,0,0,0,Nível 18 · CE 3,,,,,,Defesa,,10,0,Intelecto,,0,0,,Guardado 2,,,,5 · Fechada,,,,,ESS,0,0,0,Nível 18 · CE 3,,,,,,Defesa,,10,0,Intelecto,,0,0,,Guardado 2,,,,5 · Fechada,,,,,ESS,0,0,0,Nível 18 · CE 3,,,,,,Defesa,,10,0,Intelecto,,0,0,,Guardado 2,,,,5 · Fechada,,,,,ESS,0,0,0,Nível 18 · CE 3
+,,,,,Deslocamento,,9,0,Espírito,,0,0,,Guardado 3,,,,6 · Fechada,,,,,Pontos gastos / disponíveis,,,,Nível 22 · CE 3,,,,,,Deslocamento,,9,0,Espírito,,0,0,,Guardado 3,,,,6 · Fechada,,,,,Pontos gastos / disponíveis,,,,Nível 22 · CE 3,,,,,,Deslocamento,,9,0,Espírito,,0,0,,Guardado 3,,,,6 · Fechada,,,,,Pontos gastos / disponíveis,,,,Nível 22 · CE 3,,,,,,Deslocamento,,9,0,Espírito,,0,0,,Guardado 3,,,,6 · Fechada,,,,,Pontos gastos / disponíveis,,,,Nível 22 · CE 3
+,,,,,Vida máxima,,52,0,Deslocamento em metros,,,,,Guardado 4,,,,7 · Fechada,,,,,5 / 11,,,,Nível 26 · CE 3,,,,,,Vida máxima,,32,0,Deslocamento em metros,,,,,Guardado 4,,,,7 · Fechada,,,,,0 / 11,,,,Nível 26 · CE 3,,,,,,Vida máxima,,32,0,Deslocamento em metros,,,,,Guardado 4,,,,7 · Fechada,,,,,0 / 11,,,,Nível 26 · CE 3,,,,,,Vida máxima,,32,0,Deslocamento em metros,,,,,Guardado 4,,,,7 · Fechada,,,,,0 / 11,,,,Nível 26 · CE 3
+,,,,,Custos e reserva,,,,Ajustes de combate,,,,,Guardado 5,,,,8 · Fechada,,,,,Alma e integridade,,,,Nível 30 · CE 3,,,,,,Custos e reserva,,,,Ajustes de combate,,,,,Guardado 5,,,,8 · Fechada,,,,,Alma e integridade,,,,Nível 30 · CE 3,,,,,,Custos e reserva,,,,Ajustes de combate,,,,,Guardado 5,,,,8 · Fechada,,,,,Alma e integridade,,,,Nível 30 · CE 3,,,,,,Custos e reserva,,,,Ajustes de combate,,,,,Guardado 5,,,,8 · Fechada,,,,,Alma e integridade,,,,Nível 30 · CE 3
+,,,,,Entrada · PE,,3,,Vigor,,TR treinado,,,Volume / limite,,1 / 8,,9 · Fechada,,,,,Alma,Com alma,,,Talentos da trilha · CE 1,,,,,,Entrada · PE,,3,,,,TR treinado,,,Volume / limite,,0 / 5,,9 · Fechada,,,,,Alma,Com alma,,,Talentos da trilha · CE 1,,,,,,Entrada · PE,,3,,,,TR treinado,,,Volume / limite,,0 / 5,,9 · Fechada,,,,,Alma,Com alma,,,Talentos da trilha · CE 1,,,,,,Entrada · PE,,3,,,,TR treinado,,,Volume / limite,,0 / 5,,9 · Fechada,,,,,Alma,Com alma,,,Talentos da trilha · CE 1
+,,,,,Retorno · PE,,6,,Força,,Atributo de acerto,,,Definição da invocação,,,,Famílias customizadas,,,,,Integridade atual,26,,,Escolha 1,,,,,,Retorno · PE,,6,,,,Atributo de acerto,,,Definição da invocação,,,,Famílias customizadas,,,,,Integridade atual,16,,,Escolha 1,,,,,,Retorno · PE,,6,,,,Atributo de acerto,,,Definição da invocação,,,,Famílias customizadas,,,,,Integridade atual,16,,,Escolha 1,,,,,,Retorno · PE,,6,,,,Atributo de acerto,,,Definição da invocação,,,,Famílias customizadas,,,,,Integridade atual,16,,,Escolha 1
+,,,,,Reserva de PE,,,,Força,,Físico usa,,,,,,,,,,,,Integridade máxima,26,,,Escolha 2,,,,,,Reserva de PE,,,,Força,,Físico usa,,,,,,,,,,,,Integridade máxima,16,,,Escolha 2,,,,,,Reserva de PE,,,,Força,,Físico usa,,,,,,,,,,,,Integridade máxima,16,,,Escolha 2,,,,,,Reserva de PE,,,,Força,,Físico usa,,,,,,,,,,,,Integridade máxima,16,,,Escolha 2
+,,,,,Reserva máxima,,,,,,,,,,,,,,,,,,Estágio,0,,,Escolha 3,,,,,,Reserva máxima,,,,,,,,,,,,,,,,,,Estágio,0,,,Escolha 3,,,,,,Reserva máxima,,,,,,,,,,,,,,,,,,Estágio,0,,,Escolha 3,,,,,,Reserva máxima,,,,,,,,,,,,,,,,,,Estágio,0,,,Escolha 3
+,,,,,Condições e usos gastos,,,,,,,,,,,,,,,,,,Anotações,,,,Talentos da entidade,,,,,,Condições e usos gastos,,,,,,,,,,,,,,,,,,Anotações,,,,Talentos da entidade,,,,,,Condições e usos gastos,,,,,,,,,,,,,,,,,,Anotações,,,,Talentos da entidade,,,,,,Condições e usos gastos,,,,,,,,,,,,,,,,,,Anotações,,,,Talentos da entidade
+,,,,,,,,,,,,,,,,,,,,,,,,,,,0 / 3,,,,,,,,,,,,,,,,,,,,,,,,,,,,0 / 3,,,,,,,,,,,,,,,,,,,,,,,,,,,,0 / 3,,,,,,,,,,,,,,,,,,,,,,,,,,,,0 / 3
+,,,,,,,,,,,,,,,,,,Abertas 1 de 3 · Livres 1 de 1,,,,,,,,,,,,,,,,,,,,,,,,,,,,Abertas 0 de 3 · Livres 0 de 1,,,,,,,,,,,,,,,,,,,,,,,,,,,,Abertas 0 de 3 · Livres 0 de 1,,,,,,,,,,,,,,,,,,,,,,,,,,,,Abertas 0 de 3 · Livres 0 de 1
+,,,,,Cartas  ·  Invocação 01,,,,,,,,Rex,,,,,,,,,,,,,,,,,,,,Cartas  ·  Invocação 02,,,,,,,,,,,,,,,,,,,,,,,,,,,,Cartas  ·  Invocação 03,,,,,,,,,,,,,,,,,,,,,,,,,,,,Cartas  ·  Invocação 04,,,,,,,,Quarta
+,,,,,Básica 1,,,,,,,,,Especial 1,,,,,,,,,Especial 2 · Nv. 4,,,,,,,,,,Básica 1,,,,,,,,,Especial 1,,,,,,,,,Especial 2 · Nv. 4,,,,,,,,,,Básica 1,,,,,,,,,Especial 1,,,,,,,,,Especial 2 · Nv. 4,,,,,,,,,,Básica 1,,,,,,,,,Especial 1,,,,,,,,,Especial 2 · Nv. 4
+,,,,,◇,Básica 1,,,,,,,,◇,Especial 1,,,,,,,,◇,Especial 2 · Nv. 4,,,,,,,,,◇,Básica 1,,,,,,,,◇,Especial 1,,,,,,,,◇,Especial 2 · Nv. 4,,,,,,,,,◇,Básica 1,,,,,,,,◇,Especial 1,,,,,,,,◇,Especial 2 · Nv. 4,,,,,,,,,◇,Básica 1,,,,,,,,◇,Especial 1,,,,,,,,◇,Especial 2 · Nv. 4
+,,,,,Nome,,Classe,,,PE,,,,Nome,,Classe,,,PE,,,,Nome,,Classe,,,PE,,,,,Nome,,Classe,,,PE,,,,Nome,,Classe,,,PE,,,,Nome,,Classe,,,PE,,,,,Nome,,Classe,,,PE,,,,Nome,,Classe,,,PE,,,,Nome,,Classe,,,PE,,,,,Nome,,Classe,,,PE,,,,Nome,,Classe,,,PE,,,,Nome,,Classe,,,PE
+,,,,,Mordida,,0,,,0,,,,Uivo,,2,,,6,,,,,,1,,,,,,,,,,0,,,,,,,,,1,,,,,,,,,1,,,,,,,,,,0,,,,,,,,,1,,,,,,,,,1,,,,,,,,,,0,,,,,,,,,1,,,,,,,,,1
+,,,,,Descrição,,,,,,,,,Descrição,,,,,,,,,Descrição,,,,,,,,,,Descrição,,,,,,,,,Descrição,,,,,,,,,Descrição,,,,,,,,,,Descrição,,,,,,,,,Descrição,,,,,,,,,Descrição,,,,,,,,,,Descrição,,,,,,,,,Descrição,,,,,,,,,Descrição
+
+
+,,,,,Forma,,,,Função,,,,,Forma,,,,Função,,,,,Forma,,,,Função,,,,,,Forma,,,,Função,,,,,Forma,,,,Função,,,,,Forma,,,,Função,,,,,,Forma,,,,Função,,,,,Forma,,,,Função,,,,,Forma,,,,Função,,,,,,Forma,,,,Função,,,,,Forma,,,,Função,,,,,Forma,,,,Função
+,,,,,Projétil,,,,,,,,,Projétil,,,,,,,,,Projétil,,,,,,,,,,Projétil,,,,,,,,,Projétil,,,,,,,,,Projétil,,,,,,,,,,Projétil,,,,,,,,,Projétil,,,,,,,,,Projétil,,,,,,,,,,Projétil,,,,,,,,,Projétil,,,,,,,,,Projétil
+,,,,,Dano,,,,Tipo de dano,,,,,Dano,,,,Tipo de dano,,,,,Dano,,,,Tipo de dano,,,,,,Dano,,,,Tipo de dano,,,,,Dano,,,,Tipo de dano,,,,,Dano,,,,Tipo de dano,,,,,,Dano,,,,Tipo de dano,,,,,Dano,,,,Tipo de dano,,,,,Dano,,,,Tipo de dano,,,,,,Dano,,,,Tipo de dano,,,,,Dano,,,,Tipo de dano,,,,,Dano,,,,Tipo de dano
+
+,,,,,Ação,,,,Alcance e área,,,,,Ação,,,,Alcance e área,,,,,Ação,,,,Alcance e área,,,,,,Ação,,,,Alcance e área,,,,,Ação,,,,Alcance e área,,,,,Ação,,,,Alcance e área,,,,,,Ação,,,,Alcance e área,,,,,Ação,,,,Alcance e área,,,,,Ação,,,,Alcance e área,,,,,,Ação,,,,Alcance e área,,,,,Ação,,,,Alcance e área,,,,,Ação,,,,Alcance e área
+,,,,,Atuação básica,,,,,,,,,Padrão,,,,,,,,,Padrão,,,,,,,,,,Atuação básica,,,,,,,,,Padrão,,,,,,,,,Padrão,,,,,,,,,,Atuação básica,,,,,,,,,Padrão,,,,,,,,,Padrão,,,,,,,,,,Atuação básica,,,,,,,,,Padrão,,,,,,,,,Padrão
+,,,,,Melhorias,,,,,Peso,,,,Melhorias,,,,,Peso,,,,Melhorias,,,,,Peso,,,,,Melhorias,,,,,Peso,,,,Melhorias,,,,,Peso,,,,Melhorias,,,,,Peso,,,,,Melhorias,,,,,Peso,,,,Melhorias,,,,,Peso,,,,Melhorias,,,,,Peso,,,,,Melhorias,,,,,Peso,,,,Melhorias,,,,,Peso,,,,Melhorias,,,,,Peso
+
+
+
+
+,,,,,Restrições,,,,,Peso,,,,Restrições,,,,,Peso,,,,Restrições,,,,,Peso,,,,,Restrições,,,,,Peso,,,,Restrições,,,,,Peso,,,,Restrições,,,,,Peso,,,,,Restrições,,,,,Peso,,,,Restrições,,,,,Peso,,,,Restrições,,,,,Peso,,,,,Restrições,,,,,Peso,,,,Restrições,,,,,Peso,,,,Restrições,,,,,Peso
+
+
+,,,,,Inescapável,,,FALSE,Certeiro,,,FALSE,,Inescapável,,,FALSE,Certeiro,,,FALSE,,Inescapável,,,FALSE,Certeiro,,,FALSE,,,Inescapável,,,FALSE,Certeiro,,,FALSE,,Inescapável,,,FALSE,Certeiro,,,FALSE,,Inescapável,,,FALSE,Certeiro,,,FALSE,,,Inescapável,,,FALSE,Certeiro,,,FALSE,,Inescapável,,,FALSE,Certeiro,,,FALSE,,Inescapável,,,FALSE,Certeiro,,,FALSE,,,Inescapável,,,FALSE,Certeiro,,,FALSE,,Inescapável,,,FALSE,Certeiro,,,FALSE,,Inescapável,,,FALSE,Certeiro,,,FALSE
+,,,,,Conta,,,,2d6 = 2d6 · alcance 9 m,,,,,Conta,,,,4 − 0 = 4 pontos · alcance base 18 m,,,,,Conta,,,,,,,,,,Conta,,,,,,,,,Conta,,,,,,,,,Conta,,,,,,,,,,Conta,,,,,,,,,Conta,,,,,,,,,Conta,,,,,,,,,,Conta,,,,,,,,,Conta,,,,,,,,,Conta
+,,,,,Limite,,,,Melhorias 0 de 1 · Restrições 0 de 1,,,,,Limite,,,,Melhorias 0 de 2 · Restrições 0 de 2,,,,,Limite,,,,,,,,,,Limite,,,,,,,,,Limite,,,,,,,,,Limite,,,,,,,,,,Limite,,,,,,,,,Limite,,,,,,,,,Limite,,,,,,,,,,Limite,,,,,,,,,Limite,,,,,,,,,Limite
+,,,,,Resolução e efeitos,,,,,,,,,Resolução e efeitos,,,,,,,,,Resolução e efeitos,,,,,,,,,,Resolução e efeitos,,,,,,,,,Resolução e efeitos,,,,,,,,,Resolução e efeitos,,,,,,,,,,Resolução e efeitos,,,,,,,,,Resolução e efeitos,,,,,,,,,Resolução e efeitos,,,,,,,,,,Resolução e efeitos,,,,,,,,,Resolução e efeitos,,,,,,,,,Resolução e efeitos
+
+
+
+
+,,,,,Básica 2 · Nv. 11,,,,,,,,,Especial 3 · Nv. 8,,,,,,,,,Especial 4 · Nv. 12,,,,,,,,,,Básica 2 · Nv. 11,,,,,,,,,Especial 3 · Nv. 8,,,,,,,,,Especial 4 · Nv. 12,,,,,,,,,,Básica 2 · Nv. 11,,,,,,,,,Especial 3 · Nv. 8,,,,,,,,,Especial 4 · Nv. 12,,,,,,,,,,Básica 2 · Nv. 11,,,,,,,,,Especial 3 · Nv. 8,,,,,,,,,Especial 4 · Nv. 12
+,,,,,◇,Básica 2 · Nv. 11,,,,,,,,◇,Especial 3 · Nv. 8,,,,,,,,◇,Especial 4 · Nv. 12,,,,,,,,,◇,Básica 2 · Nv. 11,,,,,,,,◇,Especial 3 · Nv. 8,,,,,,,,◇,Especial 4 · Nv. 12,,,,,,,,,◇,Básica 2 · Nv. 11,,,,,,,,◇,Especial 3 · Nv. 8,,,,,,,,◇,Especial 4 · Nv. 12,,,,,,,,,◇,Básica 2 · Nv. 11,,,,,,,,◇,Especial 3 · Nv. 8,,,,,,,,◇,Especial 4 · Nv. 12
+,,,,,Nome,,Classe,,,PE,,,,Nome,,Classe,,,PE,,,,Nome,,Classe,,,PE,,,,,Nome,,Classe,,,PE,,,,Nome,,Classe,,,PE,,,,Nome,,Classe,,,PE,,,,,Nome,,Classe,,,PE,,,,Nome,,Classe,,,PE,,,,Nome,,Classe,,,PE,,,,,Nome,,Classe,,,PE,,,,Nome,,Classe,,,PE,,,,Nome,,Classe,,,PE
+,,,,,,,0,,,,,,,,,1,,,,,,,,,1,,,,,,,,,,0,,,,,,,,,1,,,,,,,,,1,,,,,,,,,,0,,,,,,,,,1,,,,,,,,,1,,,,,,,,,,0,,,,,,,,,1,,,,,,,,,1
+,,,,,Descrição,,,,,,,,,Descrição,,,,,,,,,Descrição,,,,,,,,,,Descrição,,,,,,,,,Descrição,,,,,,,,,Descrição,,,,,,,,,,Descrição,,,,,,,,,Descrição,,,,,,,,,Descrição,,,,,,,,,,Descrição,,,,,,,,,Descrição,,,,,,,,,Descrição
+
+
+,,,,,Forma,,,,Função,,,,,Forma,,,,Função,,,,,Forma,,,,Função,,,,,,Forma,,,,Função,,,,,Forma,,,,Função,,,,,Forma,,,,Função,,,,,,Forma,,,,Função,,,,,Forma,,,,Função,,,,,Forma,,,,Função,,,,,,Forma,,,,Função,,,,,Forma,,,,Função,,,,,Forma,,,,Função
+,,,,,Projétil,,,,,,,,,Projétil,,,,,,,,,Projétil,,,,,,,,,,Projétil,,,,,,,,,Projétil,,,,,,,,,Projétil,,,,,,,,,,Projétil,,,,,,,,,Projétil,,,,,,,,,Projétil,,,,,,,,,,Projétil,,,,,,,,,Projétil,,,,,,,,,Projétil
+,,,,,Dano,,,,Tipo de dano,,,,,Dano,,,,Tipo de dano,,,,,Dano,,,,Tipo de dano,,,,,,Dano,,,,Tipo de dano,,,,,Dano,,,,Tipo de dano,,,,,Dano,,,,Tipo de dano,,,,,,Dano,,,,Tipo de dano,,,,,Dano,,,,Tipo de dano,,,,,Dano,,,,Tipo de dano,,,,,,Dano,,,,Tipo de dano,,,,,Dano,,,,Tipo de dano,,,,,Dano,,,,Tipo de dano
+
+,,,,,Ação,,,,Alcance e área,,,,,Ação,,,,Alcance e área,,,,,Ação,,,,Alcance e área,,,,,,Ação,,,,Alcance e área,,,,,Ação,,,,Alcance e área,,,,,Ação,,,,Alcance e área,,,,,,Ação,,,,Alcance e área,,,,,Ação,,,,Alcance e área,,,,,Ação,,,,Alcance e área,,,,,,Ação,,,,Alcance e área,,,,,Ação,,,,Alcance e área,,,,,Ação,,,,Alcance e área
+,,,,,Atuação básica,,,,,,,,,Padrão,,,,,,,,,Padrão,,,,,,,,,,Atuação básica,,,,,,,,,Padrão,,,,,,,,,Padrão,,,,,,,,,,Atuação básica,,,,,,,,,Padrão,,,,,,,,,Padrão,,,,,,,,,,Atuação básica,,,,,,,,,Padrão,,,,,,,,,Padrão
+,,,,,Melhorias,,,,,Peso,,,,Melhorias,,,,,Peso,,,,Melhorias,,,,,Peso,,,,,Melhorias,,,,,Peso,,,,Melhorias,,,,,Peso,,,,Melhorias,,,,,Peso,,,,,Melhorias,,,,,Peso,,,,Melhorias,,,,,Peso,,,,Melhorias,,,,,Peso,,,,,Melhorias,,,,,Peso,,,,Melhorias,,,,,Peso,,,,Melhorias,,,,,Peso
+
+
+
+
+,,,,,Restrições,,,,,Peso,,,,Restrições,,,,,Peso,,,,Restrições,,,,,Peso,,,,,Restrições,,,,,Peso,,,,Restrições,,,,,Peso,,,,Restrições,,,,,Peso,,,,,Restrições,,,,,Peso,,,,Restrições,,,,,Peso,,,,Restrições,,,,,Peso,,,,,Restrições,,,,,Peso,,,,Restrições,,,,,Peso,,,,Restrições,,,,,Peso
+
+
+,,,,,Inescapável,,,FALSE,Certeiro,,,FALSE,,Inescapável,,,FALSE,Certeiro,,,FALSE,,Inescapável,,,FALSE,Certeiro,,,FALSE,,,Inescapável,,,FALSE,Certeiro,,,FALSE,,Inescapável,,,FALSE,Certeiro,,,FALSE,,Inescapável,,,FALSE,Certeiro,,,FALSE,,,Inescapável,,,FALSE,Certeiro,,,FALSE,,Inescapável,,,FALSE,Certeiro,,,FALSE,,Inescapável,,,FALSE,Certeiro,,,FALSE,,,Inescapável,,,FALSE,Certeiro,,,FALSE,,Inescapável,,,FALSE,Certeiro,,,FALSE,,Inescapável,,,FALSE,Certeiro,,,FALSE
+,,,,,Conta,,,,,,,,,Conta,,,,,,,,,Conta,,,,,,,,,,Conta,,,,,,,,,Conta,,,,,,,,,Conta,,,,,,,,,,Conta,,,,,,,,,Conta,,,,,,,,,Conta,,,,,,,,,,Conta,,,,,,,,,Conta,,,,,,,,,Conta
+,,,,,Limite,,,,,,,,,Limite,,,,,,,,,Limite,,,,,,,,,,Limite,,,,,,,,,Limite,,,,,,,,,Limite,,,,,,,,,,Limite,,,,,,,,,Limite,,,,,,,,,Limite,,,,,,,,,,Limite,,,,,,,,,Limite,,,,,,,,,Limite
+,,,,,Resolução e efeitos,,,,,,,,,Resolução e efeitos,,,,,,,,,Resolução e efeitos,,,,,,,,,,Resolução e efeitos,,,,,,,,,Resolução e efeitos,,,,,,,,,Resolução e efeitos,,,,,,,,,,Resolução e efeitos,,,,,,,,,Resolução e efeitos,,,,,,,,,Resolução e efeitos,,,,,,,,,,Resolução e efeitos,,,,,,,,,Resolução e efeitos,,,,,,,,,Resolução e efeitos
+
+
+
+
+,,,,,Especial 5 · Nv. 16,,,,,,,,,Especial 6 · Nv. 20,,,,,,,,,Especial 7 · Nv. 24,,,,,,,,,,Especial 5 · Nv. 16,,,,,,,,,Especial 6 · Nv. 20,,,,,,,,,Especial 7 · Nv. 24,,,,,,,,,,Especial 5 · Nv. 16,,,,,,,,,Especial 6 · Nv. 20,,,,,,,,,Especial 7 · Nv. 24,,,,,,,,,,Especial 5 · Nv. 16,,,,,,,,,Especial 6 · Nv. 20,,,,,,,,,Especial 7 · Nv. 24
+,,,,,◇,Especial 5 · Nv. 16,,,,,,,,◇,Especial 6 · Nv. 20,,,,,,,,◇,Especial 7 · Nv. 24,,,,,,,,,◇,Especial 5 · Nv. 16,,,,,,,,◇,Especial 6 · Nv. 20,,,,,,,,◇,Especial 7 · Nv. 24,,,,,,,,,◇,Especial 5 · Nv. 16,,,,,,,,◇,Especial 6 · Nv. 20,,,,,,,,◇,Especial 7 · Nv. 24,,,,,,,,,◇,Especial 5 · Nv. 16,,,,,,,,◇,Especial 6 · Nv. 20,,,,,,,,◇,Especial 7 · Nv. 24
+,,,,,Nome,,Classe,,,PE,,,,Nome,,Classe,,,PE,,,,Nome,,Classe,,,PE,,,,,Nome,,Classe,,,PE,,,,Nome,,Classe,,,PE,,,,Nome,,Classe,,,PE,,,,,Nome,,Classe,,,PE,,,,Nome,,Classe,,,PE,,,,Nome,,Classe,,,PE,,,,,Nome,,Classe,,,PE,,,,Nome,,Classe,,,PE,,,,Nome,,Classe,,,PE
+,,,,,,,1,,,,,,,,,1,,,,,,,,,1,,,,,,,,,,1,,,,,,,,,1,,,,,,,,,1,,,,,,,,,,1,,,,,,,,,1,,,,,,,,,1,,,,,,,,,,1,,,,,,,,,1,,,,,,,,,1
+,,,,,Descrição,,,,,,,,,Descrição,,,,,,,,,Descrição,,,,,,,,,,Descrição,,,,,,,,,Descrição,,,,,,,,,Descrição,,,,,,,,,,Descrição,,,,,,,,,Descrição,,,,,,,,,Descrição,,,,,,,,,,Descrição,,,,,,,,,Descrição,,,,,,,,,Descrição
+
+
+,,,,,Forma,,,,Função,,,,,Forma,,,,Função,,,,,Forma,,,,Função,,,,,,Forma,,,,Função,,,,,Forma,,,,Função,,,,,Forma,,,,Função,,,,,,Forma,,,,Função,,,,,Forma,,,,Função,,,,,Forma,,,,Função,,,,,,Forma,,,,Função,,,,,Forma,,,,Função,,,,,Forma,,,,Função
+,,,,,Projétil,,,,,,,,,Projétil,,,,,,,,,Projétil,,,,,,,,,,Projétil,,,,,,,,,Projétil,,,,,,,,,Projétil,,,,,,,,,,Projétil,,,,,,,,,Projétil,,,,,,,,,Projétil,,,,,,,,,,Projétil,,,,,,,,,Projétil,,,,,,,,,Projétil
+,,,,,Dano,,,,Tipo de dano,,,,,Dano,,,,Tipo de dano,,,,,Dano,,,,Tipo de dano,,,,,,Dano,,,,Tipo de dano,,,,,Dano,,,,Tipo de dano,,,,,Dano,,,,Tipo de dano,,,,,,Dano,,,,Tipo de dano,,,,,Dano,,,,Tipo de dano,,,,,Dano,,,,Tipo de dano,,,,,,Dano,,,,Tipo de dano,,,,,Dano,,,,Tipo de dano,,,,,Dano,,,,Tipo de dano
+
+,,,,,Ação,,,,Alcance e área,,,,,Ação,,,,Alcance e área,,,,,Ação,,,,Alcance e área,,,,,,Ação,,,,Alcance e área,,,,,Ação,,,,Alcance e área,,,,,Ação,,,,Alcance e área,,,,,,Ação,,,,Alcance e área,,,,,Ação,,,,Alcance e área,,,,,Ação,,,,Alcance e área,,,,,,Ação,,,,Alcance e área,,,,,Ação,,,,Alcance e área,,,,,Ação,,,,Alcance e área
+,,,,,Padrão,,,,,,,,,Padrão,,,,,,,,,Padrão,,,,,,,,,,Padrão,,,,,,,,,Padrão,,,,,,,,,Padrão,,,,,,,,,,Padrão,,,,,,,,,Padrão,,,,,,,,,Padrão,,,,,,,,,,Padrão,,,,,,,,,Padrão,,,,,,,,,Padrão
+,,,,,Melhorias,,,,,Peso,,,,Melhorias,,,,,Peso,,,,Melhorias,,,,,Peso,,,,,Melhorias,,,,,Peso,,,,Melhorias,,,,,Peso,,,,Melhorias,,,,,Peso,,,,,Melhorias,,,,,Peso,,,,Melhorias,,,,,Peso,,,,Melhorias,,,,,Peso,,,,,Melhorias,,,,,Peso,,,,Melhorias,,,,,Peso,,,,Melhorias,,,,,Peso
+
+
+
+
+,,,,,Restrições,,,,,Peso,,,,Restrições,,,,,Peso,,,,Restrições,,,,,Peso,,,,,Restrições,,,,,Peso,,,,Restrições,,,,,Peso,,,,Restrições,,,,,Peso,,,,,Restrições,,,,,Peso,,,,Restrições,,,,,Peso,,,,Restrições,,,,,Peso,,,,,Restrições,,,,,Peso,,,,Restrições,,,,,Peso,,,,Restrições,,,,,Peso
+
+
+,,,,,Inescapável,,,FALSE,Certeiro,,,FALSE,,Inescapável,,,FALSE,Certeiro,,,FALSE,,Inescapável,,,FALSE,Certeiro,,,FALSE,,,Inescapável,,,FALSE,Certeiro,,,FALSE,,Inescapável,,,FALSE,Certeiro,,,FALSE,,Inescapável,,,FALSE,Certeiro,,,FALSE,,,Inescapável,,,FALSE,Certeiro,,,FALSE,,Inescapável,,,FALSE,Certeiro,,,FALSE,,Inescapável,,,FALSE,Certeiro,,,FALSE,,,Inescapável,,,FALSE,Certeiro,,,FALSE,,Inescapável,,,FALSE,Certeiro,,,FALSE,,Inescapável,,,FALSE,Certeiro,,,FALSE
+,,,,,Conta,,,,,,,,,Conta,,,,,,,,,Conta,,,,,,,,,,Conta,,,,,,,,,Conta,,,,,,,,,Conta,,,,,,,,,,Conta,,,,,,,,,Conta,,,,,,,,,Conta,,,,,,,,,,Conta,,,,,,,,,Conta,,,,,,,,,Conta
+,,,,,Limite,,,,,,,,,Limite,,,,,,,,,Limite,,,,,,,,,,Limite,,,,,,,,,Limite,,,,,,,,,Limite,,,,,,,,,,Limite,,,,,,,,,Limite,,,,,,,,,Limite,,,,,,,,,,Limite,,,,,,,,,Limite,,,,,,,,,Limite
+,,,,,Resolução e efeitos,,,,,,,,,Resolução e efeitos,,,,,,,,,Resolução e efeitos,,,,,,,,,,Resolução e efeitos,,,,,,,,,Resolução e efeitos,,,,,,,,,Resolução e efeitos,,,,,,,,,,Resolução e efeitos,,,,,,,,,Resolução e efeitos,,,,,,,,,Resolução e efeitos,,,,,,,,,,Resolução e efeitos,,,,,,,,,Resolução e efeitos,,,,,,,,,Resolução e efeitos
+
+
+
+
+,,,,,Especial 8 · Nv. 28,,,,,,,,,Escolha da trilha 1,,,,,,,,,Escolha da trilha 2,,,,,,,,,,Especial 8 · Nv. 28,,,,,,,,,Escolha da trilha 1,,,,,,,,,Escolha da trilha 2,,,,,,,,,,Especial 8 · Nv. 28,,,,,,,,,Escolha da trilha 1,,,,,,,,,Escolha da trilha 2,,,,,,,,,,Especial 8 · Nv. 28,,,,,,,,,Escolha da trilha 1,,,,,,,,,Escolha da trilha 2
+,,,,,◇,Especial 8 · Nv. 28,,,,,,,,◇,Escolha da trilha 1,,,,,,,,◇,Escolha da trilha 2,,,,,,,,,◇,Especial 8 · Nv. 28,,,,,,,,◇,Escolha da trilha 1,,,,,,,,◇,Escolha da trilha 2,,,,,,,,,◇,Especial 8 · Nv. 28,,,,,,,,◇,Escolha da trilha 1,,,,,,,,◇,Escolha da trilha 2,,,,,,,,,◇,Especial 8 · Nv. 28,,,,,,,,◇,Escolha da trilha 1,,,,,,,,◇,Escolha da trilha 2
+,,,,,Nome,,Classe,,,PE,,,,Nome,,Classe,,,PE,,,,Nome,,Classe,,,PE,,,,,Nome,,Classe,,,PE,,,,Nome,,Classe,,,PE,,,,Nome,,Classe,,,PE,,,,,Nome,,Classe,,,PE,,,,Nome,,Classe,,,PE,,,,Nome,,Classe,,,PE,,,,,Nome,,Classe,,,PE,,,,Nome,,Classe,,,PE,,,,Nome,,Classe,,,PE
+,,,,,,,1,,,,,,,,,1,,,,,,,,,1,,,,,,,,,,1,,,,,,,,,1,,,,,,,,,1,,,,,,,,,,1,,,,,,,,,1,,,,,,,,,1,,,,,,,,,,1,,,,,,,,,1,,,,,,,,,1
+,,,,,Descrição,,,,,,,,,Descrição,,,,,,,,,Descrição,,,,,,,,,,Descrição,,,,,,,,,Descrição,,,,,,,,,Descrição,,,,,,,,,,Descrição,,,,,,,,,Descrição,,,,,,,,,Descrição,,,,,,,,,,Descrição,,,,,,,,,Descrição,,,,,,,,,Descrição
+
+
+,,,,,Forma,,,,Função,,,,,Forma,,,,Função,,,,,Forma,,,,Função,,,,,,Forma,,,,Função,,,,,Forma,,,,Função,,,,,Forma,,,,Função,,,,,,Forma,,,,Função,,,,,Forma,,,,Função,,,,,Forma,,,,Função,,,,,,Forma,,,,Função,,,,,Forma,,,,Função,,,,,Forma,,,,Função
+,,,,,Projétil,,,,,,,,,Projétil,,,,,,,,,Projétil,,,,,,,,,,Projétil,,,,,,,,,Projétil,,,,,,,,,Projétil,,,,,,,,,,Projétil,,,,,,,,,Projétil,,,,,,,,,Projétil,,,,,,,,,,Projétil,,,,,,,,,Projétil,,,,,,,,,Projétil
+,,,,,Dano,,,,Tipo de dano,,,,,Dano,,,,Tipo de dano,,,,,Dano,,,,Tipo de dano,,,,,,Dano,,,,Tipo de dano,,,,,Dano,,,,Tipo de dano,,,,,Dano,,,,Tipo de dano,,,,,,Dano,,,,Tipo de dano,,,,,Dano,,,,Tipo de dano,,,,,Dano,,,,Tipo de dano,,,,,,Dano,,,,Tipo de dano,,,,,Dano,,,,Tipo de dano,,,,,Dano,,,,Tipo de dano
+
+,,,,,Ação,,,,Alcance e área,,,,,Ação,,,,Alcance e área,,,,,Ação,,,,Alcance e área,,,,,,Ação,,,,Alcance e área,,,,,Ação,,,,Alcance e área,,,,,Ação,,,,Alcance e área,,,,,,Ação,,,,Alcance e área,,,,,Ação,,,,Alcance e área,,,,,Ação,,,,Alcance e área,,,,,,Ação,,,,Alcance e área,,,,,Ação,,,,Alcance e área,,,,,Ação,,,,Alcance e área
+,,,,,Padrão,,,,,,,,,Padrão,,,,,,,,,Padrão,,,,,,,,,,Padrão,,,,,,,,,Padrão,,,,,,,,,Padrão,,,,,,,,,,Padrão,,,,,,,,,Padrão,,,,,,,,,Padrão,,,,,,,,,,Padrão,,,,,,,,,Padrão,,,,,,,,,Padrão
+,,,,,Melhorias,,,,,Peso,,,,Melhorias,,,,,Peso,,,,Melhorias,,,,,Peso,,,,,Melhorias,,,,,Peso,,,,Melhorias,,,,,Peso,,,,Melhorias,,,,,Peso,,,,,Melhorias,,,,,Peso,,,,Melhorias,,,,,Peso,,,,Melhorias,,,,,Peso,,,,,Melhorias,,,,,Peso,,,,Melhorias,,,,,Peso,,,,Melhorias,,,,,Peso
+
+
+
+
+,,,,,Restrições,,,,,Peso,,,,Restrições,,,,,Peso,,,,Restrições,,,,,Peso,,,,,Restrições,,,,,Peso,,,,Restrições,,,,,Peso,,,,Restrições,,,,,Peso,,,,,Restrições,,,,,Peso,,,,Restrições,,,,,Peso,,,,Restrições,,,,,Peso,,,,,Restrições,,,,,Peso,,,,Restrições,,,,,Peso,,,,Restrições,,,,,Peso
+
+
+,,,,,Inescapável,,,FALSE,Certeiro,,,FALSE,,Inescapável,,,FALSE,Certeiro,,,FALSE,,Inescapável,,,FALSE,Certeiro,,,FALSE,,,Inescapável,,,FALSE,Certeiro,,,FALSE,,Inescapável,,,FALSE,Certeiro,,,FALSE,,Inescapável,,,FALSE,Certeiro,,,FALSE,,,Inescapável,,,FALSE,Certeiro,,,FALSE,,Inescapável,,,FALSE,Certeiro,,,FALSE,,Inescapável,,,FALSE,Certeiro,,,FALSE,,,Inescapável,,,FALSE,Certeiro,,,FALSE,,Inescapável,,,FALSE,Certeiro,,,FALSE,,Inescapável,,,FALSE,Certeiro,,,FALSE
+,,,,,Conta,,,,,,,,,Conta,,,,,,,,,Conta,,,,,,,,,,Conta,,,,,,,,,Conta,,,,,,,,,Conta,,,,,,,,,,Conta,,,,,,,,,Conta,,,,,,,,,Conta,,,,,,,,,,Conta,,,,,,,,,Conta,,,,,,,,,Conta
+,,,,,Limite,,,,,,,,,Limite,,,,,,,,,Limite,,,,,,,,,,Limite,,,,,,,,,Limite,,,,,,,,,Limite,,,,,,,,,,Limite,,,,,,,,,Limite,,,,,,,,,Limite,,,,,,,,,,Limite,,,,,,,,,Limite,,,,,,,,,Limite
+,,,,,Resolução e efeitos,,,,,,,,,Resolução e efeitos,,,,,,,,,Resolução e efeitos,,,,,,,,,,Resolução e efeitos,,,,,,,,,Resolução e efeitos,,,,,,,,,Resolução e efeitos,,,,,,,,,,Resolução e efeitos,,,,,,,,,Resolução e efeitos,,,,,,,,,Resolução e efeitos,,,,,,,,,,Resolução e efeitos,,,,,,,,,Resolução e efeitos,,,,,,,,,Resolução e efeitos
+
+
+
+
+,,,,,Escolha da trilha 3,,,,,,,,,Liberação máxima 1,,,,,,,,,Liberação máxima 2,,,,,,,,,,Escolha da trilha 3,,,,,,,,,Liberação máxima 1,,,,,,,,,Liberação máxima 2,,,,,,,,,,Escolha da trilha 3,,,,,,,,,Liberação máxima 1,,,,,,,,,Liberação máxima 2,,,,,,,,,,Escolha da trilha 3,,,,,,,,,Liberação máxima 1,,,,,,,,,Liberação máxima 2
+,,,,,◇,Escolha da trilha 3,,,,,,,,◇,Liberação máxima 1,,,,,,,,◇,Liberação máxima 2,,,,,,,,,◇,Escolha da trilha 3,,,,,,,,◇,Liberação máxima 1,,,,,,,,◇,Liberação máxima 2,,,,,,,,,◇,Escolha da trilha 3,,,,,,,,◇,Liberação máxima 1,,,,,,,,◇,Liberação máxima 2,,,,,,,,,◇,Escolha da trilha 3,,,,,,,,◇,Liberação máxima 1,,,,,,,,◇,Liberação máxima 2
+,,,,,Nome,,Classe,,,PE,,,,Nome,,Classe,,,PE,,,,Nome,,Classe,,,PE,,,,,Nome,,Classe,,,PE,,,,Nome,,Classe,,,PE,,,,Nome,,Classe,,,PE,,,,,Nome,,Classe,,,PE,,,,Nome,,Classe,,,PE,,,,Nome,,Classe,,,PE,,,,,Nome,,Classe,,,PE,,,,Nome,,Classe,,,PE,,,,Nome,,Classe,,,PE
+,,,,,,,1,,,,,,,,,3,,,14,,,,,,3,,,14,,,,,,,1,,,,,,,,,3,,,14,,,,,,3,,,14,,,,,,,1,,,,,,,,,3,,,14,,,,,,3,,,14,,,,,,,1,,,,,,,,,3,,,14,,,,,,3,,,14
+,,,,,Descrição,,,,,,,,,Descrição,,,,,,,,,Descrição,,,,,,,,,,Descrição,,,,,,,,,Descrição,,,,,,,,,Descrição,,,,,,,,,,Descrição,,,,,,,,,Descrição,,,,,,,,,Descrição,,,,,,,,,,Descrição,,,,,,,,,Descrição,,,,,,,,,Descrição
+
+
+,,,,,Forma,,,,Função,,,,,Efeito,,,,,,,,,Efeito,,,,,,,,,,Forma,,,,Função,,,,,Efeito,,,,,,,,,Efeito,,,,,,,,,,Forma,,,,Função,,,,,Efeito,,,,,,,,,Efeito,,,,,,,,,,Forma,,,,Função,,,,,Efeito,,,,,,,,,Efeito
+,,,,,Projétil,,,,,,,,,,,,,,,,,,,,,,,,,,,,Projétil,,,,,,,,,,,,,,,,,,,,,,,,,,,,Projétil,,,,,,,,,,,,,,,,,,,,,,,,,,,,Projétil
+,,,,,Dano,,,,Tipo de dano,,,,,,,,,,,,,,,,,,,,,,,,Dano,,,,Tipo de dano,,,,,,,,,,,,,,,,,,,,,,,,Dano,,,,Tipo de dano,,,,,,,,,,,,,,,,,,,,,,,,Dano,,,,Tipo de dano
+
+,,,,,Ação,,,,Alcance e área,,,,,Dano / dados,,,,Pontos,,,,,Dano / dados,,,,Pontos,,,,,,Ação,,,,Alcance e área,,,,,Dano / dados,,,,Pontos,,,,,Dano / dados,,,,Pontos,,,,,,Ação,,,,Alcance e área,,,,,Dano / dados,,,,Pontos,,,,,Dano / dados,,,,Pontos,,,,,,Ação,,,,Alcance e área,,,,,Dano / dados,,,,Pontos,,,,,Dano / dados,,,,Pontos
+,,,,,Padrão,,,,,,,,,,,,,6 + 3d8,,,,,,,,,6 + 3d8,,,,,,Padrão,,,,,,,,,,,,,6 + 3d8,,,,,,,,,6 + 3d8,,,,,,Padrão,,,,,,,,,,,,,6 + 3d8,,,,,,,,,6 + 3d8,,,,,,Padrão,,,,,,,,,,,,,6 + 3d8,,,,,,,,,6 + 3d8
+,,,,,Melhorias,,,,,Peso,,,,Ação,,,,Ação completa + básica,,,,,Ação,,,,Ação completa + básica,,,,,,Melhorias,,,,,Peso,,,,Ação,,,,Ação completa + básica,,,,,Ação,,,,Ação completa + básica,,,,,,Melhorias,,,,,Peso,,,,Ação,,,,Ação completa + básica,,,,,Ação,,,,Ação completa + básica,,,,,,Melhorias,,,,,Peso,,,,Ação,,,,Ação completa + básica,,,,,Ação,,,,Ação completa + básica
+,,,,,,,,,,,,,,Alcance e área,,,,,,,,,Alcance e área,,,,,,,,,,,,,,,,,,,Alcance e área,,,,,,,,,Alcance e área,,,,,,,,,,,,,,,,,,,Alcance e área,,,,,,,,,Alcance e área,,,,,,,,,,,,,,,,,,,Alcance e área,,,,,,,,,Alcance e área
+
+
+,,,,,,,,,,,,,,Melhorias e efeitos,,,,,,,,,Melhorias e efeitos,,,,,,,,,,,,,,,,,,,Melhorias e efeitos,,,,,,,,,Melhorias e efeitos,,,,,,,,,,,,,,,,,,,Melhorias e efeitos,,,,,,,,,Melhorias e efeitos,,,,,,,,,,,,,,,,,,,Melhorias e efeitos,,,,,,,,,Melhorias e efeitos
+,,,,,Restrições,,,,,Peso,,,,,,,,,,,,,,,,,,,,,,,Restrições,,,,,Peso,,,,,,,,,,,,,,,,,,,,,,,Restrições,,,,,Peso,,,,,,,,,,,,,,,,,,,,,,,Restrições,,,,,Peso
+
+
+,,,,,Inescapável,,,FALSE,Certeiro,,,FALSE,,,,,,,,,,,,,,,,,,,,,Inescapável,,,FALSE,Certeiro,,,FALSE,,,,,,,,,,,,,,,,,,,,,Inescapável,,,FALSE,Certeiro,,,FALSE,,,,,,,,,,,,,,,,,,,,,Inescapável,,,FALSE,Certeiro,,,FALSE
+,,,,,Conta,,,,,,,,,Limites e condições,,,,,,,,,Limites e condições,,,,,,,,,,Conta,,,,,,,,,Limites e condições,,,,,,,,,Limites e condições,,,,,,,,,,Conta,,,,,,,,,Limites e condições,,,,,,,,,Limites e condições,,,,,,,,,,Conta,,,,,,,,,Limites e condições,,,,,,,,,Limites e condições
+,,,,,Limite,,,,,,,,,,,,,,,,,,,,,,,,,,,,Limite,,,,,,,,,,,,,,,,,,,,,,,,,,,,Limite,,,,,,,,,,,,,,,,,,,,,,,,,,,,Limite
+,,,,,Resolução e efeitos,,,,,,,,,,,,,,,,,,,,,,,,,,,,Resolução e efeitos,,,,,,,,,,,,,,,,,,,,,,,,,,,,Resolução e efeitos,,,,,,,,,,,,,,,,,,,,,,,,,,,,Resolução e efeitos
+
+
+
+
+,,,,,Liberação máxima 3,,,,,,,,,Técnica máxima · Nv. 17,,,,,,,,,Expansão de domínio,,,,,,,,,,Liberação máxima 3,,,,,,,,,Técnica máxima · Nv. 17,,,,,,,,,Expansão de domínio,,,,,,,,,,Liberação máxima 3,,,,,,,,,Técnica máxima · Nv. 17,,,,,,,,,Expansão de domínio,,,,,,,,,,Liberação máxima 3,,,,,,,,,Técnica máxima · Nv. 17,,,,,,,,,Expansão de domínio
+,,,,,◇,Liberação máxima 3,,,,,,,,◇,Técnica máxima,,,,,,,,◇,Expansão de domínio,,,,,,,,,◇,Liberação máxima 3,,,,,,,,◇,Técnica máxima,,,,,,,,◇,Expansão de domínio,,,,,,,,,◇,Liberação máxima 3,,,,,,,,◇,Técnica máxima,,,,,,,,◇,Expansão de domínio,,,,,,,,,◇,Liberação máxima 3,,,,,,,,◇,Técnica máxima,,,,,,,,◇,Expansão de domínio
+,,,,,Nome,,Classe,,,PE,,,,Nome,,Classe,,,PE,,,,Nome,,Classe,,,PE,,,,,Nome,,Classe,,,PE,,,,Nome,,Classe,,,PE,,,,Nome,,Classe,,,PE,,,,,Nome,,Classe,,,PE,,,,Nome,,Classe,,,PE,,,,Nome,,Classe,,,PE,,,,,Nome,,Classe,,,PE,,,,Nome,,Classe,,,PE,,,,Nome,,Classe,,,PE
+,,,,,,,3,,,14,,,,,,—,,,—,,,,,,—,,,,,,,,,,3,,,14,,,,,,—,,,—,,,,,,—,,,,,,,,,,3,,,14,,,,,,—,,,—,,,,,,—,,,,,,,,,,3,,,14,,,,,,—,,,—,,,,,,—
+,,,,,Descrição,,,,,,,,,Descrição,,,,,,,,,Descrição,,,,,,,,,,Descrição,,,,,,,,,Descrição,,,,,,,,,Descrição,,,,,,,,,,Descrição,,,,,,,,,Descrição,,,,,,,,,Descrição,,,,,,,,,,Descrição,,,,,,,,,Descrição,,,,,,,,,Descrição
+
+
+,,,,,Efeito,,,,,,,,,Efeito,,,,,,,,,Efeito,,,,,,,,,,Efeito,,,,,,,,,Efeito,,,,,,,,,Efeito,,,,,,,,,,Efeito,,,,,,,,,Efeito,,,,,,,,,Efeito,,,,,,,,,,Efeito,,,,,,,,,Efeito,,,,,,,,,Efeito
+
+
+
+,,,,,Dano / dados,,,,Pontos,,,,,Dano / dados,,,,Pontos,,,,,Degrau,,,,Acerto,,,,,,Dano / dados,,,,Pontos,,,,,Dano / dados,,,,Pontos,,,,,Degrau,,,,Acerto,,,,,,Dano / dados,,,,Pontos,,,,,Dano / dados,,,,Pontos,,,,,Degrau,,,,Acerto,,,,,,Dano / dados,,,,Pontos,,,,,Dano / dados,,,,Pontos,,,,,Degrau,,,,Acerto
+,,,,,,,,,6 + 3d8,,,,,,,,,—,,,,,,,,,,,,,,,,,,,6 + 3d8,,,,,,,,,—,,,,,,,,,,,,,,,,,,,6 + 3d8,,,,,,,,,—,,,,,,,,,,,,,,,,,,,6 + 3d8,,,,,,,,,—
+,,,,,Ação,,,,Ação completa + básica,,,,,Ação,,,,Ação completa + básica,,,,,Espaços,,,,,,,,,,Ação,,,,Ação completa + básica,,,,,Ação,,,,Ação completa + básica,,,,,Espaços,,,,,,,,,,Ação,,,,Ação completa + básica,,,,,Ação,,,,Ação completa + básica,,,,,Espaços,,,,,,,,,,Ação,,,,Ação completa + básica,,,,,Ação,,,,Ação completa + básica,,,,,Espaços
+,,,,,Alcance e área,,,,,,,,,Alcance e área,,,,,,,,,Alcance e área,,,,,,,,,,Alcance e área,,,,,,,,,Alcance e área,,,,,,,,,Alcance e área,,,,,,,,,,Alcance e área,,,,,,,,,Alcance e área,,,,,,,,,Alcance e área,,,,,,,,,,Alcance e área,,,,,,,,,Alcance e área,,,,,,,,,Alcance e área
+
+
+,,,,,Melhorias e efeitos,,,,,,,,,Melhorias e efeitos,,,,,,,,,Melhorias e efeitos,,,,,,,,,,Melhorias e efeitos,,,,,,,,,Melhorias e efeitos,,,,,,,,,Melhorias e efeitos,,,,,,,,,,Melhorias e efeitos,,,,,,,,,Melhorias e efeitos,,,,,,,,,Melhorias e efeitos,,,,,,,,,,Melhorias e efeitos,,,,,,,,,Melhorias e efeitos,,,,,,,,,Melhorias e efeitos
+
+
+
+
+,,,,,Limites e condições,,,,,,,,,Limites e condições,,,,,,,,,Limites e condições,,,,,,,,,,Limites e condições,,,,,,,,,Limites e condições,,,,,,,,,Limites e condições,,,,,,,,,,Limites e condições,,,,,,,,,Limites e condições,,,,,,,,,Limites e condições,,,,,,,,,,Limites e condições,,,,,,,,,Limites e condições,,,,,,,,,Limites e condições
+
+
+
+
+
+
+,,,,,Quarteto 2     /     Quinta
+,,,,,Quinta,,,,,,,01,,Nível da entidade,,,10,Classe,,,3,,Maestria,,,2,Grau,,,,,,,,,,,,,01,,Nível da entidade,,,10,Classe,,,3,,Maestria,,,2,Grau,,,,,,,,,,,,,01,,Nível da entidade,,,10,Classe,,,3,,Maestria,,,2,Grau,,,,,,,,,,,,,01,,Nível da entidade,,,10,Classe,,,3,,Maestria,,,2,Grau
+,,,,,◇  Identidade e vínculo     ·     Invocação 05,,,,,,,FALSE,,◇  Perícias,,,,,,,,,◇  Ações em campo,,,,,,,,,,◇  Invocação 06   ·   ↑ Escreva o nome acima,,,,,,,FALSE,,◇  Perícias,,,,,,,,,◇  Ações em campo,,,,,,,,,,◇  Invocação 07   ·   ↑ Escreva o nome acima,,,,,,,FALSE,,◇  Perícias,,,,,,,,,◇  Ações em campo,,,,,,,,,,◇  Invocação 08   ·   ↑ Escreva o nome acima,,,,,,,FALSE,,◇  Perícias,,,,,,,,,◇  Ações em campo
+,,,,,Retrato da invocação,,,,Tipo,,,,,Perícia,Atr.,Tr.,Total,Perícia,Atr.,Tr.,Total,,Básica,,,,,,,,,,Retrato da invocação,,,,Tipo,,,,,Perícia,Atr.,Tr.,Total,Perícia,Atr.,Tr.,Total,,Básica,,,,,,,,,,Retrato da invocação,,,,Tipo,,,,,Perícia,Atr.,Tr.,Total,Perícia,Atr.,Tr.,Total,,Básica,,,,,,,,,,Retrato da invocação,,,,Tipo,,,,,Perícia,Atr.,Tr.,Total,Perícia,Atr.,Tr.,Total,,Básica
+,,,,,,,,,,,,,,Atletismo,FOR,FALSE,0,Sobrevivência,INT,FALSE,0,,Classe,,,,PE,,,,,,,,,,,,,,,Atletismo,FOR,FALSE,0,Sobrevivência,INT,FALSE,0,,Classe,,,,PE,,,,,,,,,,,,,,,Atletismo,FOR,FALSE,0,Sobrevivência,INT,FALSE,0,,Classe,,,,PE,,,,,,,,,,,,,,,Atletismo,FOR,FALSE,0,Sobrevivência,INT,FALSE,0,,Classe,,,,PE
+,,,,,,,,,Autonomia,,,,,Acrobacia,DES,FALSE,0,Natureza,INT,FALSE,0,,0,,,,,,,,,,,,,,Autonomia,,,,,Acrobacia,DES,FALSE,0,Natureza,INT,FALSE,0,,0,,,,,,,,,,,,,,Autonomia,,,,,Acrobacia,DES,FALSE,0,Natureza,INT,FALSE,0,,0,,,,,,,,,,,,,,Autonomia,,,,,Acrobacia,DES,FALSE,0,Natureza,INT,FALSE,0,,0
+,,,,,,,,,,,,,,Furtividade,DES,FALSE,0,Lidar com Animais,INT,FALSE,0,,,,,,,,,,,,,,,,,,,,,Furtividade,DES,FALSE,0,Lidar com Animais,INT,FALSE,0,,,,,,,,,,,,,,,,,,,,,Furtividade,DES,FALSE,0,Lidar com Animais,INT,FALSE,0,,,,,,,,,,,,,,,,,,,,,Furtividade,DES,FALSE,0,Lidar com Animais,INT,FALSE,0
+,,,,,,,,,Aquisição,,,,,Pontaria,DES,FALSE,0,Tecnologia,INT,FALSE,0,,,,,,,,,,,,,,,,Aquisição,,,,,Pontaria,DES,FALSE,0,Tecnologia,INT,FALSE,0,,,,,,,,,,,,,,,,Aquisição,,,,,Pontaria,DES,FALSE,0,Tecnologia,INT,FALSE,0,,,,,,,,,,,,,,,,Aquisição,,,,,Pontaria,DES,FALSE,0,Tecnologia,INT,FALSE,0
+,,,,,,,,,,,,,,Prestidigitação,DES,FALSE,0,Sentir Energia,ESS,FALSE,0,,Especial,,,,,,,,,,,,,,,,,,,Prestidigitação,DES,FALSE,0,Sentir Energia,ESS,FALSE,0,,Especial,,,,,,,,,,,,,,,,,,,Prestidigitação,DES,FALSE,0,Sentir Energia,ESS,FALSE,0,,Especial,,,,,,,,,,,,,,,,,,,Prestidigitação,DES,FALSE,0,Sentir Energia,ESS,FALSE,0,,Especial
+,,,,,,,,,Obtida no nível,,,,,Investigação,INT,FALSE,0,Percepção,ESS,FALSE,0,,Classe,,,,PE,,,,,,,,,,Obtida no nível,,,,,Investigação,INT,FALSE,0,Percepção,ESS,FALSE,0,,Classe,,,,PE,,,,,,,,,,Obtida no nível,,,,,Investigação,INT,FALSE,0,Percepção,ESS,FALSE,0,,Classe,,,,PE,,,,,,,,,,Obtida no nível,,,,,Investigação,INT,FALSE,0,Percepção,ESS,FALSE,0,,Classe,,,,PE
+,,,,,,,,,,,,,,Intuição,INT,FALSE,0,Persuasão,ESS,FALSE,0,,1,,,,,,,,,,,,,,,,,,,Intuição,INT,FALSE,0,Persuasão,ESS,FALSE,0,,1,,,,,,,,,,,,,,,,,,,Intuição,INT,FALSE,0,Persuasão,ESS,FALSE,0,,1,,,,,,,,,,,,,,,,,,,Intuição,INT,FALSE,0,Persuasão,ESS,FALSE,0,,1
+,,,,,,,,,Talismã,,,,,Ocultismo,INT,FALSE,0,Enganação,ESS,FALSE,0,,,,,,,,,,,,,,,,Talismã,,,,,Ocultismo,INT,FALSE,0,Enganação,ESS,FALSE,0,,,,,,,,,,,,,,,,Talismã,,,,,Ocultismo,INT,FALSE,0,Enganação,ESS,FALSE,0,,,,,,,,,,,,,,,,Talismã,,,,,Ocultismo,INT,FALSE,0,Enganação,ESS,FALSE,0
+,,,,,,,,,,,,,,Religião,INT,FALSE,0,Intimidação,ESS,FALSE,0,,,,,,,,,,,,,,,,,,,,,Religião,INT,FALSE,0,Intimidação,ESS,FALSE,0,,,,,,,,,,,,,,,,,,,,,Religião,INT,FALSE,0,Intimidação,ESS,FALSE,0,,,,,,,,,,,,,,,,,,,,,Religião,INT,FALSE,0,Intimidação,ESS,FALSE,0
+,,,,,,,,,Ofício compatível,,,,,História,INT,FALSE,0,Atuação,ESS,FALSE,0,,Repertório,,,,,,,,,,,,,,Ofício compatível,,,,,História,INT,FALSE,0,Atuação,ESS,FALSE,0,,Repertório,,,,,,,,,,,,,,Ofício compatível,,,,,História,INT,FALSE,0,Atuação,ESS,FALSE,0,,Repertório,,,,,,,,,,,,,,Ofício compatível,,,,,História,INT,FALSE,0,Atuação,ESS,FALSE,0,,Repertório
+,,,,,,,,,,,,,,Hierarquia,INT,FALSE,0,Provocar,ESS,FALSE,0,,Especiais + domínio,,,,0 + 0 de 3,,,,,,,,,,,,,,,Hierarquia,INT,FALSE,0,Provocar,ESS,FALSE,0,,Especiais + domínio,,,,0 + 0 de 3,,,,,,,,,,,,,,,Hierarquia,INT,FALSE,0,Provocar,ESS,FALSE,0,,Especiais + domínio,,,,0 + 0 de 3,,,,,,,,,,,,,,,Hierarquia,INT,FALSE,0,Provocar,ESS,FALSE,0,,Especiais + domínio,,,,0 + 0 de 3
+,,,,,,,,,"Corpo, sentidos e comunicação",,,,,Medicina,INT,FALSE,0,,,,,,Dado da básica,,,,2d6,,,,,,,,,,"Corpo, sentidos e comunicação",,,,,Medicina,INT,FALSE,0,,,,,,Dado da básica,,,,2d6,,,,,,,,,,"Corpo, sentidos e comunicação",,,,,Medicina,INT,FALSE,0,,,,,,Dado da básica,,,,2d6,,,,,,,,,,"Corpo, sentidos e comunicação",,,,,Medicina,INT,FALSE,0,,,,,,Dado da básica,,,,2d6
+,,,,,,,,,,,,,,Treinadas / limite,,,,B/D do limite,,,,,Repertório da trilha,,,,0,,,,,,,,,,,,,,,Treinadas / limite,,,,B/D do limite,,,,,Repertório da trilha,,,,0,,,,,,,,,,,,,,,Treinadas / limite,,,,B/D do limite,,,,,Repertório da trilha,,,,0,,,,,,,,,,,,,,,Treinadas / limite,,,,B/D do limite,,,,,Repertório da trilha,,,,0
+,,,,,,,,,,,,,,0 / 4,,,,0,,,,,Limite da trilha,,,,0,,,,,,,,,,,,,,,0 / 4,,,,0,,,,,Limite da trilha,,,,0,,,,,,,,,,,,,,,0 / 4,,,,0,,,,,Limite da trilha,,,,0,,,,,,,,,,,,,,,0 / 4,,,,0,,,,,Limite da trilha,,,,0
+,,,,,,,,,,,,,,,,,,,,,,,Abra as cartas pelo + à esquerda das linhas.,,,,,,,,,,,,,,,,,,,,,,,,,,,,Abra as cartas pelo + à esquerda das linhas.,,,,,,,,,,,,,,,,,,,,,,,,,,,,Abra as cartas pelo + à esquerda das linhas.,,,,,,,,,,,,,,,,,,,,,,,,,,,,Abra as cartas pelo + à esquerda das linhas.
+
+,,,,,"◇  Vida, combate e resistências",,,,,,,,,◇  Equipamento e famílias,,,,,,,,,◇  Atributos e talentos,,,,,,,,,,"◇  Vida, combate e resistências",,,,,,,,,◇  Equipamento e famílias,,,,,,,,,◇  Atributos e talentos,,,,,,,,,,"◇  Vida, combate e resistências",,,,,,,,,◇  Equipamento e famílias,,,,,,,,,◇  Atributos e talentos,,,,,,,,,,"◇  Vida, combate e resistências",,,,,,,,,◇  Equipamento e famílias,,,,,,,,,◇  Atributos e talentos
+,,,,,Vida atual,,Vida máx.,,Temporária,,± Vida,,,Espaço,Item,,Vol.,Família,Escolha,,,,Atributo,Pts.,B/D,Total,Talento,Escolha,,,,,Vida atual,,Vida máx.,,Temporária,,± Vida,,,Espaço,Item,,Vol.,Família,Escolha,,,,Atributo,Pts.,B/D,Total,Talento,Escolha,,,,,Vida atual,,Vida máx.,,Temporária,,± Vida,,,Espaço,Item,,Vol.,Família,Escolha,,,,Atributo,Pts.,B/D,Total,Talento,Escolha,,,,,Vida atual,,Vida máx.,,Temporária,,± Vida,,,Espaço,Item,,Vol.,Família,Escolha,,,,Atributo,Pts.,B/D,Total,Talento,Escolha
+,,,,,8,,32,,0,,,,,Mão 1,,,,1 · Livre,,,,,FOR,0,0,0,Nível 1 · CE 1,,,,,,8,,32,,0,,,,,Mão 1,,,,1 · Livre,,,,,FOR,0,0,0,Nível 1 · CE 1,,,,,,8,,32,,0,,,,,Mão 1,,,,1 · Livre,,,,,FOR,0,0,0,Nível 1 · CE 1,,,,,,8,,32,,0,,,,,Mão 1,,,,1 · Livre,,,,,FOR,0,0,0,Nível 1 · CE 1
+,,,,,Combate,,Total,B/D,Resistência,,Total,B/D,,Mão 2,,,,2 · Aberta,,,,,DES,0,0,0,Nível 6 · CE 1,,,,,,Combate,,Total,B/D,Resistência,,Total,B/D,,Mão 2,,,,2 · Aberta,,,,,DES,0,0,0,Nível 6 · CE 1,,,,,,Combate,,Total,B/D,Resistência,,Total,B/D,,Mão 2,,,,2 · Aberta,,,,,DES,0,0,0,Nível 6 · CE 1,,,,,,Combate,,Total,B/D,Resistência,,Total,B/D,,Mão 2,,,,2 · Aberta,,,,,DES,0,0,0,Nível 6 · CE 1
+,,,,,Ataque,,,0,Físico,,0,0,,Veste,,,,3 · Aberta,,,,,CON,0,0,0,Nível 10 · CE 2,,,,,,Ataque,,,0,Físico,,0,0,,Veste,,,,3 · Aberta,,,,,CON,0,0,0,Nível 10 · CE 2,,,,,,Ataque,,,0,Físico,,0,0,,Veste,,,,3 · Aberta,,,,,CON,0,0,0,Nível 10 · CE 2,,,,,,Ataque,,,0,Físico,,0,0,,Veste,,,,3 · Aberta,,,,,CON,0,0,0,Nível 10 · CE 2
+,,,,,CD,,,0,Vigor,,0,0,,Guardado 1,,,,4 · Fechada,,,,,INT,0,0,0,Nível 14 · CE 3,,,,,,CD,,,0,Vigor,,0,0,,Guardado 1,,,,4 · Fechada,,,,,INT,0,0,0,Nível 14 · CE 3,,,,,,CD,,,0,Vigor,,0,0,,Guardado 1,,,,4 · Fechada,,,,,INT,0,0,0,Nível 14 · CE 3,,,,,,CD,,,0,Vigor,,0,0,,Guardado 1,,,,4 · Fechada,,,,,INT,0,0,0,Nível 14 · CE 3
+,,,,,Defesa,,10,0,Intelecto,,0,0,,Guardado 2,,,,5 · Fechada,,,,,ESS,0,0,0,Nível 18 · CE 3,,,,,,Defesa,,10,0,Intelecto,,0,0,,Guardado 2,,,,5 · Fechada,,,,,ESS,0,0,0,Nível 18 · CE 3,,,,,,Defesa,,10,0,Intelecto,,0,0,,Guardado 2,,,,5 · Fechada,,,,,ESS,0,0,0,Nível 18 · CE 3,,,,,,Defesa,,10,0,Intelecto,,0,0,,Guardado 2,,,,5 · Fechada,,,,,ESS,0,0,0,Nível 18 · CE 3
+,,,,,Deslocamento,,9,0,Espírito,,0,0,,Guardado 3,,,,6 · Fechada,,,,,Pontos gastos / disponíveis,,,,Nível 22 · CE 3,,,,,,Deslocamento,,9,0,Espírito,,0,0,,Guardado 3,,,,6 · Fechada,,,,,Pontos gastos / disponíveis,,,,Nível 22 · CE 3,,,,,,Deslocamento,,9,0,Espírito,,0,0,,Guardado 3,,,,6 · Fechada,,,,,Pontos gastos / disponíveis,,,,Nível 22 · CE 3,,,,,,Deslocamento,,9,0,Espírito,,0,0,,Guardado 3,,,,6 · Fechada,,,,,Pontos gastos / disponíveis,,,,Nível 22 · CE 3
+,,,,,Vida máxima,,32,0,Deslocamento em metros,,,,,Guardado 4,,,,7 · Fechada,,,,,0 / 11,,,,Nível 26 · CE 3,,,,,,Vida máxima,,32,0,Deslocamento em metros,,,,,Guardado 4,,,,7 · Fechada,,,,,0 / 11,,,,Nível 26 · CE 3,,,,,,Vida máxima,,32,0,Deslocamento em metros,,,,,Guardado 4,,,,7 · Fechada,,,,,0 / 11,,,,Nível 26 · CE 3,,,,,,Vida máxima,,32,0,Deslocamento em metros,,,,,Guardado 4,,,,7 · Fechada,,,,,0 / 11,,,,Nível 26 · CE 3
+,,,,,Custos e reserva,,,,Ajustes de combate,,,,,Guardado 5,,,,8 · Fechada,,,,,Alma e integridade,,,,Nível 30 · CE 3,,,,,,Custos e reserva,,,,Ajustes de combate,,,,,Guardado 5,,,,8 · Fechada,,,,,Alma e integridade,,,,Nível 30 · CE 3,,,,,,Custos e reserva,,,,Ajustes de combate,,,,,Guardado 5,,,,8 · Fechada,,,,,Alma e integridade,,,,Nível 30 · CE 3,,,,,,Custos e reserva,,,,Ajustes de combate,,,,,Guardado 5,,,,8 · Fechada,,,,,Alma e integridade,,,,Nível 30 · CE 3
+,,,,,Entrada · PE,,3,,,,TR treinado,,,Volume / limite,,0 / 5,,9 · Fechada,,,,,Alma,Com alma,,,Talentos da trilha · CE 1,,,,,,Entrada · PE,,3,,,,TR treinado,,,Volume / limite,,0 / 5,,9 · Fechada,,,,,Alma,Com alma,,,Talentos da trilha · CE 1,,,,,,Entrada · PE,,3,,,,TR treinado,,,Volume / limite,,0 / 5,,9 · Fechada,,,,,Alma,Com alma,,,Talentos da trilha · CE 1,,,,,,Entrada · PE,,3,,,,TR treinado,,,Volume / limite,,0 / 5,,9 · Fechada,,,,,Alma,Com alma,,,Talentos da trilha · CE 1
+,,,,,Retorno · PE,,6,,,,Atributo de acerto,,,Definição da invocação,,,,Famílias customizadas,,,,,Integridade atual,16,,,Escolha 1,,,,,,Retorno · PE,,6,,,,Atributo de acerto,,,Definição da invocação,,,,Famílias customizadas,,,,,Integridade atual,16,,,Escolha 1,,,,,,Retorno · PE,,6,,,,Atributo de acerto,,,Definição da invocação,,,,Famílias customizadas,,,,,Integridade atual,16,,,Escolha 1,,,,,,Retorno · PE,,6,,,,Atributo de acerto,,,Definição da invocação,,,,Famílias customizadas,,,,,Integridade atual,16,,,Escolha 1
+,,,,,Reserva de PE,,,,Força,,Físico usa,,,,,,,,,,,,Integridade máxima,16,,,Escolha 2,,,,,,Reserva de PE,,,,Força,,Físico usa,,,,,,,,,,,,Integridade máxima,16,,,Escolha 2,,,,,,Reserva de PE,,,,Força,,Físico usa,,,,,,,,,,,,Integridade máxima,16,,,Escolha 2,,,,,,Reserva de PE,,,,Força,,Físico usa,,,,,,,,,,,,Integridade máxima,16,,,Escolha 2
+,,,,,Reserva máxima,,,,,,,,,,,,,,,,,,Estágio,0,,,Escolha 3,,,,,,Reserva máxima,,,,,,,,,,,,,,,,,,Estágio,0,,,Escolha 3,,,,,,Reserva máxima,,,,,,,,,,,,,,,,,,Estágio,0,,,Escolha 3,,,,,,Reserva máxima,,,,,,,,,,,,,,,,,,Estágio,0,,,Escolha 3
+,,,,,Condições e usos gastos,,,,,,,,,,,,,,,,,,Anotações,,,,Talentos da entidade,,,,,,Condições e usos gastos,,,,,,,,,,,,,,,,,,Anotações,,,,Talentos da entidade,,,,,,Condições e usos gastos,,,,,,,,,,,,,,,,,,Anotações,,,,Talentos da entidade,,,,,,Condições e usos gastos,,,,,,,,,,,,,,,,,,Anotações,,,,Talentos da entidade
+,,,,,,,,,,,,,,,,,,,,,,,,,,,0 / 3,,,,,,,,,,,,,,,,,,,,,,,,,,,,0 / 3,,,,,,,,,,,,,,,,,,,,,,,,,,,,0 / 3,,,,,,,,,,,,,,,,,,,,,,,,,,,,0 / 3
+,,,,,,,,,,,,,,,,,,Abertas 0 de 3 · Livres 0 de 1,,,,,,,,,,,,,,,,,,,,,,,,,,,,Abertas 0 de 3 · Livres 0 de 1,,,,,,,,,,,,,,,,,,,,,,,,,,,,Abertas 0 de 3 · Livres 0 de 1,,,,,,,,,,,,,,,,,,,,,,,,,,,,Abertas 0 de 3 · Livres 0 de 1
+,,,,,Cartas  ·  Invocação 05,,,,,,,,Quinta,,,,,,,,,,,,,,,,,,,,Cartas  ·  Invocação 06,,,,,,,,,,,,,,,,,,,,,,,,,,,,Cartas  ·  Invocação 07,,,,,,,,,,,,,,,,,,,,,,,,,,,,Cartas  ·  Invocação 08
+,,,,,Básica 1,,,,,,,,,Especial 1,,,,,,,,,Especial 2 · Nv. 4,,,,,,,,,,Básica 1,,,,,,,,,Especial 1,,,,,,,,,Especial 2 · Nv. 4,,,,,,,,,,Básica 1,,,,,,,,,Especial 1,,,,,,,,,Especial 2 · Nv. 4,,,,,,,,,,Básica 1,,,,,,,,,Especial 1,,,,,,,,,Especial 2 · Nv. 4
+,,,,,◇,Básica 1,,,,,,,,◇,Especial 1,,,,,,,,◇,Especial 2 · Nv. 4,,,,,,,,,◇,Básica 1,,,,,,,,◇,Especial 1,,,,,,,,◇,Especial 2 · Nv. 4,,,,,,,,,◇,Básica 1,,,,,,,,◇,Especial 1,,,,,,,,◇,Especial 2 · Nv. 4,,,,,,,,,◇,Básica 1,,,,,,,,◇,Especial 1,,,,,,,,◇,Especial 2 · Nv. 4
+,,,,,Nome,,Classe,,,PE,,,,Nome,,Classe,,,PE,,,,Nome,,Classe,,,PE,,,,,Nome,,Classe,,,PE,,,,Nome,,Classe,,,PE,,,,Nome,,Classe,,,PE,,,,,Nome,,Classe,,,PE,,,,Nome,,Classe,,,PE,,,,Nome,,Classe,,,PE,,,,,Nome,,Classe,,,PE,,,,Nome,,Classe,,,PE,,,,Nome,,Classe,,,PE
+,,,,,,,0,,,,,,,,,1,,,,,,,,,1,,,,,,,,,,0,,,,,,,,,1,,,,,,,,,1,,,,,,,,,,0,,,,,,,,,1,,,,,,,,,1,,,,,,,,,,0,,,,,,,,,1,,,,,,,,,1
+,,,,,Descrição,,,,,,,,,Descrição,,,,,,,,,Descrição,,,,,,,,,,Descrição,,,,,,,,,Descrição,,,,,,,,,Descrição,,,,,,,,,,Descrição,,,,,,,,,Descrição,,,,,,,,,Descrição,,,,,,,,,,Descrição,,,,,,,,,Descrição,,,,,,,,,Descrição
+
+
+,,,,,Forma,,,,Função,,,,,Forma,,,,Função,,,,,Forma,,,,Função,,,,,,Forma,,,,Função,,,,,Forma,,,,Função,,,,,Forma,,,,Função,,,,,,Forma,,,,Função,,,,,Forma,,,,Função,,,,,Forma,,,,Função,,,,,,Forma,,,,Função,,,,,Forma,,,,Função,,,,,Forma,,,,Função
+,,,,,Projétil,,,,,,,,,Projétil,,,,,,,,,Projétil,,,,,,,,,,Projétil,,,,,,,,,Projétil,,,,,,,,,Projétil,,,,,,,,,,Projétil,,,,,,,,,Projétil,,,,,,,,,Projétil,,,,,,,,,,Projétil,,,,,,,,,Projétil,,,,,,,,,Projétil
+,,,,,Dano,,,,Tipo de dano,,,,,Dano,,,,Tipo de dano,,,,,Dano,,,,Tipo de dano,,,,,,Dano,,,,Tipo de dano,,,,,Dano,,,,Tipo de dano,,,,,Dano,,,,Tipo de dano,,,,,,Dano,,,,Tipo de dano,,,,,Dano,,,,Tipo de dano,,,,,Dano,,,,Tipo de dano,,,,,,Dano,,,,Tipo de dano,,,,,Dano,,,,Tipo de dano,,,,,Dano,,,,Tipo de dano
+
+,,,,,Ação,,,,Alcance e área,,,,,Ação,,,,Alcance e área,,,,,Ação,,,,Alcance e área,,,,,,Ação,,,,Alcance e área,,,,,Ação,,,,Alcance e área,,,,,Ação,,,,Alcance e área,,,,,,Ação,,,,Alcance e área,,,,,Ação,,,,Alcance e área,,,,,Ação,,,,Alcance e área,,,,,,Ação,,,,Alcance e área,,,,,Ação,,,,Alcance e área,,,,,Ação,,,,Alcance e área
+,,,,,Atuação básica,,,,,,,,,Padrão,,,,,,,,,Padrão,,,,,,,,,,Atuação básica,,,,,,,,,Padrão,,,,,,,,,Padrão,,,,,,,,,,Atuação básica,,,,,,,,,Padrão,,,,,,,,,Padrão,,,,,,,,,,Atuação básica,,,,,,,,,Padrão,,,,,,,,,Padrão
+,,,,,Melhorias,,,,,Peso,,,,Melhorias,,,,,Peso,,,,Melhorias,,,,,Peso,,,,,Melhorias,,,,,Peso,,,,Melhorias,,,,,Peso,,,,Melhorias,,,,,Peso,,,,,Melhorias,,,,,Peso,,,,Melhorias,,,,,Peso,,,,Melhorias,,,,,Peso,,,,,Melhorias,,,,,Peso,,,,Melhorias,,,,,Peso,,,,Melhorias,,,,,Peso
+
+
+
+
+,,,,,Restrições,,,,,Peso,,,,Restrições,,,,,Peso,,,,Restrições,,,,,Peso,,,,,Restrições,,,,,Peso,,,,Restrições,,,,,Peso,,,,Restrições,,,,,Peso,,,,,Restrições,,,,,Peso,,,,Restrições,,,,,Peso,,,,Restrições,,,,,Peso,,,,,Restrições,,,,,Peso,,,,Restrições,,,,,Peso,,,,Restrições,,,,,Peso
+
+
+,,,,,Inescapável,,,FALSE,Certeiro,,,FALSE,,Inescapável,,,FALSE,Certeiro,,,FALSE,,Inescapável,,,FALSE,Certeiro,,,FALSE,,,Inescapável,,,FALSE,Certeiro,,,FALSE,,Inescapável,,,FALSE,Certeiro,,,FALSE,,Inescapável,,,FALSE,Certeiro,,,FALSE,,,Inescapável,,,FALSE,Certeiro,,,FALSE,,Inescapável,,,FALSE,Certeiro,,,FALSE,,Inescapável,,,FALSE,Certeiro,,,FALSE,,,Inescapável,,,FALSE,Certeiro,,,FALSE,,Inescapável,,,FALSE,Certeiro,,,FALSE,,Inescapável,,,FALSE,Certeiro,,,FALSE
+,,,,,Conta,,,,,,,,,Conta,,,,,,,,,Conta,,,,,,,,,,Conta,,,,,,,,,Conta,,,,,,,,,Conta,,,,,,,,,,Conta,,,,,,,,,Conta,,,,,,,,,Conta,,,,,,,,,,Conta,,,,,,,,,Conta,,,,,,,,,Conta
+,,,,,Limite,,,,,,,,,Limite,,,,,,,,,Limite,,,,,,,,,,Limite,,,,,,,,,Limite,,,,,,,,,Limite,,,,,,,,,,Limite,,,,,,,,,Limite,,,,,,,,,Limite,,,,,,,,,,Limite,,,,,,,,,Limite,,,,,,,,,Limite
+,,,,,Resolução e efeitos,,,,,,,,,Resolução e efeitos,,,,,,,,,Resolução e efeitos,,,,,,,,,,Resolução e efeitos,,,,,,,,,Resolução e efeitos,,,,,,,,,Resolução e efeitos,,,,,,,,,,Resolução e efeitos,,,,,,,,,Resolução e efeitos,,,,,,,,,Resolução e efeitos,,,,,,,,,,Resolução e efeitos,,,,,,,,,Resolução e efeitos,,,,,,,,,Resolução e efeitos
+
+
+
+
+,,,,,Básica 2 · Nv. 11,,,,,,,,,Especial 3 · Nv. 8,,,,,,,,,Especial 4 · Nv. 12,,,,,,,,,,Básica 2 · Nv. 11,,,,,,,,,Especial 3 · Nv. 8,,,,,,,,,Especial 4 · Nv. 12,,,,,,,,,,Básica 2 · Nv. 11,,,,,,,,,Especial 3 · Nv. 8,,,,,,,,,Especial 4 · Nv. 12,,,,,,,,,,Básica 2 · Nv. 11,,,,,,,,,Especial 3 · Nv. 8,,,,,,,,,Especial 4 · Nv. 12
+,,,,,◇,Básica 2 · Nv. 11,,,,,,,,◇,Especial 3 · Nv. 8,,,,,,,,◇,Especial 4 · Nv. 12,,,,,,,,,◇,Básica 2 · Nv. 11,,,,,,,,◇,Especial 3 · Nv. 8,,,,,,,,◇,Especial 4 · Nv. 12,,,,,,,,,◇,Básica 2 · Nv. 11,,,,,,,,◇,Especial 3 · Nv. 8,,,,,,,,◇,Especial 4 · Nv. 12,,,,,,,,,◇,Básica 2 · Nv. 11,,,,,,,,◇,Especial 3 · Nv. 8,,,,,,,,◇,Especial 4 · Nv. 12
+,,,,,Nome,,Classe,,,PE,,,,Nome,,Classe,,,PE,,,,Nome,,Classe,,,PE,,,,,Nome,,Classe,,,PE,,,,Nome,,Classe,,,PE,,,,Nome,,Classe,,,PE,,,,,Nome,,Classe,,,PE,,,,Nome,,Classe,,,PE,,,,Nome,,Classe,,,PE,,,,,Nome,,Classe,,,PE,,,,Nome,,Classe,,,PE,,,,Nome,,Classe,,,PE
+,,,,,,,0,,,,,,,,,1,,,,,,,,,1,,,,,,,,,,0,,,,,,,,,1,,,,,,,,,1,,,,,,,,,,0,,,,,,,,,1,,,,,,,,,1,,,,,,,,,,0,,,,,,,,,1,,,,,,,,,1
+,,,,,Descrição,,,,,,,,,Descrição,,,,,,,,,Descrição,,,,,,,,,,Descrição,,,,,,,,,Descrição,,,,,,,,,Descrição,,,,,,,,,,Descrição,,,,,,,,,Descrição,,,,,,,,,Descrição,,,,,,,,,,Descrição,,,,,,,,,Descrição,,,,,,,,,Descrição
+
+
+,,,,,Forma,,,,Função,,,,,Forma,,,,Função,,,,,Forma,,,,Função,,,,,,Forma,,,,Função,,,,,Forma,,,,Função,,,,,Forma,,,,Função,,,,,,Forma,,,,Função,,,,,Forma,,,,Função,,,,,Forma,,,,Função,,,,,,Forma,,,,Função,,,,,Forma,,,,Função,,,,,Forma,,,,Função
+,,,,,Projétil,,,,,,,,,Projétil,,,,,,,,,Projétil,,,,,,,,,,Projétil,,,,,,,,,Projétil,,,,,,,,,Projétil,,,,,,,,,,Projétil,,,,,,,,,Projétil,,,,,,,,,Projétil,,,,,,,,,,Projétil,,,,,,,,,Projétil,,,,,,,,,Projétil
+,,,,,Dano,,,,Tipo de dano,,,,,Dano,,,,Tipo de dano,,,,,Dano,,,,Tipo de dano,,,,,,Dano,,,,Tipo de dano,,,,,Dano,,,,Tipo de dano,,,,,Dano,,,,Tipo de dano,,,,,,Dano,,,,Tipo de dano,,,,,Dano,,,,Tipo de dano,,,,,Dano,,,,Tipo de dano,,,,,,Dano,,,,Tipo de dano,,,,,Dano,,,,Tipo de dano,,,,,Dano,,,,Tipo de dano
+
+,,,,,Ação,,,,Alcance e área,,,,,Ação,,,,Alcance e área,,,,,Ação,,,,Alcance e área,,,,,,Ação,,,,Alcance e área,,,,,Ação,,,,Alcance e área,,,,,Ação,,,,Alcance e área,,,,,,Ação,,,,Alcance e área,,,,,Ação,,,,Alcance e área,,,,,Ação,,,,Alcance e área,,,,,,Ação,,,,Alcance e área,,,,,Ação,,,,Alcance e área,,,,,Ação,,,,Alcance e área
+,,,,,Atuação básica,,,,,,,,,Padrão,,,,,,,,,Padrão,,,,,,,,,,Atuação básica,,,,,,,,,Padrão,,,,,,,,,Padrão,,,,,,,,,,Atuação básica,,,,,,,,,Padrão,,,,,,,,,Padrão,,,,,,,,,,Atuação básica,,,,,,,,,Padrão,,,,,,,,,Padrão
+,,,,,Melhorias,,,,,Peso,,,,Melhorias,,,,,Peso,,,,Melhorias,,,,,Peso,,,,,Melhorias,,,,,Peso,,,,Melhorias,,,,,Peso,,,,Melhorias,,,,,Peso,,,,,Melhorias,,,,,Peso,,,,Melhorias,,,,,Peso,,,,Melhorias,,,,,Peso,,,,,Melhorias,,,,,Peso,,,,Melhorias,,,,,Peso,,,,Melhorias,,,,,Peso
+
+
+
+
+,,,,,Restrições,,,,,Peso,,,,Restrições,,,,,Peso,,,,Restrições,,,,,Peso,,,,,Restrições,,,,,Peso,,,,Restrições,,,,,Peso,,,,Restrições,,,,,Peso,,,,,Restrições,,,,,Peso,,,,Restrições,,,,,Peso,,,,Restrições,,,,,Peso,,,,,Restrições,,,,,Peso,,,,Restrições,,,,,Peso,,,,Restrições,,,,,Peso
+
+
+,,,,,Inescapável,,,FALSE,Certeiro,,,FALSE,,Inescapável,,,FALSE,Certeiro,,,FALSE,,Inescapável,,,FALSE,Certeiro,,,FALSE,,,Inescapável,,,FALSE,Certeiro,,,FALSE,,Inescapável,,,FALSE,Certeiro,,,FALSE,,Inescapável,,,FALSE,Certeiro,,,FALSE,,,Inescapável,,,FALSE,Certeiro,,,FALSE,,Inescapável,,,FALSE,Certeiro,,,FALSE,,Inescapável,,,FALSE,Certeiro,,,FALSE,,,Inescapável,,,FALSE,Certeiro,,,FALSE,,Inescapável,,,FALSE,Certeiro,,,FALSE,,Inescapável,,,FALSE,Certeiro,,,FALSE
+,,,,,Conta,,,,,,,,,Conta,,,,,,,,,Conta,,,,,,,,,,Conta,,,,,,,,,Conta,,,,,,,,,Conta,,,,,,,,,,Conta,,,,,,,,,Conta,,,,,,,,,Conta,,,,,,,,,,Conta,,,,,,,,,Conta,,,,,,,,,Conta
+,,,,,Limite,,,,,,,,,Limite,,,,,,,,,Limite,,,,,,,,,,Limite,,,,,,,,,Limite,,,,,,,,,Limite,,,,,,,,,,Limite,,,,,,,,,Limite,,,,,,,,,Limite,,,,,,,,,,Limite,,,,,,,,,Limite,,,,,,,,,Limite
+,,,,,Resolução e efeitos,,,,,,,,,Resolução e efeitos,,,,,,,,,Resolução e efeitos,,,,,,,,,,Resolução e efeitos,,,,,,,,,Resolução e efeitos,,,,,,,,,Resolução e efeitos,,,,,,,,,,Resolução e efeitos,,,,,,,,,Resolução e efeitos,,,,,,,,,Resolução e efeitos,,,,,,,,,,Resolução e efeitos,,,,,,,,,Resolução e efeitos,,,,,,,,,Resolução e efeitos
+
+
+
+
+,,,,,Especial 5 · Nv. 16,,,,,,,,,Especial 6 · Nv. 20,,,,,,,,,Especial 7 · Nv. 24,,,,,,,,,,Especial 5 · Nv. 16,,,,,,,,,Especial 6 · Nv. 20,,,,,,,,,Especial 7 · Nv. 24,,,,,,,,,,Especial 5 · Nv. 16,,,,,,,,,Especial 6 · Nv. 20,,,,,,,,,Especial 7 · Nv. 24,,,,,,,,,,Especial 5 · Nv. 16,,,,,,,,,Especial 6 · Nv. 20,,,,,,,,,Especial 7 · Nv. 24
+,,,,,◇,Especial 5 · Nv. 16,,,,,,,,◇,Especial 6 · Nv. 20,,,,,,,,◇,Especial 7 · Nv. 24,,,,,,,,,◇,Especial 5 · Nv. 16,,,,,,,,◇,Especial 6 · Nv. 20,,,,,,,,◇,Especial 7 · Nv. 24,,,,,,,,,◇,Especial 5 · Nv. 16,,,,,,,,◇,Especial 6 · Nv. 20,,,,,,,,◇,Especial 7 · Nv. 24,,,,,,,,,◇,Especial 5 · Nv. 16,,,,,,,,◇,Especial 6 · Nv. 20,,,,,,,,◇,Especial 7 · Nv. 24
+,,,,,Nome,,Classe,,,PE,,,,Nome,,Classe,,,PE,,,,Nome,,Classe,,,PE,,,,,Nome,,Classe,,,PE,,,,Nome,,Classe,,,PE,,,,Nome,,Classe,,,PE,,,,,Nome,,Classe,,,PE,,,,Nome,,Classe,,,PE,,,,Nome,,Classe,,,PE,,,,,Nome,,Classe,,,PE,,,,Nome,,Classe,,,PE,,,,Nome,,Classe,,,PE
+,,,,,,,1,,,,,,,,,1,,,,,,,,,1,,,,,,,,,,1,,,,,,,,,1,,,,,,,,,1,,,,,,,,,,1,,,,,,,,,1,,,,,,,,,1,,,,,,,,,,1,,,,,,,,,1,,,,,,,,,1
+,,,,,Descrição,,,,,,,,,Descrição,,,,,,,,,Descrição,,,,,,,,,,Descrição,,,,,,,,,Descrição,,,,,,,,,Descrição,,,,,,,,,,Descrição,,,,,,,,,Descrição,,,,,,,,,Descrição,,,,,,,,,,Descrição,,,,,,,,,Descrição,,,,,,,,,Descrição
+
+
+,,,,,Forma,,,,Função,,,,,Forma,,,,Função,,,,,Forma,,,,Função,,,,,,Forma,,,,Função,,,,,Forma,,,,Função,,,,,Forma,,,,Função,,,,,,Forma,,,,Função,,,,,Forma,,,,Função,,,,,Forma,,,,Função,,,,,,Forma,,,,Função,,,,,Forma,,,,Função,,,,,Forma,,,,Função
+,,,,,Projétil,,,,,,,,,Projétil,,,,,,,,,Projétil,,,,,,,,,,Projétil,,,,,,,,,Projétil,,,,,,,,,Projétil,,,,,,,,,,Projétil,,,,,,,,,Projétil,,,,,,,,,Projétil,,,,,,,,,,Projétil,,,,,,,,,Projétil,,,,,,,,,Projétil
+,,,,,Dano,,,,Tipo de dano,,,,,Dano,,,,Tipo de dano,,,,,Dano,,,,Tipo de dano,,,,,,Dano,,,,Tipo de dano,,,,,Dano,,,,Tipo de dano,,,,,Dano,,,,Tipo de dano,,,,,,Dano,,,,Tipo de dano,,,,,Dano,,,,Tipo de dano,,,,,Dano,,,,Tipo de dano,,,,,,Dano,,,,Tipo de dano,,,,,Dano,,,,Tipo de dano,,,,,Dano,,,,Tipo de dano
+
+,,,,,Ação,,,,Alcance e área,,,,,Ação,,,,Alcance e área,,,,,Ação,,,,Alcance e área,,,,,,Ação,,,,Alcance e área,,,,,Ação,,,,Alcance e área,,,,,Ação,,,,Alcance e área,,,,,,Ação,,,,Alcance e área,,,,,Ação,,,,Alcance e área,,,,,Ação,,,,Alcance e área,,,,,,Ação,,,,Alcance e área,,,,,Ação,,,,Alcance e área,,,,,Ação,,,,Alcance e área
+,,,,,Padrão,,,,,,,,,Padrão,,,,,,,,,Padrão,,,,,,,,,,Padrão,,,,,,,,,Padrão,,,,,,,,,Padrão,,,,,,,,,,Padrão,,,,,,,,,Padrão,,,,,,,,,Padrão,,,,,,,,,,Padrão,,,,,,,,,Padrão,,,,,,,,,Padrão
+,,,,,Melhorias,,,,,Peso,,,,Melhorias,,,,,Peso,,,,Melhorias,,,,,Peso,,,,,Melhorias,,,,,Peso,,,,Melhorias,,,,,Peso,,,,Melhorias,,,,,Peso,,,,,Melhorias,,,,,Peso,,,,Melhorias,,,,,Peso,,,,Melhorias,,,,,Peso,,,,,Melhorias,,,,,Peso,,,,Melhorias,,,,,Peso,,,,Melhorias,,,,,Peso
+
+
+
+
+,,,,,Restrições,,,,,Peso,,,,Restrições,,,,,Peso,,,,Restrições,,,,,Peso,,,,,Restrições,,,,,Peso,,,,Restrições,,,,,Peso,,,,Restrições,,,,,Peso,,,,,Restrições,,,,,Peso,,,,Restrições,,,,,Peso,,,,Restrições,,,,,Peso,,,,,Restrições,,,,,Peso,,,,Restrições,,,,,Peso,,,,Restrições,,,,,Peso
+
+
+,,,,,Inescapável,,,FALSE,Certeiro,,,FALSE,,Inescapável,,,FALSE,Certeiro,,,FALSE,,Inescapável,,,FALSE,Certeiro,,,FALSE,,,Inescapável,,,FALSE,Certeiro,,,FALSE,,Inescapável,,,FALSE,Certeiro,,,FALSE,,Inescapável,,,FALSE,Certeiro,,,FALSE,,,Inescapável,,,FALSE,Certeiro,,,FALSE,,Inescapável,,,FALSE,Certeiro,,,FALSE,,Inescapável,,,FALSE,Certeiro,,,FALSE,,,Inescapável,,,FALSE,Certeiro,,,FALSE,,Inescapável,,,FALSE,Certeiro,,,FALSE,,Inescapável,,,FALSE,Certeiro,,,FALSE
+,,,,,Conta,,,,,,,,,Conta,,,,,,,,,Conta,,,,,,,,,,Conta,,,,,,,,,Conta,,,,,,,,,Conta,,,,,,,,,,Conta,,,,,,,,,Conta,,,,,,,,,Conta,,,,,,,,,,Conta,,,,,,,,,Conta,,,,,,,,,Conta
+,,,,,Limite,,,,,,,,,Limite,,,,,,,,,Limite,,,,,,,,,,Limite,,,,,,,,,Limite,,,,,,,,,Limite,,,,,,,,,,Limite,,,,,,,,,Limite,,,,,,,,,Limite,,,,,,,,,,Limite,,,,,,,,,Limite,,,,,,,,,Limite
+,,,,,Resolução e efeitos,,,,,,,,,Resolução e efeitos,,,,,,,,,Resolução e efeitos,,,,,,,,,,Resolução e efeitos,,,,,,,,,Resolução e efeitos,,,,,,,,,Resolução e efeitos,,,,,,,,,,Resolução e efeitos,,,,,,,,,Resolução e efeitos,,,,,,,,,Resolução e efeitos,,,,,,,,,,Resolução e efeitos,,,,,,,,,Resolução e efeitos,,,,,,,,,Resolução e efeitos
+
+
+
+
+,,,,,Especial 8 · Nv. 28,,,,,,,,,Escolha da trilha 1,,,,,,,,,Escolha da trilha 2,,,,,,,,,,Especial 8 · Nv. 28,,,,,,,,,Escolha da trilha 1,,,,,,,,,Escolha da trilha 2,,,,,,,,,,Especial 8 · Nv. 28,,,,,,,,,Escolha da trilha 1,,,,,,,,,Escolha da trilha 2,,,,,,,,,,Especial 8 · Nv. 28,,,,,,,,,Escolha da trilha 1,,,,,,,,,Escolha da trilha 2
+,,,,,◇,Especial 8 · Nv. 28,,,,,,,,◇,Escolha da trilha 1,,,,,,,,◇,Escolha da trilha 2,,,,,,,,,◇,Especial 8 · Nv. 28,,,,,,,,◇,Escolha da trilha 1,,,,,,,,◇,Escolha da trilha 2,,,,,,,,,◇,Especial 8 · Nv. 28,,,,,,,,◇,Escolha da trilha 1,,,,,,,,◇,Escolha da trilha 2,,,,,,,,,◇,Especial 8 · Nv. 28,,,,,,,,◇,Escolha da trilha 1,,,,,,,,◇,Escolha da trilha 2
+,,,,,Nome,,Classe,,,PE,,,,Nome,,Classe,,,PE,,,,Nome,,Classe,,,PE,,,,,Nome,,Classe,,,PE,,,,Nome,,Classe,,,PE,,,,Nome,,Classe,,,PE,,,,,Nome,,Classe,,,PE,,,,Nome,,Classe,,,PE,,,,Nome,,Classe,,,PE,,,,,Nome,,Classe,,,PE,,,,Nome,,Classe,,,PE,,,,Nome,,Classe,,,PE
+,,,,,,,1,,,,,,,,,1,,,,,,,,,1,,,,,,,,,,1,,,,,,,,,1,,,,,,,,,1,,,,,,,,,,1,,,,,,,,,1,,,,,,,,,1,,,,,,,,,,1,,,,,,,,,1,,,,,,,,,1
+,,,,,Descrição,,,,,,,,,Descrição,,,,,,,,,Descrição,,,,,,,,,,Descrição,,,,,,,,,Descrição,,,,,,,,,Descrição,,,,,,,,,,Descrição,,,,,,,,,Descrição,,,,,,,,,Descrição,,,,,,,,,,Descrição,,,,,,,,,Descrição,,,,,,,,,Descrição
+
+
+,,,,,Forma,,,,Função,,,,,Forma,,,,Função,,,,,Forma,,,,Função,,,,,,Forma,,,,Função,,,,,Forma,,,,Função,,,,,Forma,,,,Função,,,,,,Forma,,,,Função,,,,,Forma,,,,Função,,,,,Forma,,,,Função,,,,,,Forma,,,,Função,,,,,Forma,,,,Função,,,,,Forma,,,,Função
+,,,,,Projétil,,,,,,,,,Projétil,,,,,,,,,Projétil,,,,,,,,,,Projétil,,,,,,,,,Projétil,,,,,,,,,Projétil,,,,,,,,,,Projétil,,,,,,,,,Projétil,,,,,,,,,Projétil,,,,,,,,,,Projétil,,,,,,,,,Projétil,,,,,,,,,Projétil
+,,,,,Dano,,,,Tipo de dano,,,,,Dano,,,,Tipo de dano,,,,,Dano,,,,Tipo de dano,,,,,,Dano,,,,Tipo de dano,,,,,Dano,,,,Tipo de dano,,,,,Dano,,,,Tipo de dano,,,,,,Dano,,,,Tipo de dano,,,,,Dano,,,,Tipo de dano,,,,,Dano,,,,Tipo de dano,,,,,,Dano,,,,Tipo de dano,,,,,Dano,,,,Tipo de dano,,,,,Dano,,,,Tipo de dano
+
+,,,,,Ação,,,,Alcance e área,,,,,Ação,,,,Alcance e área,,,,,Ação,,,,Alcance e área,,,,,,Ação,,,,Alcance e área,,,,,Ação,,,,Alcance e área,,,,,Ação,,,,Alcance e área,,,,,,Ação,,,,Alcance e área,,,,,Ação,,,,Alcance e área,,,,,Ação,,,,Alcance e área,,,,,,Ação,,,,Alcance e área,,,,,Ação,,,,Alcance e área,,,,,Ação,,,,Alcance e área
+,,,,,Padrão,,,,,,,,,Padrão,,,,,,,,,Padrão,,,,,,,,,,Padrão,,,,,,,,,Padrão,,,,,,,,,Padrão,,,,,,,,,,Padrão,,,,,,,,,Padrão,,,,,,,,,Padrão,,,,,,,,,,Padrão,,,,,,,,,Padrão,,,,,,,,,Padrão
+,,,,,Melhorias,,,,,Peso,,,,Melhorias,,,,,Peso,,,,Melhorias,,,,,Peso,,,,,Melhorias,,,,,Peso,,,,Melhorias,,,,,Peso,,,,Melhorias,,,,,Peso,,,,,Melhorias,,,,,Peso,,,,Melhorias,,,,,Peso,,,,Melhorias,,,,,Peso,,,,,Melhorias,,,,,Peso,,,,Melhorias,,,,,Peso,,,,Melhorias,,,,,Peso
+
+
+
+
+,,,,,Restrições,,,,,Peso,,,,Restrições,,,,,Peso,,,,Restrições,,,,,Peso,,,,,Restrições,,,,,Peso,,,,Restrições,,,,,Peso,,,,Restrições,,,,,Peso,,,,,Restrições,,,,,Peso,,,,Restrições,,,,,Peso,,,,Restrições,,,,,Peso,,,,,Restrições,,,,,Peso,,,,Restrições,,,,,Peso,,,,Restrições,,,,,Peso
+
+
+,,,,,Inescapável,,,FALSE,Certeiro,,,FALSE,,Inescapável,,,FALSE,Certeiro,,,FALSE,,Inescapável,,,FALSE,Certeiro,,,FALSE,,,Inescapável,,,FALSE,Certeiro,,,FALSE,,Inescapável,,,FALSE,Certeiro,,,FALSE,,Inescapável,,,FALSE,Certeiro,,,FALSE,,,Inescapável,,,FALSE,Certeiro,,,FALSE,,Inescapável,,,FALSE,Certeiro,,,FALSE,,Inescapável,,,FALSE,Certeiro,,,FALSE,,,Inescapável,,,FALSE,Certeiro,,,FALSE,,Inescapável,,,FALSE,Certeiro,,,FALSE,,Inescapável,,,FALSE,Certeiro,,,FALSE
+,,,,,Conta,,,,,,,,,Conta,,,,,,,,,Conta,,,,,,,,,,Conta,,,,,,,,,Conta,,,,,,,,,Conta,,,,,,,,,,Conta,,,,,,,,,Conta,,,,,,,,,Conta,,,,,,,,,,Conta,,,,,,,,,Conta,,,,,,,,,Conta
+,,,,,Limite,,,,,,,,,Limite,,,,,,,,,Limite,,,,,,,,,,Limite,,,,,,,,,Limite,,,,,,,,,Limite,,,,,,,,,,Limite,,,,,,,,,Limite,,,,,,,,,Limite,,,,,,,,,,Limite,,,,,,,,,Limite,,,,,,,,,Limite
+,,,,,Resolução e efeitos,,,,,,,,,Resolução e efeitos,,,,,,,,,Resolução e efeitos,,,,,,,,,,Resolução e efeitos,,,,,,,,,Resolução e efeitos,,,,,,,,,Resolução e efeitos,,,,,,,,,,Resolução e efeitos,,,,,,,,,Resolução e efeitos,,,,,,,,,Resolução e efeitos,,,,,,,,,,Resolução e efeitos,,,,,,,,,Resolução e efeitos,,,,,,,,,Resolução e efeitos
+
+
+
+
+,,,,,Escolha da trilha 3,,,,,,,,,Liberação máxima 1,,,,,,,,,Liberação máxima 2,,,,,,,,,,Escolha da trilha 3,,,,,,,,,Liberação máxima 1,,,,,,,,,Liberação máxima 2,,,,,,,,,,Escolha da trilha 3,,,,,,,,,Liberação máxima 1,,,,,,,,,Liberação máxima 2,,,,,,,,,,Escolha da trilha 3,,,,,,,,,Liberação máxima 1,,,,,,,,,Liberação máxima 2
+,,,,,◇,Escolha da trilha 3,,,,,,,,◇,Liberação máxima 1,,,,,,,,◇,Liberação máxima 2,,,,,,,,,◇,Escolha da trilha 3,,,,,,,,◇,Liberação máxima 1,,,,,,,,◇,Liberação máxima 2,,,,,,,,,◇,Escolha da trilha 3,,,,,,,,◇,Liberação máxima 1,,,,,,,,◇,Liberação máxima 2,,,,,,,,,◇,Escolha da trilha 3,,,,,,,,◇,Liberação máxima 1,,,,,,,,◇,Liberação máxima 2
+,,,,,Nome,,Classe,,,PE,,,,Nome,,Classe,,,PE,,,,Nome,,Classe,,,PE,,,,,Nome,,Classe,,,PE,,,,Nome,,Classe,,,PE,,,,Nome,,Classe,,,PE,,,,,Nome,,Classe,,,PE,,,,Nome,,Classe,,,PE,,,,Nome,,Classe,,,PE,,,,,Nome,,Classe,,,PE,,,,Nome,,Classe,,,PE,,,,Nome,,Classe,,,PE
+,,,,,,,1,,,,,,,,,3,,,14,,,,,,3,,,14,,,,,,,1,,,,,,,,,3,,,14,,,,,,3,,,14,,,,,,,1,,,,,,,,,3,,,14,,,,,,3,,,14,,,,,,,1,,,,,,,,,3,,,14,,,,,,3,,,14
+,,,,,Descrição,,,,,,,,,Descrição,,,,,,,,,Descrição,,,,,,,,,,Descrição,,,,,,,,,Descrição,,,,,,,,,Descrição,,,,,,,,,,Descrição,,,,,,,,,Descrição,,,,,,,,,Descrição,,,,,,,,,,Descrição,,,,,,,,,Descrição,,,,,,,,,Descrição
+
+
+,,,,,Forma,,,,Função,,,,,Efeito,,,,,,,,,Efeito,,,,,,,,,,Forma,,,,Função,,,,,Efeito,,,,,,,,,Efeito,,,,,,,,,,Forma,,,,Função,,,,,Efeito,,,,,,,,,Efeito,,,,,,,,,,Forma,,,,Função,,,,,Efeito,,,,,,,,,Efeito
+,,,,,Projétil,,,,,,,,,,,,,,,,,,,,,,,,,,,,Projétil,,,,,,,,,,,,,,,,,,,,,,,,,,,,Projétil,,,,,,,,,,,,,,,,,,,,,,,,,,,,Projétil
+,,,,,Dano,,,,Tipo de dano,,,,,,,,,,,,,,,,,,,,,,,,Dano,,,,Tipo de dano,,,,,,,,,,,,,,,,,,,,,,,,Dano,,,,Tipo de dano,,,,,,,,,,,,,,,,,,,,,,,,Dano,,,,Tipo de dano
+
+,,,,,Ação,,,,Alcance e área,,,,,Dano / dados,,,,Pontos,,,,,Dano / dados,,,,Pontos,,,,,,Ação,,,,Alcance e área,,,,,Dano / dados,,,,Pontos,,,,,Dano / dados,,,,Pontos,,,,,,Ação,,,,Alcance e área,,,,,Dano / dados,,,,Pontos,,,,,Dano / dados,,,,Pontos,,,,,,Ação,,,,Alcance e área,,,,,Dano / dados,,,,Pontos,,,,,Dano / dados,,,,Pontos
+,,,,,Padrão,,,,,,,,,,,,,6 + 3d8,,,,,,,,,6 + 3d8,,,,,,Padrão,,,,,,,,,,,,,6 + 3d8,,,,,,,,,6 + 3d8,,,,,,Padrão,,,,,,,,,,,,,6 + 3d8,,,,,,,,,6 + 3d8,,,,,,Padrão,,,,,,,,,,,,,6 + 3d8,,,,,,,,,6 + 3d8
+,,,,,Melhorias,,,,,Peso,,,,Ação,,,,Ação completa + básica,,,,,Ação,,,,Ação completa + básica,,,,,,Melhorias,,,,,Peso,,,,Ação,,,,Ação completa + básica,,,,,Ação,,,,Ação completa + básica,,,,,,Melhorias,,,,,Peso,,,,Ação,,,,Ação completa + básica,,,,,Ação,,,,Ação completa + básica,,,,,,Melhorias,,,,,Peso,,,,Ação,,,,Ação completa + básica,,,,,Ação,,,,Ação completa + básica
+,,,,,,,,,,,,,,Alcance e área,,,,,,,,,Alcance e área,,,,,,,,,,,,,,,,,,,Alcance e área,,,,,,,,,Alcance e área,,,,,,,,,,,,,,,,,,,Alcance e área,,,,,,,,,Alcance e área,,,,,,,,,,,,,,,,,,,Alcance e área,,,,,,,,,Alcance e área
+
+
+,,,,,,,,,,,,,,Melhorias e efeitos,,,,,,,,,Melhorias e efeitos,,,,,,,,,,,,,,,,,,,Melhorias e efeitos,,,,,,,,,Melhorias e efeitos,,,,,,,,,,,,,,,,,,,Melhorias e efeitos,,,,,,,,,Melhorias e efeitos,,,,,,,,,,,,,,,,,,,Melhorias e efeitos,,,,,,,,,Melhorias e efeitos
+,,,,,Restrições,,,,,Peso,,,,,,,,,,,,,,,,,,,,,,,Restrições,,,,,Peso,,,,,,,,,,,,,,,,,,,,,,,Restrições,,,,,Peso,,,,,,,,,,,,,,,,,,,,,,,Restrições,,,,,Peso
+
+
+,,,,,Inescapável,,,FALSE,Certeiro,,,FALSE,,,,,,,,,,,,,,,,,,,,,Inescapável,,,FALSE,Certeiro,,,FALSE,,,,,,,,,,,,,,,,,,,,,Inescapável,,,FALSE,Certeiro,,,FALSE,,,,,,,,,,,,,,,,,,,,,Inescapável,,,FALSE,Certeiro,,,FALSE
+,,,,,Conta,,,,,,,,,Limites e condições,,,,,,,,,Limites e condições,,,,,,,,,,Conta,,,,,,,,,Limites e condições,,,,,,,,,Limites e condições,,,,,,,,,,Conta,,,,,,,,,Limites e condições,,,,,,,,,Limites e condições,,,,,,,,,,Conta,,,,,,,,,Limites e condições,,,,,,,,,Limites e condições
+,,,,,Limite,,,,,,,,,,,,,,,,,,,,,,,,,,,,Limite,,,,,,,,,,,,,,,,,,,,,,,,,,,,Limite,,,,,,,,,,,,,,,,,,,,,,,,,,,,Limite
+,,,,,Resolução e efeitos,,,,,,,,,,,,,,,,,,,,,,,,,,,,Resolução e efeitos,,,,,,,,,,,,,,,,,,,,,,,,,,,,Resolução e efeitos,,,,,,,,,,,,,,,,,,,,,,,,,,,,Resolução e efeitos
+
+
+
+
+,,,,,Liberação máxima 3,,,,,,,,,Técnica máxima · Nv. 17,,,,,,,,,Expansão de domínio,,,,,,,,,,Liberação máxima 3,,,,,,,,,Técnica máxima · Nv. 17,,,,,,,,,Expansão de domínio,,,,,,,,,,Liberação máxima 3,,,,,,,,,Técnica máxima · Nv. 17,,,,,,,,,Expansão de domínio,,,,,,,,,,Liberação máxima 3,,,,,,,,,Técnica máxima · Nv. 17,,,,,,,,,Expansão de domínio
+,,,,,◇,Liberação máxima 3,,,,,,,,◇,Técnica máxima,,,,,,,,◇,Expansão de domínio,,,,,,,,,◇,Liberação máxima 3,,,,,,,,◇,Técnica máxima,,,,,,,,◇,Expansão de domínio,,,,,,,,,◇,Liberação máxima 3,,,,,,,,◇,Técnica máxima,,,,,,,,◇,Expansão de domínio,,,,,,,,,◇,Liberação máxima 3,,,,,,,,◇,Técnica máxima,,,,,,,,◇,Expansão de domínio
+,,,,,Nome,,Classe,,,PE,,,,Nome,,Classe,,,PE,,,,Nome,,Classe,,,PE,,,,,Nome,,Classe,,,PE,,,,Nome,,Classe,,,PE,,,,Nome,,Classe,,,PE,,,,,Nome,,Classe,,,PE,,,,Nome,,Classe,,,PE,,,,Nome,,Classe,,,PE,,,,,Nome,,Classe,,,PE,,,,Nome,,Classe,,,PE,,,,Nome,,Classe,,,PE
+,,,,,,,3,,,14,,,,,,—,,,—,,,,,,—,,,,,,,,,,3,,,14,,,,,,—,,,—,,,,,,—,,,,,,,,,,3,,,14,,,,,,—,,,—,,,,,,—,,,,,,,,,,3,,,14,,,,,,—,,,—,,,,,,—
+,,,,,Descrição,,,,,,,,,Descrição,,,,,,,,,Descrição,,,,,,,,,,Descrição,,,,,,,,,Descrição,,,,,,,,,Descrição,,,,,,,,,,Descrição,,,,,,,,,Descrição,,,,,,,,,Descrição,,,,,,,,,,Descrição,,,,,,,,,Descrição,,,,,,,,,Descrição
+
+
+,,,,,Efeito,,,,,,,,,Efeito,,,,,,,,,Efeito,,,,,,,,,,Efeito,,,,,,,,,Efeito,,,,,,,,,Efeito,,,,,,,,,,Efeito,,,,,,,,,Efeito,,,,,,,,,Efeito,,,,,,,,,,Efeito,,,,,,,,,Efeito,,,,,,,,,Efeito
+
+
+
+,,,,,Dano / dados,,,,Pontos,,,,,Dano / dados,,,,Pontos,,,,,Degrau,,,,Acerto,,,,,,Dano / dados,,,,Pontos,,,,,Dano / dados,,,,Pontos,,,,,Degrau,,,,Acerto,,,,,,Dano / dados,,,,Pontos,,,,,Dano / dados,,,,Pontos,,,,,Degrau,,,,Acerto,,,,,,Dano / dados,,,,Pontos,,,,,Dano / dados,,,,Pontos,,,,,Degrau,,,,Acerto
+,,,,,,,,,6 + 3d8,,,,,,,,,—,,,,,,,,,,,,,,,,,,,6 + 3d8,,,,,,,,,—,,,,,,,,,,,,,,,,,,,6 + 3d8,,,,,,,,,—,,,,,,,,,,,,,,,,,,,6 + 3d8,,,,,,,,,—
+,,,,,Ação,,,,Ação completa + básica,,,,,Ação,,,,Ação completa + básica,,,,,Espaços,,,,,,,,,,Ação,,,,Ação completa + básica,,,,,Ação,,,,Ação completa + básica,,,,,Espaços,,,,,,,,,,Ação,,,,Ação completa + básica,,,,,Ação,,,,Ação completa + básica,,,,,Espaços,,,,,,,,,,Ação,,,,Ação completa + básica,,,,,Ação,,,,Ação completa + básica,,,,,Espaços
+,,,,,Alcance e área,,,,,,,,,Alcance e área,,,,,,,,,Alcance e área,,,,,,,,,,Alcance e área,,,,,,,,,Alcance e área,,,,,,,,,Alcance e área,,,,,,,,,,Alcance e área,,,,,,,,,Alcance e área,,,,,,,,,Alcance e área,,,,,,,,,,Alcance e área,,,,,,,,,Alcance e área,,,,,,,,,Alcance e área
+
+
+,,,,,Melhorias e efeitos,,,,,,,,,Melhorias e efeitos,,,,,,,,,Melhorias e efeitos,,,,,,,,,,Melhorias e efeitos,,,,,,,,,Melhorias e efeitos,,,,,,,,,Melhorias e efeitos,,,,,,,,,,Melhorias e efeitos,,,,,,,,,Melhorias e efeitos,,,,,,,,,Melhorias e efeitos,,,,,,,,,,Melhorias e efeitos,,,,,,,,,Melhorias e efeitos,,,,,,,,,Melhorias e efeitos
+
+
+
+
+,,,,,Limites e condições,,,,,,,,,Limites e condições,,,,,,,,,Limites e condições,,,,,,,,,,Limites e condições,,,,,,,,,Limites e condições,,,,,,,,,Limites e condições,,,,,,,,,,Limites e condições,,,,,,,,,Limites e condições,,,,,,,,,Limites e condições,,,,,,,,,,Limites e condições,,,,,,,,,Limites e condições,,,,,,,,,Limites e condições
+
+
+
+
+
+
+,,,,,Quarteto 3,,,,,,,,,,,,,,,,,,Criar invocações 09 a 12,,,,,,,FALSE
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+,,,,,Quarteto 4,,,,,,,,,,,,,,,,,,Criar invocações 13 a 16,,,,,,,FALSE
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+,,,,,◇,,,,,,,,,,,,,,,,,,,,,,,,,,,,◇,,,,,,,,,,,,,,,,,,,,,,,,,,,,◇,,,,,,,,,,,,,,,,,,,,,,,,,,,,◇

@@ -1,6 +1,7 @@
 """Comandos do bot e preferências administrativas do servidor."""
 from __future__ import annotations
 
+import re
 from datetime import datetime
 from types import SimpleNamespace
 
@@ -20,9 +21,46 @@ from ..atalhos import CURTOS, OUTROS_NOMES
 
 COR = COR_INFORMATIVA
 # Título de cada grupo no /ajuda, pelo módulo que tem o comando. A lista sai dos próprios comandos, então não envelhece.
-GRUPOS = {"Guias": "Guias de uso", "Regras": "Regras", "Ficha": "Ficha", "ComandoClima": "Clima", "Pessoa": "Seus dados", "Admin": "Do bot"}
+GRUPOS = {"Guias": "Guias de uso", "Regras": "Regras", "Ficha": "Ficha", "FichaPDF": "Ficha", "ComandoClima": "Clima", "Pessoa": "Seus dados", "Admin": "Do bot"}
 SO_DO_DONO = {"teste_webhook"}
 SO_DA_GERENCIA = {"idioma", "language", "lnt", "cargo_admin"}
+# O Discord recusa a mensagem inteira ("Esta interação falhou") quando um embed passa de 6.000 caracteres.
+# A lista de comandos de quem cuida do servidor passou disso em 10/12/2026, com os comandos da Carteira.
+LIMITE_EMBED = 5800
+
+
+def _dividir_ajuda(embed: discord.Embed) -> list[discord.Embed]:
+    """Reparte os campos da página de comandos em quantas páginas forem precisas, cada uma abaixo do limite."""
+    if len(embed) <= LIMITE_EMBED:
+        return [embed]
+    continuacao = " · continued" if atual() == "en" else " · continuação"
+    rodape = embed.footer.text or ""
+    miniatura = embed.thumbnail.url if embed.thumbnail else None
+
+    def nova(primeira: bool) -> discord.Embed:
+        e = discord.Embed(title=embed.title if primeira else (embed.title or "") + continuacao, color=embed.color,
+                          description=embed.description if primeira else None)
+        if miniatura:
+            e.set_thumbnail(url=miniatura)
+        e.set_footer(text=rodape)
+        return e
+
+    paginas = [nova(True)]
+    for campo in embed.fields:
+        cheia = len(paginas[-1].fields) >= 25 or len(paginas[-1]) + len(campo.name) + len(campo.value) > LIMITE_EMBED
+        if paginas[-1].fields and cheia:  # 25 campos também é limite do Discord
+            paginas.append(nova(False))
+        paginas[-1].add_field(name=campo.name, value=campo.value, inline=campo.inline)
+    return paginas
+
+
+def _numerar(paginas: list[discord.Embed]) -> None:
+    """Acerta o "Página X de N" do rodapé depois que a página de comandos foi repartida."""
+    total = len(paginas)
+    for i, pagina in enumerate(paginas, 1):
+        texto = pagina.footer.text or ""
+        texto = re.sub(r"^(Página|Page) \d+ (de|of) \d+", lambda m: f"{m.group(1)} {i} {m.group(2)} {total}", texto)
+        pagina.set_footer(text=texto)
 
 
 def _campos_grupo(embed, grupo, linhas):
@@ -74,7 +112,7 @@ class Admin(commands.Cog):
         embed.add_field(name="» Sem a barra", inline=False,
                         value="`GC:guia criar` ensina a montar a ficha; `GC:guia planilha` explica abas e configurações.\n"
                               "`GC:guia ficha` explica a análise; `GC:guia` abre todos os assuntos.\n"
-                              "`GC:ajuda`, `GC:livro`, `GC:ficha` (com o link ou o .xlsx anexo), `GC:clima` (ou `GC:clima Quioto`), "
+                              "`GC:ajuda`, `GC:livro`, `GC:ficha` (com o link ou o .xlsx anexo), `GC:pdf` (a ficha em PDF, por mensagem direta), `GC:clima` (ou `GC:clima Quioto`), "
                               "`GC:ping` e `GC:status` fazem o mesmo, escritos no chat.\n"
                               "Escolha **Abreviações** no menu abaixo para ver só os atalhos.")
         links = [f"[{nome}]({url})" for nome, url in (("Privacidade", self.bot.config.politica_url), ("Termos de uso", self.bot.config.termos_url)) if url]
@@ -168,11 +206,13 @@ class Admin(commands.Cog):
         permissoes = permissoes if permissoes is not None else getattr(usuario, "guild_permissions", None)
         from ..servidor import autorizado, administrador
         pode = bool(servidor and autorizado(usuario, self.bot.registro.opcoes_servidor(servidor), permissoes))
-        paginas = [self.painel_de_ajuda(cuida_do_servidor=dono or administrador(usuario, permissoes), dono=dono, configura_mundo=pode),
-                   self.painel_abreviacoes(servidor)]
+        comandos = _dividir_ajuda(self.painel_de_ajuda(cuida_do_servidor=dono or administrador(usuario, permissoes),
+                                                       dono=dono, configura_mundo=pode))
+        paginas = [*comandos, self.painel_abreviacoes(servidor)]
+        _numerar(paginas)
         v = PaginasFicha(paginas, aviso_encerrado=tr('Abra /ajuda ou GC:ajuda novamente para continuar'))
         if abreviacoes:
-            v.indice = 1
+            v.indice = len(comandos)
             v._atualizar()
         v.mensagem = await enviar(embed=paginas[v.indice], view=v)
 

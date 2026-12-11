@@ -5,3 +5,5 @@ quickjs-ng==0.17.0.1
 openpyxl>=3.1  # leitor do .xlsx da ficha (cogs/ficha.py)
 Pillow==12.3.0  # imagens/GIFs em processo isolado
 imageio-ffmpeg==0.6.0  # binário para normalizar áudios curtos
+reportlab==4.5.1  # ficha em PDF (closure_bot/ficha_pdf); a 5.x exige Pillow 13 e o bot fixa o 12.3.0
+pypdf==7.3.1  # ficha em PDF: acabamento dos campos e o link guardado no PDF antigo

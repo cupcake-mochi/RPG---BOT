@@ -111,6 +111,9 @@ TERMOS = {
  "Derrotado": ["derrotado", "derrotada"], "Morrendo": ["morrendo"], "Estabilizar": ["estabilizar", "estabilizo", "estabiliza", "estabilizou", "estabilizei", "estabilizando"], "Vantagem": ["vantagem"], "Desvantagem": ["desvantagem"],
 }
 
+# Nível inicial (10/12/2026): a Kal'tsit disse "começa no nível 1" no Era. O livro manda nível 2.
+INTENCOES += [["Nível inicial", ["nível inicial", "nível de início", "começa em que nível", "começa em qual nível", "começa com que nível", "começa com qual nível", "começa no nível", "começa em nível", "começa que nível", "começa q nível", "começa q nv", "começa qual nível", "começa qual nv", "que nível começa", "qual nível começa", "que nível a ficha", "qual nível a ficha", "ficha começa", "ficha nova começa", "personagem começa", "nv inicial", "começar no nível 1", "começa no nível 1", "começa no 1", "começo no nível"], "[Nível inicial] Uma ficha nova começa no nível 2, já com Caminho e primeira Trilha: é o padrão do livro. O nível 1 é só uma opção de campanha, quando a mesa quer jogar o período antes das primeiras habilidades de Caminho e Trilha. Se o servidor ou o mestre definir outro nível inicial, vale o que eles definirem. (livro, âncora progressao--prog-inicio)"]]
+
 def sem_acento(s):
     return "".join(c for c in unicodedata.normalize("NFD", s) if unicodedata.category(c) != "Mn")
 

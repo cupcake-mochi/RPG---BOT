@@ -6,7 +6,8 @@ import unittest
 from pathlib import Path
 from types import SimpleNamespace as NS
 from closure_bot.idiomas import usar
-from closure_bot.cogs.ficha import paginas,COR
+from closure_bot.apresentacao import COR_INFORMATIVA
+from closure_bot.cogs.ficha import paginas,pagina_resumo,COR
 from closure_bot.ficha_corretor import Resultado,Problema,conferir,Referencias
 from closure_bot.ficha_leitor import Campo,de_xlsx
 from closure_bot.ficha_ingles import detail,patterns,line
@@ -32,12 +33,15 @@ class EnglishAnalysis(unittest.TestCase):
         self.assertNotIn('`custom.origem.1.nome`',alltext)
         self.assertIn('**Spells and techniques**',alltext)
         self.assertEqual(next(p for p in pages if p.description=='**Spells and techniques**').color.value,COR['aprovada'])
-        self.assertEqual(pages[0].color.value,COR['reprovada'])
+        self.assertEqual(pages[0].color.value,COR_INFORMATIVA)
+        self.assertEqual(pages[1].color.value,COR['reprovada'])
+        self.assertNotIn(raw,str(pages[0].to_dict()))
+        self.assertIn('The sheet reports 999',str(pages[1].to_dict()))
         for p in pages:
             self.assertLessEqual(len(p),6000)
             self.assertTrue(all(len(f.value)<=1024 and len(f.name)<=256 for f in p.fields))
             self.assertTrue(p.footer.text.startswith('Page '))
-        with usar('pt-BR'):self.assertTrue(paginas(r,{},PERSONA)[0].title.startswith('Ficha'))
+        with usar('pt-BR'):self.assertTrue(pagina_resumo(paginas(r,{},PERSONA)).title.startswith('Ficha'))
     def test_all_audited_patterns_match_and_preserve_captured_data(self):
         data,_=patterns()
         for pt,en in data.items():
@@ -64,5 +68,5 @@ class EnglishAnalysis(unittest.TestCase):
         sheet=de_xlsx(path);r=conferir(sheet,Referencias.do_livro(ROOT/'dados'));before=copy.deepcopy(r)
         with usar('en'):ps=paginas(r,sheet,PERSONA)
         self.assertEqual(r,before)
-        self.assertIn(str(len(r.problemas))+' error(s)',ps[0].fields[0].value)
+        self.assertIn(str(len(r.problemas))+' error(s)',pagina_resumo(ps).fields[0].value)
         self.assertNotIn('Não deu',json.dumps([p.to_dict() for p in ps]))

@@ -250,7 +250,7 @@ def paginas_privadas(bundle,lang,analisar):
     if analisar:
         from closure_bot.ficha_leitor import Campo
         from closure_bot.ficha_corretor import Problema,Resultado
-        from closure_bot.cogs.ficha import paginas
+        from closure_bot.cogs.ficha import pagina_resumo, paginas
         from closure_bot.idiomas import usar
         r=bundle['analise']['resultado']
         args={k:v for k,v in r.items() if k not in ('problemas','pendencias','notas')}
@@ -266,7 +266,7 @@ def paginas_privadas(bundle,lang,analisar):
             for indice,campo in enumerate(p.fields):
                 p.set_field_at(indice,name=discord.utils.escape_mentions(campo.name),value=discord.utils.escape_mentions(campo.value),inline=campo.inline)
             p.set_footer(text=(p.footer.text or '')[:1700]+' · '+txt('privado',lang))
-        a=bundle['analise'];ps[0].add_field(name=txt('fonte',lang),value=f"<t:{int(a['origem']['lido_em'])}:f> · {txt('revisao',lang)} {a['origem']['revisao']} · {seguro(a['campanha']['nome'],100)}",inline=False)
+        a=bundle['analise'];pagina_resumo(ps).add_field(name=txt('fonte',lang),value=f"<t:{int(a['origem']['lido_em'])}:f> · {txt('revisao',lang)} {a['origem']['revisao']} · {seguro(a['campanha']['nome'],100)}",inline=False)
         return ps
     e=cartao_embed(bundle['cartao'],lang);e.set_footer(text=txt('privado',lang))
     f=bundle['leitura']['campos']['ficha']

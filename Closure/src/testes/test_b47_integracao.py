@@ -361,11 +361,12 @@ class Familias(unittest.TestCase):
 
 class Painel(unittest.TestCase):
     def test_pendencias_e_limites_nao_pintam_aprovacao_integral(self):
-        from closure_bot.cogs.ficha import paginas
+        from closure_bot.cogs.ficha import pagina_resumo, paginas
         f=completa();r=conferir(f,REF)
         p=paginas(r,f,SimpleNamespace(chave='closure',nome='Closure',avatar_url=None))
-        self.assertEqual(p[0].colour.value,0xD4A017)
-        self.assertIn('parcial',' '.join(c.value for c in p[0].fields).lower())
+        # desde 07/12/2026 a 1ª página é a legenda, neutra; a cor e os avisos vêm do resumo em diante
+        self.assertEqual(pagina_resumo(p).colour.value,0xD4A017)
+        self.assertIn('parcial',' '.join(c.value for e in p[1:] for c in e.fields).lower())
         self.assertTrue(any('Limites da análise' in e.footer.text for e in p))
 
 

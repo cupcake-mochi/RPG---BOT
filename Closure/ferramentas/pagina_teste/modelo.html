@@ -803,6 +803,21 @@ function consultaBilingue(texto) {
   return texto;
 }
 
+function tituloCapitulo(bloco) {
+  return Number.isInteger(bloco.capitulo) && bloco.capitulo_titulo
+    ? `Capítulo ${bloco.capitulo} · ${bloco.capitulo_titulo}` : "";
+}
+
+function capitulosDaConsulta(texto) {
+  const consulta = nrm(texto);
+  if (!/\bcapitulos?\b/.test(consulta) || !/\b(?:livro|rpg|ciclo maldito|invoc\w*)\b/.test(consulta)) return [];
+  const pedido = consulta.match(/\bcapitulos?\s+(\d+(?:\s*(?:e|,|\/)\s*\d+)*)/);
+  const numeros = new Set((pedido?.[1].match(/\d+/g) || []).map(Number));
+  const capitulos = D.livro.filter(b => numeros.size ? numeros.has(b.capitulo) :
+    /\binvoc\w*\b/.test(consulta) && /^(construcao|campo)--/.test(b.ancora));
+  return [...new Set(capitulos.map(tituloCapitulo).filter(Boolean))];
+}
+
 function montarPrompt(msg, nome) {
   const P = (perfilOriginal ? D.original.pers : D.pers)[pers];
   const recentes = turnos.filter(t => t.de === "user").slice(-2).map(t => t.texto).join(" ");
@@ -811,13 +826,30 @@ function montarPrompt(msg, nome) {
   const consultaAtual = textoDeConsulta(consultaBilingue(msg));
   const a = ativar(consultaBilingue(recentes + " " + msg), /^(e|mas|entao|tipo|como assim)\b/.test(t0(consultaAtual)) ? consultaAnterior(anterioresLivro) + " " + consultaAtual : consultaAtual);
   // A busca recebe a consulta filtrada; fala, histórico e contexto de mundo preservam o texto original.
-  const livro = blocosLivro(consultaAtual, ativar(consultaAtual).termos, anterioresLivro);
+  const capitulos = capitulosDaConsulta(consultaAtual);
+  let livro = blocosLivro(consultaAtual, ativar(consultaAtual).termos, anterioresLivro);
+  if (capitulos.length > 1 && /\binvoc\w*\b/.test(nrm(consultaAtual))) {
+    const aberturas = ["construcao--entidades-criar", "campo--inv-campo"]
+      .map(ancora => D.livro[POS.get(ancora)])
+      .filter(b => b && capitulos.includes(tituloCapitulo(b)));
+    if (aberturas.length === 2) {
+      const trechos = new Map([...aberturas, ...livro].map(b => [b.ancora, b]));
+      livro = [...trechos.values()].slice(0, 3);
+    }
+  }
   const panorama = panoramaCaminhos(assuntoDeOpcoes(consultaAtual, anterioresLivro), livro);
   let ctx = a.texto;
   const mundo = perfilOriginal ? {texto: D.original.contexto, nomes: ["Original: Arknights"]} : consultarMundo(consultaBilingue(msg), anterioresLivro);
   if (mundo.texto) ctx += "\n\n" + mundo.texto;
   if (panorama) ctx += "\n\n" + panorama.texto;
-  for (const b of livro) ctx += `\n\n[Livro, âncora ${b.ancora}]\n${b.texto}`;
+  if (capitulos.length) {
+    ctx += "\n\n[Índice do livro]\n" + capitulos.join("\n");
+    ctx += "\nSe pedirem onde encontrar a regra ou quais são os capítulos, cite o número e o título tal como aparecem acima.";
+  }
+  for (const b of livro) {
+    const capitulo = tituloCapitulo(b);
+    ctx += `\n\n[Livro, âncora ${b.ancora}]\n${capitulo ? capitulo + "\n" : ""}${b.texto}`;
+  }
   const nl = nome.trim().toLowerCase();
   if (!perfilOriginal && nl === "mizuki") ctx += "\n\n[Servidor: quem fala é o Mizuki, ID 459030926928904230, que criou o mundo do Ciclo Maldito e o sistema.]";
   else if (!perfilOriginal && /mizuki/i.test(msg)) ctx += "\n\n[Servidor: o Mizuki criou o mundo do Ciclo Maldito e o sistema. Quem fala agora não é ele.]";

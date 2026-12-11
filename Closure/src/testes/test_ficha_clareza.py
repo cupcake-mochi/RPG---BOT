@@ -71,14 +71,16 @@ class Mensagens(unittest.TestCase):
                       pendencias=[Problema('informação', 'maestria', 'confirmar maestria', '')],
                       notas=[Problema('buff', 'buff.vida', '', '2')])
         antes = copy.deepcopy(r)
-        for idioma, titulo, trecho in [('pt-BR', 'Como ler o resultado', 'Não significa erro confirmado'),
-                                      ('en', 'How to read the results', 'not a confirmed error')]:
+        for idioma, titulo, cores in [('pt-BR', 'Como ler a análise', ('Verde', 'Vermelho', 'Amarelo')),
+                                     ('en', 'How to read the analysis', ('Green', 'Red', 'Yellow'))]:
             with usar(idioma):
                 ps = paginas(r, {}, SimpleNamespace(chave='closure', nome='Closure', avatar_url=''))
-            campo = next(c for c in ps[0].fields if c.name == titulo)
-            self.assertIn(trecho, campo.value)
-            self.assertIn('XLSX', campo.value)
-            self.assertIn('formul', campo.value.lower().replace('ó', 'o'))
+            self.assertEqual(ps[0].title, titulo)
+            legenda, passos = (c.value for c in ps[0].fields)
+            for simbolo in (*cores, '✅', '❌', '⚠️', '👀', '⏳'):
+                self.assertIn(simbolo, legenda)
+            self.assertIn('XLSX', passos)
+            self.assertIn('formul', passos.lower().replace('ó', 'o'))
             self.assertTrue(all(len(p) <= 6000 and all(len(c.value) <= 1024 for c in p.fields) for p in ps))
         self.assertEqual(r, antes)
 

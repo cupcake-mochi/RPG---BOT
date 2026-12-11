@@ -17,7 +17,10 @@ D = {
     },
     "lore": [{k: e[k] for k in ("key", "content", "constant", "group", "comment")}
              for e in json.load(open(f"{R}/dados/personagem/kaltsit/lorebook.json", encoding="utf-8"))["entries"].values() if not e["disable"]],
-    "livro": [{k: b.get(k) for k in ("ancora", "titulo", "titulos", "texto")} for b in map(json.loads, open(f"{R}/dados/sistema/livro.jsonl", encoding="utf-8"))],
+    "livro": [
+        {k: b.get(k) for k in ("ancora", "titulo", "titulos", "texto", "capitulo", "capitulo_titulo")}
+        for b in map(json.loads, open(f"{R}/dados/sistema/livro.jsonl", encoding="utf-8"))
+    ],
     "versoes": VERSOES,
     "original": json.loads(ler(f"{R}/dados/personagem/base-original.json")),
     "mundo": json.loads(ler(f"{R}/dados/mundo/era-revolucao.json")),

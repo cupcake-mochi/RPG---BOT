@@ -69,7 +69,7 @@ class RequisitosOrigem(unittest.TestCase):
 
     def test_segunda_menor_e_painel_explicam_requisito(self):
         from types import SimpleNamespace
-        from closure_bot.cogs.ficha import paginas
+        from closure_bot.cogs.ficha import pagina_resumo, paginas
         f=trocar(self.ficha(marcante='Conflito'),origem__menor_1='Memória Corporal',origem__menor_2='Conselho Interior')
         r=conferir(f,REF)
         self.assertIn('origem.menor_2',[p.campo for p in r.problemas])
@@ -289,13 +289,13 @@ class DistribuicaoEntidade(unittest.TestCase):
 
     def test_distribuicao_invalida_preserva_pendencia_no_painel(self):
         from types import SimpleNamespace
-        from closure_bot.cogs.ficha import paginas
+        from closure_bot.cogs.ficha import pagina_resumo, paginas
         f=trocar(entidade(completa()),invocacao__1__atributo__forca__base=2,invocacao__1__pontos='2 · 2 · 2 · 1 · 1')
         r=conferir(f,REF)
         ps=paginas(r,f,SimpleNamespace(chave='closure',nome='Closure',avatar_url=None))
         texto=' '.join(c.value for p in ps for c in p.fields)
         self.assertIn('distribuir 9 pontos',texto)
-        self.assertEqual(ps[0].colour.value,0xD4A017)
+        self.assertEqual(pagina_resumo(ps).colour.value,0xD4A017)
 
 
 class ControleEntidade(unittest.TestCase):

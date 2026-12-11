@@ -1,0 +1,401 @@
+,呪,,記録  /  FICHA AMALDIÇOADA,,,,,,,,IDENTIFICAÇÃO,,,,,,,,呪,,記録  /  TÉCNICAS AVANÇADAS,,,,,,,,IDENTIFICAÇÃO
+,,,Ciclo Maldito,,,,,,,,Teste do Bot,,,,,,,,,,Ciclo Maldito,,,,,,,,Teste do Bot
+,,,,,,,,,,,テステ・ド・ボト,,,,,,,,,,,,,,,,,,テステ・ド・ボト
+,"Use o + acima da faixa central para abrir as máximas, as aptidões e o domínio.",,,,,,,,,,,,,,,,,,Use os controles de linha à esquerda para abrir cada seção.
+,Fundamento,,,,,,,,,,,,,,,,,,Técnica Máxima e Expansão
+,TÉCNICA,,,,,,,,,,,,,,,,,,TÉCNICA MÁXIMA
+,NOME DA TÉCNICA,,,,,,TIPO DE DANO,,ATRIBUTO DA TÉCNICA,,,,CONJURAÇÃO,,CD,,,,NOME,,,,,,FORMA,,DANO,CURA,PV TEMP.,,PE,,MONTAGEM,,SEM DANO
+,Técnica do Teste,,,,,,,,ESSÊNCIA,,,,d20 + 3,,11,,,,Golpe Final,,,,,,Projétil,,TRUE,FALSE,FALSE,,—,,—,,FALSE
+,,,,,,,,,,,,,,,,,,,,,,,,,,,Nível 17
+
+,ROTA,,,,,,—,,,,,,—,,,,,,MELHORIAS · NOS PREÇOS DA MAIOR CLASSE
+,Fundamento,,,,,,,,,,,,—
+,—,,,,,,—,,,,,,—,,,,,,Descrição
+
+
+
+,REGRA
+,Regra do teste
+
+,,,,,,,,,,,,,,,,,,,EXPANSÃO DE DOMÍNIO
+,DESCRIÇÃO,,,,,,,,SELO
+,,,,,,,,,,,,,,,,,,,DEGRAU,,CUSTA,,,,REQUISITO,,,,,,REFINO,,NA CORRIDA
+,,,,,,,,,,,,,,,,,,,Completa,,3 espaços no total,,,,⚠ Nível 14 e refino 5 (você: 10 e 4),,,,,,4,,Cai na 1ª falha
+,,,,,,,,,EXPRESSÃO DA TÉCNICA
+
+,,,,,,,,,,,,,,,,,,,AO ABRIR,,PE,DURA,,,RAIO,DESCONTO,BARREIRA,ACERTO,,,NOME DO DOMÍNIO
+,,,,,,,,,,,,,,,,,,,Incompleta,,18,2 turnos,,,6 m,−1 PE,Não fecha,Rola · 6d8
+,REGRA PRÓPRIA,,,,,,,,,,,,CATEGORIA,,ESPAÇOS,,,,Completa · a sua,,18,2 turnos,,,6 m,−2 PE,100 de vida,Certo · 6d8
+,,,,,,,,,,,,,,,—,,,,Sem barreira,,21,2 turnos,,,"199,5 m",−4 PE,Não tem,Certo · 6d8
+
+,,,,,,,,,,,,,,,,,,,ACERTO,,,,,,,,EFEITO
+,ALCANCE,ÁREA,MIRA,CONTROLE,,,AUXILIARES,CASTIGO,TEMPO,MARCA,,,AMPARO,LIVRES · FECHADAS
+,Livre,Fechada,Neutra,Neutra,,,Neutra,Neutra,Neutra,Neutra,,,Neutra,Livres 1 de 2 · Fechadas 1 de 3
+
+
+,,,,,,,,,,,,,,,,,,,Descrição do Domínio
+
+
+
+
+
+
+,"Montagem, orçamento e Classe 0",,,,,,,,,,,,,,,,,,Liberação Máxima
+,FAMÍLIAS CUSTOM · CONFIGURAÇÃO,,,,,,,,,,,,,,,,,,LIBERAÇÃO MÁXIMA
+
+
+,,,,,,,,,,,,,,,,,,,3,Máxima Teste,,Na regra,,,3,,,,,,3
+,,,,,,,,,,,,,,,,,,,Descrição,,,,,,Descrição,,,,,,Descrição
+
+
+
+
+
+,,,,,,,,,,,,,,,,,,,Projétil,,14 PE,Ataque,,,Projétil,,,,,,Projétil
+,,,,,,,,,,,,,,,,,,,Rodada inteira,,,,,,Rodada inteira,,,,,,Rodada inteira
+,,,,,,,,,,,,,,,,,,,MELHORIAS,,,,,,MELHORIAS,,,,,,MELHORIAS
+
+
+,ORÇAMENTO
+,,,,,,,,,,,,,,,,,,,RESTRIÇÕES,,,,,,RESTRIÇÕES,,,,,,RESTRIÇÕES
+,MAIOR CLASSE,,ESPAÇOS,,,,GRÁTIS,,EM FEITIÇOS,,,,EM TALENTOS,NO DOMÍNIO,EM INVOCAÇÕES,LIVRES
+,3,,9,,,,0,,3,,,,Revisar,3,0,Revisar,,,CONTA,9 − 0 + 3 = 12 pontos · teto 12 dados · alcance base 18 m,,,,,CONTA,,,,,,CONTA
+,,,,,,,,,,,,,,,,,,,MARCAS,FALSE,Inescapável,FALSE,Certeiro,,MARCAS,FALSE,Inescapável,FALSE,Certeiro,,MARCAS,FALSE,Inescapável,FALSE,Certeiro
+,,,,,,,,,,,,,,,,,,,LIMITE,Melhorias: 0 de 3 · Restrições: 0 de 2,,,,,LIMITE,,,,,,LIMITE
+,PREÇOS DA,PONTOS E PE,LEVE,MÉDIA,,,PESADA,DEVOLUÇÃO MÁX.,TETO DE DADOS,MELHORIAS,,,CLASSE 0,,,,,,AVISOS,Dentro das regras que a ficha confere,,,,,AVISOS,,,,,,AVISOS
+,1,3,1,1,,,2,2,4,2,,,3 feitiços grátis · 3d8 cada
+
+
+,CLASSE 0
+
+,NOME,,FORMA,,,,MELHORIA LEVE,,RESTRIÇÃO LEVE,,,,DANO,,ALCANCE
+,Faísca,,Projétil,,,,,,,,,,3d8,,9 m
+,,,Projétil
+,,,Projétil
+,,,Projétil
+,,,Projétil
+,Classe 0 · 1 de 3 conhecidos
+
+,CLASSE 0 · VAGAS ADICIONAIS DE PRÁTICA COTIDIANA
+,Escolha Prática Cotidiana válida para usar estas vagas. As entradas são preservadas.
+,NOME,,FORMA,,,,MELHORIA LEVE,,RESTRIÇÃO LEVE,,,,DANO,,ALCANCE
+,,,Projétil
+,,,Projétil
+
+,Talentos da técnica,,,,,,,,,,,,,,,,,,Pactos
+,TALENTOS,,,,,,,,,,,,,,,,,,PACTOS
+
+,,,,,,,,,,,,,,,,,,,VAGAS,,COMO O PACTO SE FECHA
+,Talento Inventado,,,Revisar,,,,,,,,,,,,,,,⚠ 1 de 0,,"Permanente: Fora de cena, com registro aprovado. Temporário: No seu turno, com Ação Bônus; fora dele, com Reação a um gatilho percebido. Promessa: Quando duas partes capazes de decidir aceitam os termos. Pacto de restrição: Na criação, com a Origem ou técnica."
+,MECÂNICA,,,,,,MECÂNICA,,,,,,MECÂNICA
+
+,,,,,,,,,,,,,,,,,,,PACTO 1,Pacto Um,,,,,,,Permanente,,,,A energia
+,,,,,,,,,,,,,,,,,,,O QUE EU DOU,,,,,,,,O QUE EU RECEBO
+,SEU TEXTO,,,,,,SEU TEXTO,,,,,,SEU TEXTO
+
+
+,,,,,,,,,,,,,,,,,,,,,,,,,,,TAMANHO DO GANHO
+,MECÂNICA,,,,,,MECÂNICA,,,,,,,,,,,,"CLÁUSULA, COM QUEM FOI FECHADO E O QUE ACONTECE SE QUEBRAR"
+
+
+
+,SEU TEXTO,,,,,,SEU TEXTO,,,,,,,,,,,,PACTO 2
+,,,,,,,,,,,,,,,,,,,O QUE EU DOU,,,,,,,,O QUE EU RECEBO
+
+,"TALENTOS GRÁTIS · um por escolha de Leque, o da Origem e o extra, sem ocupar espaço"
+
+,,,,,,,,,,,,,,,,,,,,,,,,,,,TAMANHO DO GANHO
+,MECÂNICA,,,,,,MECÂNICA,,,,,,MECÂNICA,,,,,,"CLÁUSULA, COM QUEM FOI FECHADO E O QUE ACONTECE SE QUEBRAR"
+
+
+
+,SEU TEXTO,,,,,,SEU TEXTO,,,,,,SEU TEXTO,,,,,,PACTO 3
+,,,,,,,,,,,,,,,,,,,O QUE EU DOU,,,,,,,,O QUE EU RECEBO
+
+
+,MECÂNICA,,,,,,MECÂNICA,,,,,,MECÂNICA
+,,,,,,,,,,,,,,,,,,,,,,,,,,,TAMANHO DO GANHO
+,,,,,,,,,,,,,,,,,,,"CLÁUSULA, COM QUEM FOI FECHADO E O QUE ACONTECE SE QUEBRAR"
+
+,SEU TEXTO,,,,,,SEU TEXTO,,,,,,SEU TEXTO
+
+
+
+,MECÂNICA,,,,,,MECÂNICA,,,,,,MECÂNICA
+
+
+
+,SEU TEXTO,,,,,,SEU TEXTO,,,,,,SEU TEXTO
+
+
+
+,Feitiços 01 a 12,,,,,,,,,,,,,,,,,,Aptidões e refino · 01 a 06
+,Feitiço 01,,,,,,Feitiço 02,,,,,,Feitiço 03,,,,,,APTIDÕES E REFINO
+,2,Lâmina de Teste,,Na regra,,,7,Feitiço Impossível,,⚠ 1 erro,,,1
+,Descrição,,,,,,Descrição,,,,,,Descrição,,,,,,REFINO,,CARTAS USADAS,,,,COBRIR-SE DE ENERGIA,,CANALIZAR ENERGIA,,,,REAÇÃO DE COBRIR-SE
+,,,,,,,,,,,,,,,,,,,4,,1 de 12,,,,Proteção 2,,+2d4 em arma ou desarmado,,,,RD 6 por 2 PE
+,,,,,,,,,,,,,,,,,,,TRUE,Voto do iniciante
+
+,,,,,,,,,,,,,,,,,,,—,,,,,,—,,,,,,—
+,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,—
+,Projétil,4d8,6 PE,Ataque,,,Projétil,,21 PE,Ataque,,,Projétil
+,Padrão,9 m,,Dano,,,Padrão,,,,,,Padrão,,,,,,Domínio Simples,,,CE 2
+,MELHORIAS,Passo,,Leve,,,MELHORIAS,,,,,,MELHORIAS,,,,,,"Voto do iniciante: o domínio fica fixo no ponto de ativação. Refino 5, ou 4 com o voto do iniciante; aprendizado registrado."
+
+,,,,,,,,,,,,,,,,,,,O QUE FAZ · LER NO LIVRO,,,,,,O QUE FAZ,,,,,,O QUE FAZ
+,,,,,,,,,,,,,,,,,,,Protege a área contra o Acerto garantido e o Efeito da Expansão. Ativar custa a maior Classe em PE mais 2 PE da primeira manutenção. Compare as Essências para saber quantos Acertos suporta.
+,RESTRIÇÕES,Parado,,Leve,,,RESTRIÇÕES,,,,,,RESTRIÇÕES
+
+,CONTA,6 − 1 + 1 = 6 pontos · teto 8 dados · alcance base 18 m,,,,,CONTA,21 − 0 = 21 pontos · teto 28 dados · alcance base 36 m,,,,,CONTA
+,MARCAS,FALSE,Inescapável,FALSE,Certeiro,,MARCAS,FALSE,Inescapável,FALSE,Certeiro,,MARCAS,FALSE,Inescapável,FALSE,Certeiro
+,LIMITE,Melhorias: 1 de 2 · Restrições: 1 de 2,,,,,LIMITE,Melhorias: 0 de 4 · Restrições: 0 de 2,,,,,LIMITE
+,AVISOS,Dentro das regras que a ficha confere,,,,,AVISOS,⚠ Classe 7: o nível 10 libera até a 3,,,,,AVISOS
+
+
+,Feitiço 04,,,,,,Feitiço 05,,,,,,Feitiço 06
+,1,,,,,,1,,,,,,1
+,Descrição,,,,,,Descrição,,,,,,Descrição
+,,,,,,,,,,,,,,,,,,,ESCALA,Raio,,,,,ESCALA,,,,,,ESCALA
+,,,,,,,,,,,,,,,,,,,SEU TEXTO,,,,,,SEU TEXTO,,,,,,SEU TEXTO
+
+
+
+,Projétil,,,,,,Projétil,,,,,,Projétil
+,Padrão,,,,,,Padrão,,,,,,Padrão
+,MELHORIAS,,,,,,MELHORIAS,,,,,,MELHORIAS,,,,,,O QUE FAZ,,,,,,O QUE FAZ,,,,,,O QUE FAZ
+
+
+
+,RESTRIÇÕES,,,,,,RESTRIÇÕES,,,,,,RESTRIÇÕES
+
+,CONTA,,,,,,CONTA,,,,,,CONTA
+,MARCAS,FALSE,Inescapável,FALSE,Certeiro,,MARCAS,FALSE,Inescapável,FALSE,Certeiro,,MARCAS,FALSE,Inescapável,FALSE,Certeiro
+,LIMITE,,,,,,LIMITE,,,,,,LIMITE
+,AVISOS,,,,,,AVISOS,,,,,,AVISOS
+
+
+,Feitiço 07,,,,,,Feitiço 08,,,,,,Feitiço 09
+,1,,,,,,1,,,,,,1,,,,,,ESCALA,,,,,,ESCALA,,,,,,ESCALA
+,Descrição,,,,,,Descrição,,,,,,Descrição,,,,,,SEU TEXTO,,,,,,SEU TEXTO,,,,,,SEU TEXTO
+
+
+
+
+
+,Projétil,,,,,,Projétil,,,,,,Projétil
+,Padrão,,,,,,Padrão,,,,,,Padrão
+,MELHORIAS,,,,,,MELHORIAS,,,,,,MELHORIAS
+
+
+
+,RESTRIÇÕES,,,,,,RESTRIÇÕES,,,,,,RESTRIÇÕES
+
+,CONTA,,,,,,CONTA,,,,,,CONTA
+,MARCAS,FALSE,Inescapável,FALSE,Certeiro,,MARCAS,FALSE,Inescapável,FALSE,Certeiro,,MARCAS,FALSE,Inescapável,FALSE,Certeiro
+,LIMITE,,,,,,LIMITE,,,,,,LIMITE
+,AVISOS,,,,,,AVISOS,,,,,,AVISOS
+
+
+,Feitiço 10,,,,,,Feitiço 11,,,,,,Feitiço 12
+,1,,,,,,1,,,,,,1
+,Descrição,,,,,,Descrição,,,,,,Descrição
+
+
+
+
+
+,Projétil,,,,,,Projétil,,,,,,Projétil
+,Padrão,,,,,,Padrão,,,,,,Padrão
+,MELHORIAS,,,,,,MELHORIAS,,,,,,MELHORIAS
+
+
+
+,RESTRIÇÕES,,,,,,RESTRIÇÕES,,,,,,RESTRIÇÕES
+
+,CONTA,,,,,,CONTA,,,,,,CONTA
+,MARCAS,FALSE,Inescapável,FALSE,Certeiro,,MARCAS,FALSE,Inescapável,FALSE,Certeiro,,MARCAS,FALSE,Inescapável,FALSE,Certeiro
+,LIMITE,,,,,,LIMITE,,,,,,LIMITE
+,AVISOS,,,,,,AVISOS,,,,,,AVISOS
+
+
+
+,Feitiços 13 a 24,,,,,,,,,,,,,,,,,,Aptidões · 07 a 12
+,Feitiço 13,,,,,,Feitiço 14,,,,,,Feitiço 15,,,,,,APTIDÕES 7 A 12 · abra quando faltar lugar
+,1,,,,,,1,,,,,,1
+,Descrição,,,,,,Descrição,,,,,,Descrição
+
+
+,,,,,,,,,,,,,,,,,,,O QUE FAZ,,,,,,O QUE FAZ,,,,,,O QUE FAZ
+
+
+,Projétil,,,,,,Projétil,,,,,,Projétil
+,Padrão,,,,,,Padrão,,,,,,Padrão
+,MELHORIAS,,,,,,MELHORIAS,,,,,,MELHORIAS
+
+
+
+,RESTRIÇÕES,,,,,,RESTRIÇÕES,,,,,,RESTRIÇÕES
+
+,CONTA,,,,,,CONTA,,,,,,CONTA
+,MARCAS,FALSE,Inescapável,FALSE,Certeiro,,MARCAS,FALSE,Inescapável,FALSE,Certeiro,,MARCAS,FALSE,Inescapável,FALSE,Certeiro
+,LIMITE,,,,,,LIMITE,,,,,,LIMITE,,,,,,ESCALA,,,,,,ESCALA,,,,,,ESCALA
+,AVISOS,,,,,,AVISOS,,,,,,AVISOS,,,,,,SEU TEXTO,,,,,,SEU TEXTO,,,,,,SEU TEXTO
+
+
+,Feitiço 16,,,,,,Feitiço 17,,,,,,Feitiço 18
+,1,,,,,,1,,,,,,1
+,Descrição,,,,,,Descrição,,,,,,Descrição
+,,,,,,,,,,,,,,,,,,,O QUE FAZ,,,,,,O QUE FAZ,,,,,,O QUE FAZ
+
+
+
+
+,Projétil,,,,,,Projétil,,,,,,Projétil
+,Padrão,,,,,,Padrão,,,,,,Padrão
+,MELHORIAS,,,,,,MELHORIAS,,,,,,MELHORIAS
+
+
+
+,RESTRIÇÕES,,,,,,RESTRIÇÕES,,,,,,RESTRIÇÕES
+
+,CONTA,,,,,,CONTA,,,,,,CONTA,,,,,,ESCALA,,,,,,ESCALA,,,,,,ESCALA
+,MARCAS,FALSE,Inescapável,FALSE,Certeiro,,MARCAS,FALSE,Inescapável,FALSE,Certeiro,,MARCAS,FALSE,Inescapável,FALSE,Certeiro,,SEU TEXTO,,,,,,SEU TEXTO,,,,,,SEU TEXTO
+,LIMITE,,,,,,LIMITE,,,,,,LIMITE
+,AVISOS,,,,,,AVISOS,,,,,,AVISOS
+
+
+,Feitiço 19,,,,,,Feitiço 20,,,,,,Feitiço 21
+,1,,,,,,1,,,,,,1
+,Descrição,,,,,,Descrição,,,,,,Descrição
+
+
+
+
+
+,Projétil,,,,,,Projétil,,,,,,Projétil
+,Padrão,,,,,,Padrão,,,,,,Padrão
+,MELHORIAS,,,,,,MELHORIAS,,,,,,MELHORIAS
+
+
+
+,RESTRIÇÕES,,,,,,RESTRIÇÕES,,,,,,RESTRIÇÕES
+
+,CONTA,,,,,,CONTA,,,,,,CONTA
+,MARCAS,FALSE,Inescapável,FALSE,Certeiro,,MARCAS,FALSE,Inescapável,FALSE,Certeiro,,MARCAS,FALSE,Inescapável,FALSE,Certeiro
+,LIMITE,,,,,,LIMITE,,,,,,LIMITE
+,AVISOS,,,,,,AVISOS,,,,,,AVISOS
+
+
+,Feitiço 22,,,,,,Feitiço 23,,,,,,Feitiço 24
+,1,,,,,,1,,,,,,1
+,Descrição,,,,,,Descrição,,,,,,Descrição
+
+
+
+
+
+,Projétil,,,,,,Projétil,,,,,,Projétil
+,Padrão,,,,,,Padrão,,,,,,Padrão
+,MELHORIAS,,,,,,MELHORIAS,,,,,,MELHORIAS
+
+
+
+,RESTRIÇÕES,,,,,,RESTRIÇÕES,,,,,,RESTRIÇÕES
+
+,CONTA,,,,,,CONTA,,,,,,CONTA
+,MARCAS,FALSE,Inescapável,FALSE,Certeiro,,MARCAS,FALSE,Inescapável,FALSE,Certeiro,,MARCAS,FALSE,Inescapável,FALSE,Certeiro
+,LIMITE,,,,,,LIMITE,,,,,,LIMITE
+,AVISOS,,,,,,AVISOS,,,,,,AVISOS
+
+
+
+,Feitiços 25 a 36
+,Feitiço 25,,,,,,Feitiço 26,,,,,,Feitiço 27
+,1,,,,,,1,,,,,,1
+,Descrição,,,,,,Descrição,,,,,,Descrição
+
+
+
+
+
+,Projétil,,,,,,Projétil,,,,,,Projétil
+,Padrão,,,,,,Padrão,,,,,,Padrão
+,MELHORIAS,,,,,,MELHORIAS,,,,,,MELHORIAS
+
+
+
+,RESTRIÇÕES,,,,,,RESTRIÇÕES,,,,,,RESTRIÇÕES
+
+,CONTA,,,,,,CONTA,,,,,,CONTA
+,MARCAS,FALSE,Inescapável,FALSE,Certeiro,,MARCAS,FALSE,Inescapável,FALSE,Certeiro,,MARCAS,FALSE,Inescapável,FALSE,Certeiro
+,LIMITE,,,,,,LIMITE,,,,,,LIMITE
+,AVISOS,,,,,,AVISOS,,,,,,AVISOS
+
+
+,Feitiço 28,,,,,,Feitiço 29,,,,,,Feitiço 30
+,1,,,,,,1,,,,,,1
+,Descrição,,,,,,Descrição,,,,,,Descrição
+
+
+
+
+
+,Projétil,,,,,,Projétil,,,,,,Projétil
+,Padrão,,,,,,Padrão,,,,,,Padrão
+,MELHORIAS,,,,,,MELHORIAS,,,,,,MELHORIAS
+
+
+
+,RESTRIÇÕES,,,,,,RESTRIÇÕES,,,,,,RESTRIÇÕES
+
+,CONTA,,,,,,CONTA,,,,,,CONTA
+,MARCAS,FALSE,Inescapável,FALSE,Certeiro,,MARCAS,FALSE,Inescapável,FALSE,Certeiro,,MARCAS,FALSE,Inescapável,FALSE,Certeiro
+,LIMITE,,,,,,LIMITE,,,,,,LIMITE
+,AVISOS,,,,,,AVISOS,,,,,,AVISOS
+
+
+,Feitiço 31,,,,,,Feitiço 32,,,,,,Feitiço 33
+,1,,,,,,1,,,,,,1
+,Descrição,,,,,,Descrição,,,,,,Descrição
+
+
+
+
+
+,Projétil,,,,,,Projétil,,,,,,Projétil
+,Padrão,,,,,,Padrão,,,,,,Padrão
+,MELHORIAS,,,,,,MELHORIAS,,,,,,MELHORIAS
+
+
+
+,RESTRIÇÕES,,,,,,RESTRIÇÕES,,,,,,RESTRIÇÕES
+
+,CONTA,,,,,,CONTA,,,,,,CONTA
+,MARCAS,FALSE,Inescapável,FALSE,Certeiro,,MARCAS,FALSE,Inescapável,FALSE,Certeiro,,MARCAS,FALSE,Inescapável,FALSE,Certeiro
+,LIMITE,,,,,,LIMITE,,,,,,LIMITE
+,AVISOS,,,,,,AVISOS,,,,,,AVISOS
+
+
+,Feitiço 34,,,,,,Feitiço 35,,,,,,Feitiço 36
+,1,,,,,,1,,,,,,1,Último Feitiço,,Na regra
+,Descrição,,,,,,Descrição,,,,,,Descrição
+
+
+
+
+
+,Projétil,,,,,,Projétil,,,,,,Projétil,,3 PE,Ataque
+,Padrão,,,,,,Padrão,,,,,,Padrão
+,MELHORIAS,,,,,,MELHORIAS,,,,,,MELHORIAS
+
+
+
+,RESTRIÇÕES,,,,,,RESTRIÇÕES,,,,,,RESTRIÇÕES
+
+,CONTA,,,,,,CONTA,,,,,,CONTA,3 − 0 = 3 pontos · teto 4 dados · alcance base 18 m
+,MARCAS,FALSE,Inescapável,FALSE,Certeiro,,MARCAS,FALSE,Inescapável,FALSE,Certeiro,,MARCAS,FALSE,Inescapável,FALSE,Certeiro
+,LIMITE,,,,,,LIMITE,,,,,,LIMITE,Melhorias: 0 de 2 · Restrições: 0 de 2
+,AVISOS,,,,,,AVISOS,,,,,,AVISOS,Dentro das regras que a ficha confere
+
+
+,◇,,,,,,,,,,,,,,,,,,◇

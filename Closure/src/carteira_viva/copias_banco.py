@@ -40,13 +40,17 @@ class Copias:
         return ['copia_rest', row['servidor'], row['ator'], row['operacao']]
 
     def _origem_modelo_copia(self, servidor, modelo):
+        from .modelos import CICLO_2026, ID_CICLO_2026
         revisao, config = self._modelo(servidor)
         escolha = config['escolha']
-        if (modelo not in ('era', 'ciclo', 'servidor') or
-                (escolha != 'oficiais' and escolha != modelo) or
+        familia = 'ciclo' if modelo == CICLO_2026 else modelo
+        if (familia not in ('era', 'ciclo', 'servidor') or
+                (escolha != 'oficiais' and escolha != familia) or
                 (escolha == 'oficiais' and modelo == 'servidor')):
             raise Conflito('O modelo do servidor mudou. Confira a escolha novamente.')
-        if modelo == 'servidor':
+        if modelo == CICLO_2026:
+            arquivo, versao = ID_CICLO_2026, None
+        elif modelo == 'servidor':
             arquivo = config['referencia']['arquivo']
             versao = config['referencia']['versao_drive']
         else:
@@ -58,6 +62,9 @@ class Copias:
     def preparar_copia_modelo(self, membro, *, conexao, modelo, pedido):
         """Adaptador interno. Não aceitar esses dados de uma rota pública de criação."""
         self._membro(membro)
+        from .modelos import CICLO_2026
+        if modelo == CICLO_2026 and not self.pode_ficha_nova(membro.usuario, membro.servidor):
+            raise AcessoNegado("A ficha nova ainda não foi liberada para esta conta.")
         if not isinstance(pedido, str) or not 1 <= len(pedido.strip()) <= 200:
             raise ErroCarteira('Identificação de pedido inválida.')
         with self._transacao():
@@ -102,6 +109,9 @@ class Copias:
             raise Conflito('Registro de cópia indisponível.')
         c = self._conexao_do_dono(membro, ref.conexao)
         d = self.cifra.abrir(self._ctx_copia(row), row['conteudo'])
+        from .modelos import CICLO_2026
+        if d['modelo'] == CICLO_2026 and not self.pode_ficha_nova(membro.usuario, membro.servidor):
+            raise AcessoNegado("A ficha nova ainda não foi liberada para esta conta.")
         if type(d.get('protocolo_copia', 1)) is not int or d.get('protocolo_copia', 1) not in (1, 2):
             raise Conflito('Protocolo de cópia não suportado. Não continue esta operação.')
         origem = self._origem_modelo_copia(ref.servidor, d['modelo'])
@@ -141,6 +151,8 @@ class Copias:
                     'SELECT 1 FROM fontes WHERE arquivo=?', (arquivo,)).fetchone():
                 raise Conflito('O diagnóstico da cópia exige candidata não cadastrada já registrada.')
         oficiais = {re.search(r'/d/([A-Za-z0-9_-]+)', x['url']).group(1) for x in OFICIAIS}
+        from .modelos import ID_CICLO_2026
+        oficiais.add(ID_CICLO_2026)
         if arquivo in oficiais or d['origem'] in oficiais:
             raise Conflito('Este piloto não diagnostica fichas oficiais.')
         contexto = hashlib.sha256(json_bytes(['diagnostico_grade_v1', ref.servidor,
@@ -248,7 +260,7 @@ class Copias:
                 novo['candidata_modificado'] = destino.modificado
             self._guardar_copia(ref, novo)
 
-    def registrar_destino_copia(self, membro, ref, destino, impressao=None):
+    def registrar_destino_copia(self, membro, ref, destino, impressao=None, *, comparacao=None):
         from .copias_google import DestinoCopia
         from .equivalencia_versao import Impressao, versoes_aceitas
         if type(destino) is not DestinoCopia:
@@ -266,7 +278,15 @@ class Copias:
                 if destino.versao not in versoes_aceitas(d, 'destino'):
                     raise Conflito('A cópia foi alterada após a identificação. Não renove sua prova de criação.')
                 return dict(copia_identificada=True, inicializacao_concluida=False, criacao_disponivel=False)
-            if (d.get('protocolo_copia', 1) == 2 or d.get('candidata') is not None) and d.get('candidata') != dict(
+            if comparacao is not None:
+                from .modelos import CICLO_2026
+                candidata, modelo, assinatura, copia = comparacao
+                if (d['modelo'] != CICLO_2026 or modelo != d['versao_origem']
+                        or d.get('candidata') != candidata or candidata.get('arquivo') != destino.arquivo
+                        or not re.fullmatch('[a-f0-9]{64}', assinatura) or assinatura != copia
+                        or self.db.execute('SELECT 1 FROM fontes WHERE arquivo=?', (destino.arquivo,)).fetchone()):
+                    raise Conflito('A comparação da candidata não corresponde à operação.')
+            elif (d.get('protocolo_copia', 1) == 2 or d.get('candidata') is not None) and d.get('candidata') != dict(
                     arquivo=destino.arquivo, versao=destino.versao) and not _mesma_candidata(d, destino):
                 raise Conflito('Confira a candidata antes de identificar a cópia. Não altere sua versão.')
             novo = {**d, 'estado': 'identificada', 'destino': destino.arquivo, 'versao_destino': destino.versao}

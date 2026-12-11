@@ -274,15 +274,20 @@ ASSUNTOS_INGLES = {
 }
 
 
-def paginas(tema: str, idioma: str | None = None) -> list[discord.Embed]:
+def paginas(tema: str, idioma: str | None = None, *, nova=False) -> list[discord.Embed]:
     ingles = (idioma or atual()) == "en"
     titulo = titulos(idioma)[tema]
-    textos = ASSUNTOS[tema][1]
+    from .ficha_nova.guias import textos_novos
+    variante = textos_novos(tema, ingles) if nova else None
+    textos = variante or ASSUNTOS[tema][1]
     saida = []
     for i, (nome, texto) in enumerate(textos, 1):
-        if ingles:
+        if ingles and not variante:
             pagina = _ingles()["pages"][f"{tema}.{i}"]
             nome, texto = pagina["title"], pagina["text"]
+        if nova and tema == "geral":
+            texto = texto.replace("emissão na Carteira", "emissão na Ficha Principal")
+            texto = texto.replace("issuance in CARTEIRA", "issuance in Ficha Principal")
         embed = discord.Embed(title=("How to use" if ingles else "Como usar") + " · " + titulo,
                               description=texto, color=COR_INFORMATIVA)
         embed.set_author(name=nome)

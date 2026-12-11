@@ -1,4 +1,4 @@
-"""Conexão e API interna da galeria. Sem escrita de ficha ou conversa por IA."""
+"""Conexão e API interna da Carteira, com preenchimento e migração opcionais."""
 import asyncio
 from contextlib import suppress
 import hmac
@@ -26,6 +26,7 @@ DEMO = web.AppKey("demo", bool)
 CRIACOES = web.AppKey("criacoes", set)
 CONSULTAS = web.AppKey("consultas", object)
 GALERIA = web.AppKey("galeria", object)
+PREENCHER = web.AppKey("preencher", object)
 STATIC = Path(__file__).with_name("static")
 LENTO = 5.0  # segundos; acima disso a galeria registra a ação no diário
 RequestKey = getattr(web, "RequestKey", web.AppKey)
@@ -84,7 +85,7 @@ async def guardas(request, handler):
                              "frame-src https://docs.google.com https://drive.google.com https://accounts.google.com; "
                              "connect-src 'self' https://*.googleapis.com; img-src 'self' data: https://*.googleusercontent.com; "
                              "style-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"})
-    if request.path.startswith(('/carteira','/api/carteira','/static/carteira.')):
+    if request.path.startswith(('/carteira','/api/carteira','/static/carteira.','/static/preencher.')):
         resposta.headers.update({'Referrer-Policy':'no-referrer','Cross-Origin-Resource-Policy':'same-origin','Vary':'Cookie',
             'Content-Security-Policy':"default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"})
     if cfg.segura:
@@ -94,10 +95,10 @@ async def guardas(request, handler):
     return resposta
 
 
-async def corpo(request):
+async def corpo(request, tamanho=16*1024):
     if request.content_type != "application/json":
         raise ErroCarteira("Envie um formulário JSON.")
-    data = json.loads(await limitado(request,16*1024))
+    data = json.loads(await limitado(request,tamanho))
     if not isinstance(data, dict):
         raise ErroCarteira("Solicitação inválida.")
     return data
@@ -235,7 +236,7 @@ async def consultar(request):
             data["servidor"], data["usuario"], request.match_info["personagem"])
     except FichaIlegivel:
         # O diagnóstico detalhado pode conter dados escolhidos pelo jogador.
-        return resposta_json({"erro": "leitura", "mensagem": "A ficha está incompleta ou recalculando. Confira a aba ANALISE e tente novamente."}, 422)
+        return resposta_json({"erro": "leitura", "mensagem": "Confira se as abas têm os nomes originais e espere a ficha terminar de calcular."}, 422)
     except TimeoutError:
         return resposta_json({"erro": "temporario"}, 504)
     return resposta_json(resultado)
@@ -261,6 +262,8 @@ async def status(request):
             await request.app[DADOS].chamar("cadastro.revisar_modelo", m)
         if estado["acao"] == "cadastro" and estado["fase"] == "google":
             estado["pode_criar"] = await pode_criar(request, m)
+        if estado["acao"] == "criar" and estado["fase"] == "concluido" and request.app[CFG].pode_preencher(m.usuario):
+            estado["preencher"] = "/carteira/" + m.servidor + "/" + estado["resultado"]["id"] + "/preencher"
     estado["demonstracao"] = request.app[DEMO]
     return resposta_json(estado)
 
@@ -284,10 +287,19 @@ async def virar_criacao(request):
     return resposta_json({"ok": True})
 
 
+async def validar_selecao(request, ticket, acao, acesso, arquivo):
+    p = request.app[PROVEDORES]
+    validar = p.validar_modelo if acao == "modelo" else p.validar_arquivo
+    ctx = await request.app[DADOS].chamar("contexto", ticket)
+    if request.app[CFG].pode_ficha_nova(ctx["usuario"], ctx["servidor"]):
+        return await validar(acesso, arquivo, nova=True)
+    return await validar(acesso, arquivo)
+
+
 async def selecionar_automatico(request, ticket, sid, arquivo):
     estado = await request.app[DADOS].chamar("estado", ticket, sid)
     g = await request.app[DADOS].chamar("preparar_selecao", ticket, sid, estado["csrf"])
-    previa = await request.app[PROVEDORES].validar_arquivo(g["acesso"], arquivo)
+    previa = await validar_selecao(request, ticket, estado["acao"], g["acesso"], arquivo)
     await request.app[DADOS].chamar("arquivo_ok", ticket, sid, previa)
 
 
@@ -303,6 +315,9 @@ async def retorno(request):
     if provider=='discord' and await request.app[DADOS].chamar('sessoes.tem_estado',state):
         from .web_carteira import retorno as retorno_carteira
         return await retorno_carteira(request,state)
+    if provider == "google" and await request.app[DADOS].chamar("sessoes.tem_estado", state):
+        from .web_carteira import retorno_modelo
+        return await retorno_modelo(request, state)
     fid = await request.app[DADOS].chamar("por_estado", state, provider)
     sid = cookie(request, fid)
     oauth = await request.app[DADOS].chamar("consumir_retorno", state, provider, sid)
@@ -379,8 +394,7 @@ async def selecionar(request):
         raise ErroFluxo("etapa")
     g = await request.app[DADOS].chamar("preparar_selecao", ticket, sid, csrf(request))
     request[TRANSICAO] = True
-    validar = request.app[PROVEDORES].validar_modelo if estado["acao"] == "modelo" else request.app[PROVEDORES].validar_arquivo
-    previa = await validar(g["acesso"], data.get("arquivo"))
+    previa = await validar_selecao(request, ticket, estado["acao"], g["acesso"], data.get("arquivo"))
     if estado["acao"] == "modelo":
         await sessao(request, data=data, membro=True)
     await request.app[DADOS].chamar("arquivo_ok", ticket, sid, previa)
@@ -406,8 +420,7 @@ async def confirmar(request):
         nome = nome_cookie(digest(ticket), request.app[CFG].segura)
         out.set_cookie(nome, sid, max_age=600, path="/", secure=request.app[CFG].segura, httponly=True, samesite="Lax")
         return out
-    validar = request.app[PROVEDORES].validar_modelo if estado["acao"] == "modelo" else request.app[PROVEDORES].validar_arquivo
-    previa = await validar(etapa["google"]["acesso"], etapa["previa"]["arquivo"])
+    previa = await validar_selecao(request, ticket, estado["acao"], etapa["google"]["acesso"], etapa["previa"]["arquivo"])
     # Refaz a consulta ao Discord depois da espera pelo Google.
     membro = await request.app[PROVEDORES].membro(membro.servidor, membro.usuario)
     resultado = await request.app[DADOS].chamar("finalizar", ticket, sid, membro, previa)
@@ -442,7 +455,7 @@ async def cancelar(request):
 async def estatico(request):
     nome = request.match_info["nome"]
     tipos = {"conectar.js": "application/javascript", "conectar.css": "text/css", "carteira.js": "application/javascript",
-             "carteira.css": "text/css", "guias.png": "image/png"}
+             "carteira.css": "text/css", "preencher.js": "application/javascript", "guias.png": "image/png"}
     if nome not in tipos:
         raise web.HTTPNotFound()
     return web.Response(body=(STATIC / nome).read_bytes(), content_type=tipos[nome])
@@ -488,6 +501,8 @@ def criar_app(cfg, *, provedores=None, agora=time.time, demonstracao=False, moto
                 from .motor import Motor
                 analisador = await asyncio.to_thread(Motor, cfg.dados_livro, cfg.campanhas)
             app[CONSULTAS] = Consultas(dados, app[PROVEDORES], analisador, agora=agora)
+            from .preencher import Preencher
+            app[PREENCHER] = Preencher(app[CONSULTAS], app[PROVEDORES])
             from .galeria import Galeria
             from .imagens import Imagens
             from .segredos import Cifra
@@ -513,6 +528,7 @@ def criar_app(cfg, *, provedores=None, agora=time.time, demonstracao=False, moto
                 t.cancel()
             await asyncio.gather(*app[CRIACOES], return_exceptions=True)
             await app[CONSULTAS].fechar()
+            await app[PREENCHER].fechar()
             fechar_http = getattr(app[PROVEDORES], "fechar", None)
             if fechar_http is not None:
                 await fechar_http()

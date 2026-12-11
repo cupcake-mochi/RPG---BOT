@@ -1,0 +1,338 @@
+"""Migração entre edições do mesmo desenho da ficha. Só escreve na cópia nova."""
+from collections import Counter
+from dataclasses import dataclass, field
+import hashlib
+import json
+from pathlib import Path
+import re
+
+from closure_bot.ficha_nova.leitor import mapa, posicao
+from .segredos import ErroCarteira
+
+BASE, PACOTE, COM_PORTE = "30/11", "04/12", "04/12 + Porte"
+COM_TIPOS = "04/12 + Porte + entidades"
+COM_TREINO = "04/12 + Porte + treinos"
+COM_TIPOS_TREINO = "04/12 + Porte + entidades + treinos"
+COM_EXTRAS = "04/12 + treinos extras"
+COM_EVOCADOR = "04/12 + trilhas de Evocador"
+COM_REVISAO = "04/12 + revisão de uso"
+ATUAL = "05/12 + histórico de ajustes"
+EXPANDIDA = "04/12 + quartetos antigos"
+INV = "Fichas de Invocações"
+PRINCIPAL = "Ficha Principal"
+PESSOAL = "Ficha Pessoal"
+LISTAS = "Listas de Configurações"
+AJUSTES = "Histórico de ajustes"
+PORTE = ("Acervo pessoal", "CZ41")
+ASSINATURAS = [(PRINCIPAL, "AF11"), (PRINCIPAL, "BM10"), (LISTAS, "S2"),
+               ("Listas da Ficha Amaldiçoada", "AK22"), PORTE, (PRINCIPAL, "C34")]
+# As entradas de Campanha (inclusive o nível inicial) nunca são assinatura.
+ASSINATURAS += [(INV, c + str(linha)) for vida, talisma in
+                (("H", "J"), ("AJ", "AL"), ("BL", "BN"), ("CN", "CP"))
+                for c, linha in ((vida, 37), (vida, 39), (talisma, 20), (vida, 42))]
+ASSINATURAS += [(PRINCIPAL, "Q89"), (LISTAS, "K2"), (LISTAS, "K31")]
+ASSINATURAS += [(INV, "L7"), (INV, "S7"), ("Ficha Amaldiçoada", "P62"),
+                (LISTAS, "IW2"), (LISTAS, "IX2"), (LISTAS, "IY2")]
+ASSINATURAS += [(PRINCIPAL, "AF26"), (PRINCIPAL, "BO8"), (PRINCIPAL, "BQ29"),
+                ("Ficha Amaldiçoada", "C149"), ("Acervo pessoal", "BD65"),
+                (INV, "AB44"), (INV, "J16"), (INV, "X14"),
+                (LISTAS, "W2"), (LISTAS, "IT2"), (LISTAS, "IV2")]
+ASSINATURAS += [("Configurações", "C14"), ("Configurações", "I13")]
+HISTORICO = ("anteriores_recentes", "antes_dos_extras", "antes_do_evocador", "antes_da_revisao", "antes_dos_ajustes")
+FOTO = json.loads(Path(__file__).with_name("edicoes_ficha.json").read_text(encoding="utf-8"))
+
+
+class Incompativel(ErroCarteira):
+    def __init__(self, lugar):
+        self.lugar = lugar
+        super().__init__("Confira o formato da ficha antes de migrar.")
+
+
+def resumo(obj):
+    texto = json.dumps(obj, sort_keys=True, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
+    return hashlib.sha256(texto.encode()).hexdigest()
+
+
+def endereco(linha, coluna):
+    letras = ""
+    coluna += 1
+    while coluna:
+        coluna, resto = divmod(coluna - 1, 26)
+        letras = chr(65 + resto) + letras
+    return f"{letras}{linha + 1}"
+
+
+def faixa(gid, linha, coluna, altura=1, largura=1):
+    return dict(sheetId=gid, startRowIndex=linha, endRowIndex=linha + altura,
+                startColumnIndex=coluna, endColumnIndex=coluna + largura)
+
+
+def dados(c):
+    # {} em userEnteredValue significa imagem. Não confundir com célula vazia.
+    d = {k: c[k] for k in ("userEnteredValue", "note", "textFormatRuns") if k in c}
+    formato = c.get("userEnteredFormat", {}).get("textFormat", {})
+    for chave in ("bold", "italic"):
+        if formato.get(chave):
+            d[chave] = True
+    return d
+
+
+@dataclass
+class Aba:
+    gid: int
+    tamanho: tuple
+    mesclas: dict
+    celulas: dict
+    alertas: list = field(default_factory=list)
+
+    def valor(self, a):
+        return self.celulas.get(a, {}).get("userEnteredValue")
+
+    def valores(self):
+        return {a: d["userEnteredValue"] for a, d in self.celulas.items() if d.get("userEnteredValue")}
+
+
+def abas(resposta):
+    saida = {}
+    for s in resposta["sheets"]:
+        p = s["properties"]
+        g = p.get("gridProperties")
+        if not g or p["title"] in saida:
+            raise Incompativel(p["title"])
+        mesclas, celulas, alertas = {}, {}, []
+        for m in s.get("merges", []):
+            i, j = m.get("startRowIndex", 0), m.get("startColumnIndex", 0)
+            mesclas[endereco(i, j)] = (m["endRowIndex"] - i, m["endColumnIndex"] - j)
+        for bloco in s.get("data", []):
+            for i, linha in enumerate(bloco.get("rowData", []), bloco.get("startRow", 0)):
+                for j, c in enumerate(linha.get("values", []), bloco.get("startColumn", 0)):
+                    d = dados(c)
+                    if d:
+                        celulas[endereco(i, j)] = d
+                    if c.get("effectiveValue", {}).get("errorValue") or fora_do_menu(c):
+                        alertas.append(endereco(i, j))
+        saida[p["title"]] = Aba(p.get("sheetId", 0), (g["rowCount"], g["columnCount"]), mesclas, celulas, alertas)
+    return saida
+
+
+def fora_do_menu(c):
+    valor = c.get("userEnteredValue")
+    if not valor or "formulaValue" in valor:
+        return False
+    regra = c.get("dataValidation", {}).get("condition", {})
+    if regra.get("type") == "ONE_OF_LIST":
+        return str(next(iter(valor.values()))) not in {v.get("userEnteredValue") for v in regra.get("values", [])}
+    if regra.get("type") == "CUSTOM_FORMULA":
+        # Campos numéricos antigos aceitam texto na origem. Preservar e avisar, sem converter.
+        for item in regra.get("values", []):
+            if re.fullmatch(r"=OR\(ISBLANK\(([A-Z]+[0-9]+)\);ISNUMBER\(\1\)\)", item.get("userEnteredValue", "")):
+                return "numberValue" not in valor
+    return False
+
+
+def linha_de_ajuste(a):
+    i, j = posicao(a)
+    return 5 <= i < 35 and 0 <= j < 9
+
+
+def conferir_historico(ficha, versao):
+    ref = FOTO["abas"][AJUSTES]
+    for nome, aba in ficha.items():
+        if nome != AJUSTES and (aba.gid == ref["id"] or nome.casefold() == AJUSTES.casefold()):
+            raise Incompativel(nome)
+    historico = ficha.get(AJUSTES)
+    if versao != ATUAL:
+        # Nas edições de 18 abas este nome pode ser uma criação particular.
+        if historico is not None:
+            raise Incompativel(AJUSTES)
+        return
+    if historico is None:
+        raise Incompativel(AJUSTES)
+    fixos = {}
+    for a, c in historico.celulas.items():
+        if "userEnteredValue" not in c:
+            continue
+        v = c["userEnteredValue"]
+        if not v or "formulaValue" in v:
+            raise Incompativel(f"{AJUSTES}!{a}")
+        if not linha_de_ajuste(a):
+            fixos[a] = v
+    if resumo(fixos) != ref["valores"]:
+        raise Incompativel(AJUSTES)
+
+
+def edicao(ficha):
+    for nome, ref in FOTO["abas"].items():
+        aba = ficha.get(nome)
+        if nome == AJUSTES and aba is None:
+            continue
+        if aba is None or list(aba.tamanho) != ref["tamanho"] or aba.gid != ref["id"]:
+            raise Incompativel(nome)
+    assinaturas = [resumo(ficha[n].valor(a)) for n, a in ASSINATURAS]
+    for versao, esperadas in FOTO["edicoes"].items():
+        if esperadas == assinaturas:
+            conferir_historico(ficha, versao)
+            # Uma edição no primeiro quarteto não atualiza as cópias já expandidas.
+            if versao == ATUAL and any(
+                posicao(a)[0] >= 220 and resumo(ficha[INV].valor(a)) == original
+                for conjunto in HISTORICO
+                for a, original in FOTO[conjunto].get(INV, {}).items()
+            ):
+                return EXPANDIDA
+            return versao
+    raise Incompativel(" / ".join(f"{n}!{a}" for n, a in ASSINATURAS))
+
+
+def conferir_modelo(ficha):
+    if edicao(ficha) != ATUAL or ficha.keys() != FOTO["abas"].keys():
+        raise Incompativel("Ciclo Maldito")
+    for nome, aba in ficha.items():
+        if resumo(aba.valores()) != FOTO["abas"][nome]["valores"]:
+            raise Incompativel(nome)
+
+
+def quartetos(aba):
+    encontrados = []
+    for i in (1, 2, 3):
+        cab = 9 + 212 * i
+        marcas = [aba.valor(f"{col}{cab+2}") for col in ("F", "AH", "BJ", "CL")]
+        if all(v and "formulaValue" in v for v in marcas) and not aba.valor(f"X{cab}"):
+            encontrados.append(i)
+        elif any(marcas) or not aba.valor(f"X{cab}"):
+            raise Incompativel(f"{INV}!F{cab}")
+    return encontrados
+
+
+def criar_quartetos(aba, grupos):
+    """Reproduz o cabeçalho do Apps Script sobre o primeiro quarteto ainda vazio."""
+    pedidos = []
+    for grupo in grupos:
+        cab = 8 + 212 * grupo
+        pedidos.extend([
+            {"unmergeCells": {"range": faixa(aba.gid, cab, 5, 1, 26)}},
+            {"copyPaste": {"source": faixa(aba.gid, 8, 0, 211, 117),
+                           "destination": faixa(aba.gid, cab, 0, 211, 117), "pasteType": "PASTE_NORMAL"}},
+            {"updateCells": {"range": faixa(aba.gid, cab, 5), "fields": "userEnteredValue",
+                             "rows": [{"values": [{"userEnteredValue": aba.valor(endereco(cab, 5))}]}]}},
+            {"updateCells": {"range": faixa(aba.gid, cab, 4), "fields": "note",
+                             "rows": [{"values": [{"note": aba.celulas.get(endereco(cab, 4), {}).get("note", "")}]}]}},
+        ])
+        for j in range(4):
+            for l in (cab + 2, cab + 37):
+                pedidos.append({"findReplace": {"range": faixa(aba.gid, l, 5 + 28*j),
+                    "find": f"Invocação {j+1:02}", "replacement": f"Invocação {grupo*4+j+1:02}",
+                    "includeFormulas": True}})
+    return pedidos
+
+
+def assinatura(ficha):
+    # A cópia de aba própria recebe outro gid. Valores calculados podem mudar sem edição.
+    return resumo({n: resumo([s.tamanho, s.mesclas, s.celulas]) for n, s in ficha.items()})
+
+
+@dataclass
+class Plano:
+    pedidos: list = field(default_factory=list)
+    imagens: dict = field(default_factory=dict)
+    proprias: list = field(default_factory=list)
+    contagem: Counter = field(default_factory=Counter)
+    revisar: list = field(default_factory=list)
+
+
+def valor_anterior(nome, a, versao, v):
+    if versao == ATUAL:
+        return False
+    for conjunto in HISTORICO:
+        antigo = FOTO[conjunto].get(nome, {}).get(a)
+        if antigo is not None and antigo == resumo(v):
+            return True
+    if versao != BASE and not (versao == PACOTE and (nome, a) == PORTE):
+        return False
+    anterior = FOTO["antes"].get(nome, {}).get(a)
+    if anterior is not None:
+        return anterior == resumo(v)
+    # As invocações adicionais repetiam o número da arte e os 8 PV iniciais.
+    if nome == INV:
+        i, j = posicao(a)
+        if i > 219 and i % 212 in (9, 30):
+            return FOTO["antes"].get(INV, {}).get(endereco(i % 212, j)) == resumo(v)
+    return False
+
+
+def planejar(origem, destino):
+    """Devolve os pedidos e transforma a leitura do destino no estado esperado."""
+    versao = edicao(origem)
+    if edicao(destino) != ATUAL or quartetos(origem[INV]) != quartetos(destino[INV]):
+        raise Incompativel(INV)
+    plano = Plano()
+    m = mapa()
+    abertas = {a["titulo"] for a in m["abas"].values()}
+    rotulos = {(m["abas"][aba]["titulo"], a) for provas in m["blocos"].values() for aba, a in provas}
+    for nome, velha in origem.items():
+        if nome not in destino:
+            plano.proprias.append(nome)
+            destino[nome] = velha
+            continue
+        nova = destino[nome]
+        if velha.mesclas != nova.mesclas:
+            raise Incompativel(nome)
+        for a in sorted(velha.celulas.keys() | nova.celulas.keys()):
+            src = velha.celulas.get(a, {})
+            dst = nova.celulas.get(a, {})
+            if src == dst:
+                continue
+            v, padrao = src.get("userEnteredValue"), dst.get("userEnteredValue")
+            edita = nome in abertas or (nome, a) == (LISTAS, "IZ2") or (nome == AJUSTES and linha_de_ajuste(a))
+            retrato = (nome, a) == (PRINCIPAL, "AJ9")
+            proteger = not retrato and (not edita or (nome, a) in rotulos or padrao and "formulaValue" in padrao)
+            mudou = v != padrao
+            if mudou and valor_anterior(nome, a, versao, v):
+                # O 8 de fábrica também pode ser a vida real de uma entidade nomeada.
+                i, j = posicao(a)
+                mudou = nome == INV and i % 212 == 30 and bool(velha.valor(endereco(i - 21, j)))
+            if mudou and proteger:
+                plano.revisar.append(f"{nome}!{a}")
+                mudou = False
+            if mudou and v == {}:
+                plano.imagens.setdefault(nome, []).append(a)
+                nova.celulas[a] = dict(src)
+            else:
+                campos, celula, esperado = [], {}, dict(dst)
+                for k in ("userEnteredValue", "textFormatRuns", "note", "bold", "italic"):
+                    if k == "note" and a in FOTO["notas_anteriores"].get(nome, {}):
+                        nota = src.get(k, "")
+                        if not nota or resumo(nota) in FOTO["notas_anteriores"][nome][a]:
+                            continue
+                        if dst.get(k) and nota != dst[k]:
+                            # Conserva a orientação atual e a anotação particular.
+                            esperado[k] = celula[k] = dst[k] + "\n\n" + nota
+                            campos.append(k)
+                            continue
+                    if k == "userEnteredValue" and not mudou:
+                        continue
+                    if k == "textFormatRuns" and not mudou and v != padrao:
+                        continue
+                    if k in ("bold", "italic") and (proteger or not v and not padrao):
+                        continue
+                    if src.get(k) == dst.get(k) and not (k == "textFormatRuns" and mudou and k in src):
+                        continue
+                    esperado.pop(k, None)
+                    if k in src:
+                        esperado[k] = src[k]
+                    if k in ("bold", "italic"):
+                        campos.append("userEnteredFormat.textFormat." + k)
+                        celula.setdefault("userEnteredFormat", {}).setdefault("textFormat", {})[k] = src.get(k, False)
+                    else:
+                        campos.append(k)
+                        if k in src:
+                            celula[k] = src[k]
+                if not campos:
+                    continue
+                plano.pedidos.append({"updateCells": {"range": faixa(nova.gid, *posicao(a)),
+                    "rows": [{"values": [celula]}], "fields": ",".join(campos)}})
+                if esperado:
+                    nova.celulas[a] = esperado
+                else:
+                    nova.celulas.pop(a, None)
+            plano.contagem[nome] += 1
+    return plano

@@ -31,15 +31,41 @@ def parte_aceita(chave, parte, esperada, *, r53=False):
     return parte == esperada or (r53 and parte == 'entrada' and EXP_ACERTO.fullmatch(chave) is not None)
 
 
+# 28/11/2026 (Ficha---RPG-JJK, 1.1 do pente final): a ficha enxuta deixa de exportar as chaves que a versão rápida manda
+# sempre em branco, sem célula (11.202 de 18.499). Marca isso em `formato.enxuta` = "Sim", e o leitor repõe cada uma
+# dessas chaves vazia, como vinham. Só os grupos abaixo podem faltar; qualquer outra chave ausente segue como
+# exportação incompleta.
+ENXUTA = 'formato.enxuta'
+OMITIVEIS = re.compile(
+    r'r53\.(?:entidade|feitico|classe0|liberacao|maxima)\..+'
+    r'|custom\.(?:melhoria|forma|restricao)\.\d+\.[a-z_0-9]+'
+    r'|aviso\.custom\.(?:forma|melhoria|restricao|talento_entidade|tipo_entidade)\.\d+'
+    r'|custom\.talento_entidade\.\d+\.(?:base|mestre_viu|requisitos)'
+    r'|custom\.tipo_entidade\.\d+\.(?:base|definicao|mestre_viu)')
+
+
+def campos_enxuta():
+    """A marca da ficha enxuta, no cabeçalho da ANALISE."""
+    return {ENXUTA: {'chave': ENXUTA, 'parte': 'cabeçalho', 'origem': '', 'booleano': '0'}}
+
+
+@lru_cache(maxsize=1)
+def omitiveis():
+    """As chaves do contrato 12/13 que a ficha enxuta pode deixar de mandar, com a parte de cada uma."""
+    return {k: v['parte'] for k, v in {**campos_r53(), **campos_opcionais()}.items() if OMITIVEIS.fullmatch(k)}
+
+
 @lru_cache(maxsize=1)
 def campos_opcionais():
     """Chaves que a ficha passou a exportar depois do contrato, sem mudar o formato 12: reconhecidas quando vêm,
     sem pendência quando faltam (cópias antigas). 03/11/2026: as cartas Talento · Origem e Talento · Extra e as vagas
     grátis (Ficha---RPG-JJK, PENDENCIAS de 03/11/2026). 20/11/2026: as 91 chaves da Prática Cotidiana, no fim da
     ANALISE — os cartões 6 e 7 de Classe 0 (`r53.classe0.6/7.*` e `zero.6/7.*`) e as três auxiliares
-    `origem.pratica_cotidiana.*` (Ficha---RPG-JJK@bc4bd46, 05/11/2026; lidas das oficiais exportadas em 19/11)."""
+    `origem.pratica_cotidiana.*` (Ficha---RPG-JJK@bc4bd46, 05/11/2026; lidas das oficiais exportadas em 19/11).
+    28/11/2026: `aptidao.voto_iniciante`, a caixinha do voto do iniciante, no fim da ANALISE (Ficha---RPG-JJK,
+    ESQUEMA-ANALISE.md, "Voto do iniciante"); sem ela, o voto vale como não marcado."""
     campos = {}
-    for nome in ('talentos-gratis-campos.tsv', 'pratica-cotidiana-campos.tsv'):
+    for nome in ('talentos-gratis-campos.tsv', 'pratica-cotidiana-campos.tsv', 'voto-iniciante-campos.tsv'):
         with (Path(__file__).parent / 'recursos' / nome).open(encoding='utf-8') as f:
             campos.update({r['chave']: r for r in csv.DictReader(f, delimiter='\t')})
     return campos

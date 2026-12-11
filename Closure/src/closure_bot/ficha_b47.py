@@ -4,7 +4,7 @@ import re
 from dataclasses import replace
 
 from .ficha_leitor import Campo
-from .ficha_esquema import campos_b47, campos_r53, campos_opcionais, campos_analise, parte_aceita
+from .ficha_esquema import campos_b47, campos_r53, campos_opcionais, campos_analise, campos_enxuta, parte_aceita
 from .ficha_configuracao import (ContextoB47, conferir_regras, conferir_efeitos, valor,
                                 numero, inteiro, problema)
 
@@ -17,7 +17,7 @@ def conferir_b47(ficha, ref, campanha, aprovados, *, r53=False):
     esquema = campos_r53() if r53 else campos_b47()
     # As opcionais não pesam na exportação completa: a cópia antiga continua inteira sem elas.
     faltantes = set(esquema)-set(ficha)
-    esquema = {**campos_opcionais(), **campos_analise(), **esquema}
+    esquema = {**campos_opcionais(), **campos_analise(), **campos_enxuta(), **esquema}
     if faltantes:
         # Identidade por chave; nem ordem, quantidade de linhas ou coordenada física são validadas.
         por_grupo = {}
@@ -481,6 +481,8 @@ def conferir_aptidoes(ficha,ref,ctx,r):
     contexto=Contexto(rota=rota,nivel=n,refino=refino(n,escolhidos,ref),escolhas=max(orcamentos),
                      atributos=atributos,origem=str(origem).split(' · ')[0],
                      historia_treinada=valor(ficha,'pericia.historia.treino')==1,
+                     # 28/11/2026: o voto do iniciante (Domínio Simples com Refino 4); ficha sem a chave = não marcado
+                     voto_iniciante=valor(ficha,'aptidao.voto_iniciante')==1,
                      tecnica_inata=rota_confirmada==1)
     nomes=[valor(ficha,f'aptidao.{i}') for i in range(1,13)]
     if any(d.nome in nomes and (not d.aprovada or not d.valida) for d in ctx.registros.values() if d.tipo=='aptidao'):
