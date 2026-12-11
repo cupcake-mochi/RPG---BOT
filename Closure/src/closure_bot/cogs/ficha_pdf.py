@@ -108,6 +108,9 @@ class FichaPDF(commands.Cog):
         from ..ficha_pdf.desenho import Tema
         try:
             self._liberar(usuario)
+        except Pedido as recusa:
+            return None, None, str(recusa)
+        try:
             self.na_fila += 1
             try:
                 dados, extras, gravado, veio = await self._origem(link, arquivo)
@@ -117,6 +120,7 @@ class FichaPDF(commands.Cog):
             finally:
                 self.na_fila -= 1
         except Pedido as recusa:
+            self.ultimo.pop(usuario, None)  # anexo errado ou PDF sem link não gasta o minuto
             return None, None, str(recusa)
         except FichaIlegivel as erro:
             self.ultimo.pop(usuario, None)  # não conta o minuto quando a planilha não abriu

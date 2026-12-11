@@ -197,6 +197,16 @@ class Comando(unittest.TestCase):
         embed, arquivo, texto = asyncio.run(self.cog.produzir(usuario=2, arquivo=anexo))
         self.assertIsNone(arquivo)
         self.assertIn("não sei de onde ele veio", texto)
+        # a recusa não gasta o minuto: o pedido seguinte, com o link, sai na hora
+        embed, arquivo, texto = asyncio.run(self.cog.produzir(usuario=2, arquivo=anexo))
+        self.assertIn("não sei de onde ele veio", texto)
+
+    def test_espera_continua_valendo_depois_da_recusa(self):
+        self._rodar(link=LINK)
+        embed, arquivo, texto = self._rodar(link=LINK)
+        self.assertIn("Espere", texto)
+        embed, arquivo, texto = self._rodar(link=LINK)
+        self.assertIn("Espere", texto)
 
     def test_nome_do_arquivo(self):
         from closure_bot.cogs.ficha_pdf import nome_do_arquivo
