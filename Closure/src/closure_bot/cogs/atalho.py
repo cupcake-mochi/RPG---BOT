@@ -1,6 +1,7 @@
 """Comandos escritos no chat com "GC:" na frente, pra quem não quer usar a barra (pedido do Mizuki, 13/10/2026).
 
-Só entram aqui os comandos de resposta pública: ajuda, livro, ficha, clima, ping e status. `GC:ficha` leva o link
+Só entram aqui os comandos de resposta pública: ajuda, livro, ficha, clima, ping e status, e o pdf, que responde
+no canal e manda o arquivo por mensagem direta. `GC:ficha` leva o link
 da planilha depois do comando ou o .xlsx anexo na mesma mensagem. Os que mostram ou mexem em dado da
 pessoa, e os de quem cuida do servidor, continuam só na barra, porque lá a resposta aparece só pra quem pediu;
 aqui o bot aponta o comando certo. Funciona em qualquer canal que o bot leia, como os comandos de barra.
@@ -86,6 +87,12 @@ class Atalho(commands.Cog):
                 resposta = await ficha.analisar_fonte(link=None if anexo else link, arquivo=anexo, servidor=mensagem.guild.id,
                                                       usuario=mensagem.author.id)
             await enviar_relatorio(resposta, responder)
+        elif nome == "pdf":
+            pdf = self.bot.get_cog("FichaPDF")
+            if pdf is None:
+                await responder(tr('A ficha em PDF está fora do ar agora.'))
+                return
+            await pdf.pelo_chat(mensagem, resto, responder)
         elif nome == "clima":
             embed, aviso = await self.bot.get_cog("ComandoClima").consultar(resto or None)
             if embed is None:

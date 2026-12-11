@@ -1,0 +1,617 @@
+{
+ "Original da ficha": {
+  "papel": "#F3F1E9",
+  "texto": "#123638",
+  "acento": "#954A40"
+ },
+ "Mizuki · Claro · rosa e magenta": {
+  "papel": "#FDEDF4",
+  "texto": "#1E1320",
+  "acento": "#E32175"
+ },
+ "Mizuki · Escuro · ameixa e rosa": {
+  "papel": "#251727",
+  "texto": "#FBE4EF",
+  "acento": "#F8C7DC"
+ },
+ "Noite · Claro · gelo e violeta": {
+  "papel": "#F5F2F7",
+  "texto": "#151122",
+  "acento": "#3B3360"
+ },
+ "Noite · Escuro · roxo e lilás": {
+  "papel": "#191529",
+  "texto": "#F0ECF4",
+  "acento": "#7569AF"
+ },
+ "Blush · Claro · rosa e coral": {
+  "papel": "#FFEAEA",
+  "texto": "#1D1616",
+  "acento": "#D64024"
+ },
+ "Blush · Escuro · cinza rosado": {
+  "papel": "#231B1B",
+  "texto": "#FFE0E0",
+  "acento": "#F7D6D0"
+ },
+ "Crepúsculo · Claro · creme e coral": {
+  "papel": "#FFF9EA",
+  "texto": "#270C1E",
+  "acento": "#DB5757"
+ },
+ "Crepúsculo · Escuro · ameixa e rosa": {
+  "papel": "#300E24",
+  "texto": "#FFF6E0",
+  "acento": "#EA9D9D"
+ },
+ "Alfazema · Claro · creme e azul": {
+  "papel": "#FEFAEB",
+  "texto": "#1D1616",
+  "acento": "#4489C4"
+ },
+ "Alfazema · Escuro · marrom e azul": {
+  "papel": "#241A1A",
+  "texto": "#FEF8E2",
+  "acento": "#B0CDE6"
+ },
+ "Meia-Noite · Claro · gelo e azul": {
+  "papel": "#ECF5FE",
+  "texto": "#060F2D",
+  "acento": "#4A6FFF"
+ },
+ "Meia-Noite · Escuro · azul profundo": {
+  "papel": "#081236",
+  "texto": "#E2F0FD",
+  "acento": "#7692FF"
+ },
+ "Pôr do Sol · Claro · creme e laranja": {
+  "papel": "#FFFAEA",
+  "texto": "#330000",
+  "acento": "#DA6000"
+ },
+ "Pôr do Sol · Escuro · vinho e laranja": {
+  "papel": "#3E0000",
+  "texto": "#FFF7E0",
+  "acento": "#FFA259"
+ },
+ "Sálvia · Claro · areia e ocre": {
+  "papel": "#F9F5F0",
+  "texto": "#1B1E15",
+  "acento": "#997B4E"
+ },
+ "Sálvia · Escuro · verde e areia": {
+  "papel": "#212519",
+  "texto": "#F6F1E9",
+  "acento": "#EAE2D6"
+ },
+ "Recife · Claro · menta e coral": {
+  "papel": "#ECFDFD",
+  "texto": "#2E0505",
+  "acento": "#ED4747"
+ },
+ "Recife · Escuro · vinho e coral": {
+  "papel": "#370707",
+  "texto": "#E3FDFC",
+  "acento": "#F7ADAD"
+ },
+ "Vinho · Claro · creme e vermelho": {
+  "papel": "#FFF5EA",
+  "texto": "#33000D",
+  "acento": "#D45060"
+ },
+ "Vinho · Escuro · vinho e carmim": {
+  "papel": "#3E000F",
+  "texto": "#FFF1E0",
+  "acento": "#D45060"
+ },
+ "Neon · Claro · creme e pink": {
+  "papel": "#FFFBEA",
+  "texto": "#150132",
+  "acento": "#FF2B67"
+ },
+ "Neon · Escuro · roxo e pink": {
+  "papel": "#19013D",
+  "texto": "#FFF9E0",
+  "acento": "#FF467A"
+ },
+ "Oceano Profundo · Claro · menta e azul": {
+  "papel": "#ECFDFA",
+  "texto": "#0B0D28",
+  "acento": "#2E6FA0"
+ },
+ "Oceano Profundo · Escuro · marinho e azul": {
+  "papel": "#0D1030",
+  "texto": "#E3FCF8",
+  "acento": "#2F72A4"
+ },
+ "Tropical · Claro · creme e laranja": {
+  "papel": "#FFF9EA",
+  "texto": "#04242F",
+  "acento": "#F04000"
+ },
+ "Tropical · Escuro · petróleo e coral": {
+  "papel": "#052C39",
+  "texto": "#FFF6E0",
+  "acento": "#FF7F50"
+ },
+ "Obsidiana · Claro · marfim e bronze": {
+  "papel": "#F8F6F2",
+  "texto": "#1D1616",
+  "acento": "#412D15"
+ },
+ "Obsidiana · Escuro · carvão e bronze": {
+  "papel": "#231B1B",
+  "texto": "#F4F2EB",
+  "acento": "#9C6C32"
+ },
+ "Brasa · Claro · pêssego e vinho": {
+  "papel": "#FDF1EC",
+  "texto": "#2D0A06",
+  "acento": "#740A03"
+ },
+ "Brasa · Escuro · vinho e vermelho": {
+  "papel": "#370C07",
+  "texto": "#FCEAE3",
+  "acento": "#ED1406"
+ },
+ "Sangue · Claro · rosa e carmim": {
+  "papel": "#FFEAEA",
+  "texto": "#000033",
+  "acento": "#9E2A3A"
+ },
+ "Sangue · Escuro · marinho e carmim": {
+  "papel": "#00003E",
+  "texto": "#FFE0E0",
+  "acento": "#BF3346"
+ },
+ "Abismo · Claro · gelo e petróleo": {
+  "papel": "#F1F8F8",
+  "texto": "#16042F",
+  "acento": "#065084"
+ },
+ "Abismo · Escuro · roxo e azul": {
+  "papel": "#1A0539",
+  "texto": "#EBF5F4",
+  "acento": "#0870B9"
+ },
+ "Arcano · Claro · creme e violeta": {
+  "papel": "#FFFBEA",
+  "texto": "#070033",
+  "acento": "#B13BFF"
+ },
+ "Arcano · Escuro · índigo e violeta": {
+  "papel": "#09003E",
+  "texto": "#FFF9E0",
+  "acento": "#B13BFF"
+ },
+ "Rubi · Claro · rosa e vinho": {
+  "papel": "#FDEDF2",
+  "texto": "#2F0414",
+  "acento": "#670D2F"
+ },
+ "Rubi · Escuro · vinho e pink": {
+  "papel": "#390519",
+  "texto": "#FBE4EC",
+  "acento": "#E11C67"
+ },
+ "Ardósia · Claro · areia e cinza": {
+  "papel": "#F9F6F1",
+  "texto": "#15191E",
+  "acento": "#897E6D"
+ },
+ "Ardósia · Escuro · azulado e taupe": {
+  "papel": "#191E25",
+  "texto": "#F5F1EA",
+  "acento": "#948979"
+ },
+ "Musgo · Claro · menta e verde": {
+  "papel": "#EEFBF5",
+  "texto": "#18240F",
+  "acento": "#255F38"
+ },
+ "Musgo · Escuro · verde floresta": {
+  "papel": "#1E2B13",
+  "texto": "#E6F9F1",
+  "acento": "#3A9558"
+ },
+ "Terra · Claro · areia e marrom": {
+  "papel": "#F7F6F2",
+  "texto": "#161D18",
+  "acento": "#9D7759"
+ },
+ "Terra · Escuro · verde e marrom": {
+  "papel": "#1B231D",
+  "texto": "#F3F1EC",
+  "acento": "#A27B5C"
+ },
+ "Eclipse · Claro · pêssego e marinho": {
+  "papel": "#FFF3EA",
+  "texto": "#1D1616",
+  "acento": "#0B192C"
+ },
+ "Eclipse · Escuro · carvão e azul": {
+  "papel": "#231B1B",
+  "texto": "#FFEDE0",
+  "acento": "#3776CD"
+ },
+ "Oliva · Claro · areia e verde": {
+  "papel": "#F9F6F0",
+  "texto": "#1A1E15",
+  "acento": "#697565"
+ },
+ "Oliva · Escuro · verde oliva": {
+  "papel": "#1F241A",
+  "texto": "#F7F1E9",
+  "acento": "#758270"
+ },
+ "Púrpura Real · Claro · lilás e púrpura": {
+  "papel": "#F7EDFC",
+  "texto": "#22052E",
+  "acento": "#7A1CAC"
+ },
+ "Púrpura Real · Escuro · púrpura intenso": {
+  "papel": "#290638",
+  "texto": "#F3E5FB",
+  "acento": "#A63BDF"
+ },
+ "Céu de Verão · Claro · areia e azul": {
+  "papel": "#F8F6F2",
+  "texto": "#0C1927",
+  "acento": "#4587A5"
+ },
+ "Céu de Verão · Escuro · marinho e azul": {
+  "papel": "#0F1F2F",
+  "texto": "#F4F2EB",
+  "acento": "#66A3BF"
+ },
+ "Cerâmica · Claro · creme e terracota": {
+  "papel": "#FEF8EB",
+  "texto": "#0A2926",
+  "acento": "#E2512C"
+ },
+ "Cerâmica · Escuro · petróleo e coral": {
+  "papel": "#0C322E",
+  "texto": "#FEF5E2",
+  "acento": "#E76F51"
+ },
+ "Algodão-Doce · Claro · rosa e vermelho": {
+  "papel": "#FBEEEE",
+  "texto": "#1A1320",
+  "acento": "#F10000"
+ },
+ "Algodão-Doce · Escuro · ameixa e rosa": {
+  "papel": "#201727",
+  "texto": "#F9E7E7",
+  "acento": "#FFE2E2"
+ },
+ "Eucalipto · Claro · gelo e verde": {
+  "papel": "#F4F9F0",
+  "texto": "#151E1C",
+  "acento": "#4F8F71"
+ },
+ "Eucalipto · Escuro · verde e menta": {
+  "papel": "#192522",
+  "texto": "#EFF7E9",
+  "acento": "#88BDA4"
+ },
+ "Pêssego · Claro · creme e laranja": {
+  "papel": "#FFFAEA",
+  "texto": "#330800",
+  "acento": "#F53E00"
+ },
+ "Pêssego · Escuro · vinho e pêssego": {
+  "papel": "#3E0A00",
+  "texto": "#FFF8E0",
+  "acento": "#FFB399"
+ },
+ "Outono · Claro · creme e laranja": {
+  "papel": "#FFFBEA",
+  "texto": "#131820",
+  "acento": "#F84000"
+ },
+ "Outono · Escuro · marinho e coral": {
+  "papel": "#171D27",
+  "texto": "#FFF9E0",
+  "acento": "#FF7444"
+ },
+ "Aquarela · Claro · menta e lavanda": {
+  "papel": "#EDFCF0",
+  "texto": "#000133",
+  "acento": "#656FFF"
+ },
+ "Aquarela · Escuro · índigo e lavanda": {
+  "papel": "#00013E",
+  "texto": "#E5FBE9",
+  "acento": "#B5BAFF"
+ },
+ "Natal · Claro · creme e vermelho": {
+  "papel": "#FEFBEB",
+  "texto": "#270C0C",
+  "acento": "#A31D1D"
+ },
+ "Natal · Escuro · vinho e vermelho": {
+  "papel": "#2F0F0F",
+  "texto": "#FEF9E1",
+  "acento": "#D92C2C"
+ },
+ "Halloween · Claro · pêssego e roxo": {
+  "papel": "#FEF4EC",
+  "texto": "#121023",
+  "acento": "#441752"
+ },
+ "Halloween · Escuro · índigo e roxo": {
+  "papel": "#16142A",
+  "texto": "#FDEFE3",
+  "acento": "#A941CA"
+ },
+ "Páscoa · Claro · creme e verde": {
+  "papel": "#FAFFEA",
+  "texto": "#2F041A",
+  "acento": "#199A2A"
+ },
+ "Páscoa · Escuro · vinho e menta": {
+  "papel": "#390420",
+  "texto": "#F7FFE0",
+  "acento": "#DAF9DE"
+ },
+ "Réveillon · Claro · marfim e coral": {
+  "papel": "#FCF9EE",
+  "texto": "#1D1616",
+  "acento": "#E43636"
+ },
+ "Réveillon · Escuro · carvão e coral": {
+  "papel": "#231B1B",
+  "texto": "#FAF6E5",
+  "acento": "#E43636"
+ },
+ "Carnaval · Claro · creme e rosa": {
+  "papel": "#FFFBEA",
+  "texto": "#131920",
+  "acento": "#ED4497"
+ },
+ "Carnaval · Escuro · marinho e rosa": {
+  "papel": "#171E27",
+  "texto": "#FFFAE0",
+  "acento": "#F599C6"
+ },
+ "Ano Novo Chinês · Claro · creme e laranja": {
+  "papel": "#FFF7EB",
+  "texto": "#280B0B",
+  "acento": "#CF6314"
+ },
+ "Ano Novo Chinês · Escuro · vinho e laranja": {
+  "papel": "#310D0D",
+  "texto": "#FFF3E1",
+  "acento": "#EB7F31"
+ },
+ "Tanabata · Claro · creme e marinho": {
+  "papel": "#FFFCEA",
+  "texto": "#000633",
+  "acento": "#003161"
+ },
+ "Tanabata · Escuro · marinho e azul": {
+  "papel": "#00083E",
+  "texto": "#FFFAE0",
+  "acento": "#0069CF"
+ },
+ "Hanami · Claro · marfim e verde": {
+  "papel": "#F9F8F0",
+  "texto": "#260D0D",
+  "acento": "#438D6C"
+ },
+ "Hanami · Escuro · vinho e menta": {
+  "papel": "#2E1010",
+  "texto": "#F6F4E9",
+  "acento": "#C0E1D2"
+ },
+ "Obon · Claro · marfim e laranja": {
+  "papel": "#FAF8EF",
+  "texto": "#11240F",
+  "acento": "#E3530D"
+ },
+ "Obon · Escuro · verde e coral": {
+  "papel": "#142B13",
+  "texto": "#F8F5E7",
+  "acento": "#F5824A"
+ },
+ "Setsubun · Claro · creme e ferrugem": {
+  "papel": "#FFFBEA",
+  "texto": "#2D062B",
+  "acento": "#B12C00"
+ },
+ "Setsubun · Escuro · ameixa e vermelho": {
+  "papel": "#370734",
+  "texto": "#FFF9E0",
+  "acento": "#E33800"
+ },
+ "Kitsune · Claro · creme e âmbar": {
+  "papel": "#FFFCEA",
+  "texto": "#331300",
+  "acento": "#CC7000"
+ },
+ "Kitsune · Escuro · marrom e laranja": {
+  "papel": "#3E1700",
+  "texto": "#FFFAE0",
+  "acento": "#FF8C00"
+ },
+ "Tengu · Claro · marfim e vinho": {
+  "papel": "#F9F7F1",
+  "texto": "#330000",
+  "acento": "#6D0808"
+ },
+ "Tengu · Escuro · vinho e vermelho": {
+  "papel": "#3E0000",
+  "texto": "#F6F4EA",
+  "acento": "#E71111"
+ },
+ "Yuki-Onna · Claro · gelo e azul": {
+  "papel": "#ECF6FE",
+  "texto": "#04152F",
+  "acento": "#0C7DD9"
+ },
+ "Yuki-Onna · Escuro · marinho e gelo": {
+  "papel": "#051939",
+  "texto": "#E2F2FD",
+  "acento": "#90CAF9"
+ },
+ "Kappa · Claro · menta e índigo": {
+  "papel": "#EFFAF9",
+  "texto": "#09092A",
+  "acento": "#232F72"
+ },
+ "Kappa · Escuro · índigo e azul": {
+  "papel": "#0B0B33",
+  "texto": "#E8F8F6",
+  "acento": "#5062C9"
+ },
+ "Nekomata · Claro · marfim e laranja": {
+  "papel": "#F7F6F2",
+  "texto": "#32012F",
+  "acento": "#D06000"
+ },
+ "Nekomata · Escuro · ameixa e laranja": {
+  "papel": "#3D0139",
+  "texto": "#F3F2EC",
+  "acento": "#F97300"
+ },
+ "Ryu · Claro · marfim e bronze": {
+  "papel": "#FAF8EF",
+  "texto": "#15171E",
+  "acento": "#B4752B"
+ },
+ "Ryu · Escuro · marinho e dourado": {
+  "papel": "#1A1C24",
+  "texto": "#F8F4E8",
+  "acento": "#DAA464"
+ },
+ "Kirin · Claro · creme e âmbar": {
+  "papel": "#FFFCEA",
+  "texto": "#2F0404",
+  "acento": "#C77100"
+ },
+ "Kirin · Escuro · vinho e âmbar": {
+  "papel": "#390505",
+  "texto": "#FFFBE0",
+  "acento": "#FF9B17"
+ },
+ "Kyuubi · Claro · creme e laranja": {
+  "papel": "#FEFCEB",
+  "texto": "#2F0904",
+  "acento": "#CF6D04"
+ },
+ "Kyuubi · Escuro · vinho e laranja": {
+  "papel": "#390B05",
+  "texto": "#FEFBE1",
+  "acento": "#FB9E3A"
+ },
+ "Baku · Claro · gelo e índigo": {
+  "papel": "#F2F2F8",
+  "texto": "#070F2C",
+  "acento": "#1B1A55"
+ },
+ "Baku · Escuro · marinho e lilás": {
+  "papel": "#091335",
+  "texto": "#EBEBF4",
+  "acento": "#6361CF"
+ },
+ "Jorogumo · Claro · rosa e magenta": {
+  "papel": "#FEECF8",
+  "texto": "#030530",
+  "acento": "#720455"
+ },
+ "Jorogumo · Escuro · índigo e magenta": {
+  "papel": "#03063B",
+  "texto": "#FDE2F5",
+  "acento": "#C40792"
+ },
+ "Tanuki · Claro · pêssego e terracota": {
+  "papel": "#FAF3EF",
+  "texto": "#0A1F29",
+  "acento": "#A56F63"
+ },
+ "Tanuki · Escuro · petróleo e terracota": {
+  "papel": "#0C2632",
+  "texto": "#F8EDE7",
+  "acento": "#A77166"
+ },
+ "Nurarihyon · Claro · gelo e âmbar": {
+  "papel": "#F6F3F3",
+  "texto": "#1D1616",
+  "acento": "#AE6F00"
+ },
+ "Nurarihyon · Escuro · carvão e âmbar": {
+  "papel": "#231B1B",
+  "texto": "#F2EEEE",
+  "acento": "#FFB22C"
+ },
+ "Momotaro · Claro · creme e laranja": {
+  "papel": "#FFFDEA",
+  "texto": "#2B1608",
+  "acento": "#D86B04"
+ },
+ "Momotaro · Escuro · marrom e pêssego": {
+  "papel": "#351B09",
+  "texto": "#FFFCE0",
+  "acento": "#FDC086"
+ },
+ "Urashima Tarō · Claro · marfim e turquesa": {
+  "papel": "#F6F6F3",
+  "texto": "#14151F",
+  "acento": "#118AB2"
+ },
+ "Urashima Tarō · Escuro · marinho e turquesa": {
+  "papel": "#181926",
+  "texto": "#F2F2ED",
+  "acento": "#118AB2"
+ },
+ "Kaguya-Hime · Claro · areia e índigo": {
+  "papel": "#F9F6F1",
+  "texto": "#0A0E29",
+  "acento": "#4B5694"
+ },
+ "Kaguya-Hime · Escuro · marinho e lavanda": {
+  "papel": "#0C1132",
+  "texto": "#F6F1EA",
+  "acento": "#5D69AD"
+ },
+ "Amaterasu · Claro · creme e laranja": {
+  "papel": "#FEF8EC",
+  "texto": "#300303",
+  "acento": "#DD5800"
+ },
+ "Amaterasu · Escuro · vinho e laranja": {
+  "papel": "#3A0404",
+  "texto": "#FDF5E2",
+  "acento": "#FF6500"
+ },
+ "Vazio Infinito · Claro · gelo e azul": {
+  "papel": "#EDEDFD",
+  "texto": "#0F0B28",
+  "acento": "#162E93"
+ },
+ "Vazio Infinito · Escuro · índigo e azul": {
+  "papel": "#120D31",
+  "texto": "#E4E4FB",
+  "acento": "#4362E3"
+ },
+ "Santuário Malévolo · Claro · pêssego e roxo": {
+  "papel": "#FFF1EA",
+  "texto": "#1B0033",
+  "acento": "#500073"
+ },
+ "Santuário Malévolo · Escuro · roxo e violeta": {
+  "papel": "#21003E",
+  "texto": "#FFEAE0",
+  "acento": "#AC00F7"
+ },
+ "Dez Sombras · Claro · pêssego e roxo": {
+  "papel": "#FEF1EB",
+  "texto": "#171122",
+  "acento": "#412B6B"
+ },
+ "Dez Sombras · Escuro · roxo e lilás": {
+  "papel": "#1C142A",
+  "texto": "#FDEBE2",
+  "acento": "#8161BF"
+ }
+}

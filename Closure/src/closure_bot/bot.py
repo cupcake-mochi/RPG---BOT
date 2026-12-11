@@ -22,7 +22,7 @@ ArvoreLocalizada, Tradutor = arvore_e_tradutor()
 
 log = logging.getLogger(__name__)
 
-MODULOS = ("admin", "servidor", "guias", "atalho", "chat", "clima", "pessoa", "regras", "ficha")
+MODULOS = ("admin", "servidor", "guias", "atalho", "chat", "clima", "pessoa", "regras", "ficha", "ficha_pdf")
 
 
 class ClosureBot(commands.Bot):

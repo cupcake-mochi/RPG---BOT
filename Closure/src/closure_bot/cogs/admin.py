@@ -21,7 +21,7 @@ from ..atalhos import CURTOS, OUTROS_NOMES
 
 COR = COR_INFORMATIVA
 # Título de cada grupo no /ajuda, pelo módulo que tem o comando. A lista sai dos próprios comandos, então não envelhece.
-GRUPOS = {"Guias": "Guias de uso", "Regras": "Regras", "Ficha": "Ficha", "ComandoClima": "Clima", "Pessoa": "Seus dados", "Admin": "Do bot"}
+GRUPOS = {"Guias": "Guias de uso", "Regras": "Regras", "Ficha": "Ficha", "FichaPDF": "Ficha", "ComandoClima": "Clima", "Pessoa": "Seus dados", "Admin": "Do bot"}
 SO_DO_DONO = {"teste_webhook"}
 SO_DA_GERENCIA = {"idioma", "language", "lnt", "cargo_admin"}
 # O Discord recusa a mensagem inteira ("Esta interação falhou") quando um embed passa de 6.000 caracteres.
@@ -112,7 +112,7 @@ class Admin(commands.Cog):
         embed.add_field(name="» Sem a barra", inline=False,
                         value="`GC:guia criar` ensina a montar a ficha; `GC:guia planilha` explica abas e configurações.\n"
                               "`GC:guia ficha` explica a análise; `GC:guia` abre todos os assuntos.\n"
-                              "`GC:ajuda`, `GC:livro`, `GC:ficha` (com o link ou o .xlsx anexo), `GC:clima` (ou `GC:clima Quioto`), "
+                              "`GC:ajuda`, `GC:livro`, `GC:ficha` (com o link ou o .xlsx anexo), `GC:pdf` (a ficha em PDF, por mensagem direta), `GC:clima` (ou `GC:clima Quioto`), "
                               "`GC:ping` e `GC:status` fazem o mesmo, escritos no chat.\n"
                               "Escolha **Abreviações** no menu abaixo para ver só os atalhos.")
         links = [f"[{nome}]({url})" for nome, url in (("Privacidade", self.bot.config.politica_url), ("Termos de uso", self.bot.config.termos_url)) if url]
