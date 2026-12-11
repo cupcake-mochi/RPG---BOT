@@ -106,12 +106,22 @@ class Chamadas(unittest.IsolatedAsyncioTestCase):
         self.assertIn("/projects/projeto-teste/locations/global/", self.pedidos[1])
 
     async def test_concorrencia_reserva_e_teto_compartilhado(self):
+        # O teto cabe uma reserva e não duas. Medido em vez de fixo: com o fim da promoção do Argon
+        # (12/2026) uma reserva passou de US$ 0,06 e o teto fixo travava a primeira chamada pra sempre.
+        reservas = []
+        async def espiar(url, corpo, chave):
+            reservas.append(medidor._reservado)
+            return BOA
+        medidor = Modelos([("vertex", ARGON)], {"vertex": "v"}, None, enviar=espiar, teto_usd=1000)
+        await medidor.responder(ENTRADA)
+        uma = reservas[0]
+        self.assertGreater(uma, 0)
         entrou, terminar = asyncio.Event(), asyncio.Event()
         async def enviar(url, corpo, chave):
             entrou.set()
             await terminar.wait()
             return BOA
-        m = Modelos([("vertex", ARGON)], {"vertex": "v"}, self.r, enviar=enviar, teto_usd=.06)
+        m = Modelos([("vertex", ARGON)], {"vertex": "v"}, self.r, enviar=enviar, teto_usd=uma * 1.5)
         primeira = asyncio.create_task(m.responder(ENTRADA))
         await entrou.wait()
         with self.assertRaises(Falhou) as erro:
