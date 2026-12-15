@@ -102,6 +102,44 @@ class Google:
             resultado.update(parte)
         return resultado
 
+    async def cores(self, arquivo, intervalo, altura, largura):
+        await self.antes()
+        campos = ("sheets(data(rowData(values(userEnteredFormat("
+                  "backgroundColorStyle,textFormat(foregroundColorStyle))))))")
+        url = SHEETS + arquivo + "?" + urlencode(dict(fields=campos, ranges=intervalo))
+        obj = await self.p._json(url, self.token.acesso, limite=16 * 1024 * 1024)
+        dados = obj["sheets"][0]["data"][0].get("rowData", [])
+        for i in range(altura):
+            linha = dados[i].get("values", []) if i < len(dados) else []
+            # Só as cores. Copiar o formato inteiro também levaria a validação antiga.
+            dados_linha = [v.get("userEnteredFormat", {}) for v in linha]
+            yield dados_linha + [{}] * (largura - len(dados_linha))
+
+    async def copiar_cores(self, fonte, destino, origem, plano):
+        paleta = origem.get("_CORES")
+        if not paleta or not (paleta.valor("E1") or {}).get("stringValue", "").startswith("cor: "):
+            return
+        for nome in ("Ciclo Maldito - Capa", "Guia da Ficha", mg.PRINCIPAL, mg.PESSOAL,
+                     "Ficha de Habilidades", mg.INV, "Ficha Amaldiçoada", "Missões e XP", "Configurações"):
+            aba = origem[nome]
+            altura, largura = aba.tamanho
+            passo = max(1, 35000 // largura)
+            for inicio in range(0, altura, passo):
+                fim = min(inicio + passo, altura)
+                intervalo = f"'{nome}'!A{inicio + 1}:{mg.endereco(fim - 1, largura - 1)}"
+                async def ler(arquivo):
+                    return [l async for l in self.cores(arquivo, intervalo, fim - inicio, largura)]
+                anterior = await ler(fonte)
+                atual = await ler(destino)
+                diferentes = [[a if a != b else None for a, b in zip(x, y)]
+                              for x, y in zip(anterior, atual)]
+                for pedido in mg.faixas_de_cor(aba.gid, diferentes):
+                    area = pedido["repeatCell"]["range"]
+                    area["startRowIndex"] += inicio
+                    area["endRowIndex"] += inicio
+                    plano.pedidos.append(pedido)
+                del anterior, atual, diferentes
+
     async def post(self, caminho, corpo):
         if len(json_bytes(corpo)) > 8 * 1024 * 1024:
             raise ErroProvedor("tamanho")
@@ -154,6 +192,27 @@ async def ler_origem(google, arquivo, referencia, atual, assinatura=None):
         del grade
         atual = depois
     raise Conflito("A versão da ficha de origem ainda está mudando.")
+
+
+async def conferir_anexos(g, destino, validar, base):
+    """Espera o copyTo do retrato assentar no Drive. Só repete a leitura."""
+    atual = await validar()
+    assinatura = None
+    for _ in range(5):
+        com_anexos = await g.ler(destino)
+        originais = {n: s for n, s in com_anexos.items() if n in mg.FOTO["abas"]}
+        if await asyncio.to_thread(mg.assinatura, originais) != base:
+            raise Conflito("A ficha mudou durante a transferência das abas.")
+        conferida = await asyncio.to_thread(mg.assinatura, com_anexos)
+        if assinatura is not None and conferida != assinatura:
+            raise Conflito("Os anexos mudaram durante a transferência.")
+        assinatura = conferida
+        del com_anexos, originais
+        depois = await validar()
+        if atual == depois:
+            return depois
+        atual = depois
+    raise Conflito("A transferência das abas ainda está mudando.")
 
 
 async def migrar(servico, membro, personagem, confirmar=None, *, sessao):
@@ -245,42 +304,62 @@ async def migrar(servico, membro, personagem, confirmar=None, *, sessao):
     if not destino or destino in (d["origem"], fonte.arquivo):
         raise Conflito("Destino inválido.")
 
-    assinatura = await asyncio.to_thread(mg.assinatura, origem)
-
-    async def validar():
-        nonlocal referencia
-        observada = await g.fonte(fonte.arquivo)
-        if observada != referencia:
-            if not referencia.mesma_modificacao(observada):
-                raise Conflito("A ficha de origem mudou.")
-            referencia, _ = await ler_origem(g, fonte.arquivo, referencia, observada, assinatura)
-            log.warning("Migração retomada após avanço da versão da origem sem edição.")
-        return await g.destino(ref, d)
-
     async def guardar(anterior, novo):
         m = await servico._membro(membro.servidor, membro.usuario)
         await b("registrar_migracao", m, fonte, ref, anterior, novo)
 
-    dados = dict(arquivo=destino, anterior=fonte.arquivo)
+    resultado = await transferir(g, fonte.arquivo, referencia, origem, edicao, grupos,
+                                 ref, d, pedido, guardar, confirmar=confirmar)
+    if confirmar is None or resultado["estado"] != "conferida":
+        return resultado
+    m = await servico._membro(membro.servidor, membro.usuario)
+    await sessao()
+    await b("trocar_arquivo", m, personagem, arquivo=destino, conexao=fonte.conexao,
+            contrato=VERSAO, revisao=fonte.revisao, pedido=ref.operacao)
+    return dict(estado="trocada", arquivo=destino, anterior=fonte.arquivo)
+
+
+async def transferir(g, arquivo, referencia, origem, edicao, grupos, ref, d, pedido, guardar,
+                     *, confirmar=None, assinatura_modelo=None):
+    """Motor comum. Só o chamador da Carteira pode trocar um vínculo após a conferência."""
+    destino = d["destino"]
+    if not destino or destino in (d["origem"], arquivo):
+        raise Conflito("Destino inválido.")
+    assinatura = await asyncio.to_thread(mg.assinatura, origem)
+
+    async def validar():
+        nonlocal referencia
+        observada = await g.fonte(arquivo)
+        if observada != referencia:
+            if not referencia.mesma_modificacao(observada):
+                raise Conflito("A ficha de origem mudou.")
+            referencia, _ = await ler_origem(g, arquivo, referencia, observada, assinatura)
+            log.warning("Migração retomada após avanço da versão da origem sem edição.")
+        return await g.destino(ref, d)
+
+    dados = dict(arquivo=destino, anterior=arquivo)
     diario = d.get("migracao")
     atual = await validar()
     resposta_incerta = False
     if diario is None:
-        # Drive pode avançar a versão ao finalizar files.copy. Só retomar antes
-        # do diário, com horário original, modelo vazio e versão estável na leitura.
-        if confirmar is not None or (atual != d["versao_destino"] and
+        # No pedido avulso a prova de equivalência é a assinatura do próprio
+        # modelo, incluindo notas e mesclas. A Carteira usa seu diário persistente.
+        if confirmar is not None or (assinatura_modelo is None and atual != d["versao_destino"] and
                                      not await g.sem_edicao(destino, atual)):
             raise Conflito("A cópia mudou antes da atualização.")
-        for tentativa in range(2):
+        for tentativa in range(5):
             nova = await g.ler(destino)
             await asyncio.to_thread(mg.conferir_modelo, nova)
+            if assinatura_modelo is not None and await asyncio.to_thread(mg.assinatura, nova) != assinatura_modelo:
+                raise Conflito("A cópia diverge da planilha oficial.")
             depois = await validar()
             if depois == atual:
                 break
-            if tentativa or not await g.sem_edicao(destino, depois):
+            if tentativa == 4 or (assinatura_modelo is None and not await g.sem_edicao(destino, depois)):
                 raise Conflito("A cópia mudou durante a leitura.")
             atual = depois
             del nova
+            await asyncio.sleep(1 + tentativa)
         inicio = {"estado": "preparando", "fonte": assinatura, "pedido": pedido}
         await guardar(None, inicio)
         if grupos:
@@ -289,15 +368,31 @@ async def migrar(servico, membro, personagem, confirmar=None, *, sessao):
             nova = await g.ler(destino)
         base = await asyncio.to_thread(mg.assinatura, nova)
         plano = await asyncio.to_thread(mg.planejar, origem, nova)
-        if await validar() != atual:
-            raise Conflito("A cópia mudou durante a preparação.")
-        await anexos(g, fonte.arquivo, destino, origem, plano, validar)
+        if "_CORES" in origem and origem["_CORES"].valor("E1"):
+            await g.copiar_cores(arquivo, destino, origem, plano)
+        # A preparação da paleta pode demorar uma janela de cota do Sheets.
+        # O Drive avança a versão da cópia nesse intervalo, inclusive sem edição.
+        # Conferir a assinatura completa em uma leitura estável. Nunca repetir a escrita.
+        depois = await validar()
+        if depois != atual:
+            if assinatura_modelo is None and (grupos or not await g.sem_edicao(destino, depois)):
+                raise Conflito("A cópia mudou durante a preparação.")
+            for _ in range(TENTATIVAS_LEITURA):
+                relida = await g.ler(destino)
+                if await asyncio.to_thread(mg.assinatura, relida) != base:
+                    raise Conflito("A ficha diverge do modelo após a preparação.")
+                del relida
+                atual = await validar()
+                if atual == depois:
+                    break
+                if assinatura_modelo is None and not await g.sem_edicao(destino, atual):
+                    raise Conflito("A cópia foi editada durante a preparação.")
+                depois = atual
+            else:
+                raise Conflito("A cópia ainda está sendo criada pelo Google.")
+        await anexos(g, arquivo, destino, origem, plano, validar)
         if plano.proprias or plano.imagens:
-            atual = await validar()
-            com_anexos = await g.ler(destino)
-            originais = {n: s for n, s in com_anexos.items() if n in mg.FOTO["abas"]}
-            if await asyncio.to_thread(mg.assinatura, originais) != base:
-                raise Conflito("A ficha mudou durante a transferência das abas.")
+            atual = await conferir_anexos(g, destino, validar, base)
         plano.pedidos.append({"updateSpreadsheetProperties": {
             "properties": {"title": "Ciclo Maldito · " + str(
                 (origem[mg.PRINCIPAL].valor("AO25") or {}).get("stringValue", "Ficha"))[:100]},
@@ -336,8 +431,4 @@ async def migrar(servico, membro, personagem, confirmar=None, *, sessao):
         alertas = [f"{nome}!{a}" for nome, s in lida.items() for a in s.alertas]
         return dict(estado="conferida", operacao=ref.operacao, acessos=list(referencia.acessos), alertas=alertas,
                     **dados, **diario["relatorio"])
-    m = await servico._membro(membro.servidor, membro.usuario)
-    await sessao()
-    await b("trocar_arquivo", m, personagem, arquivo=destino, conexao=fonte.conexao,
-            contrato=VERSAO, revisao=fonte.revisao, pedido=ref.operacao)
-    return dict(estado="trocada", **dados)
+    return dict(estado="conferida", **dados)

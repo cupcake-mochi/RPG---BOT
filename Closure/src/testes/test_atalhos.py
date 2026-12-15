@@ -63,7 +63,8 @@ class AtalhosPersistidos(unittest.TestCase):
     def test_banco_antigo_migra_e_persiste_sem_apagar_dados(self):
         with tempfile.TemporaryDirectory() as pasta:
             caminho = Path(pasta)/'bot.sqlite3'
-            with sqlite3.connect(caminho) as c:
+            from contextlib import closing
+            with closing(sqlite3.connect(caminho)) as c, c:
                 c.execute('CREATE TABLE marcador (texto TEXT)');c.execute("INSERT INTO marcador VALUES ('preservar')")
             r=Registro(caminho);r.definir_atalho(77,'revisar','guia mestre');r.fechar()
             r=Registro(caminho)

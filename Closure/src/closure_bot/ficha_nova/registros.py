@@ -16,7 +16,7 @@ from pathlib import Path
 from ..ficha_configuracao import PADRAO
 from ..ficha_corretor import Problema, Resultado
 from ..ficha_equipamento import conferir_uso
-from .leitor import Leitura
+from .leitor import Leitura, SEM_ENERGIA, origem_efetiva
 
 REGRA = "registro"
 TETO_DE_LINHAS = 8
@@ -249,15 +249,16 @@ def conferir_inventario(leitura: Leitura, ref, r, bonus) -> None:
     elif m is None:
         r.nao_conferido.append("Carga: a ficha não mostrou o total")
     else:
-        _limite(v, r, bonus, avisos, soma, *(_num(x.replace(",", ".")) for x in m.groups()))
+        _limite(v, r, bonus, avisos, soma, *(_num(x.replace(",", ".")) for x in m.groups()),
+                origem=origem_efetiva(f).base)
     avisos.fecha()
 
 
-def _limite(v, r, bonus, avisos, soma, total, limite) -> None:
+def _limite(v, r, bonus, avisos, soma, total, limite, *, origem) -> None:
     capacidades = (v("origem.menor_1"), v("origem.menor_2"))
     base = 5 + _num(v("atributo.forca.total")) + _num(v("carga.ajuste_limite") or 0)
-    porte = v("origem").startswith("Restrição Celestial · Sem Energia") and "Porte Incomum" in capacidades
-    bolsa = v("origem").startswith("Híbrido") and "Bolsa Orgânica" in capacidades
+    porte = origem == SEM_ENERGIA and "Porte Incomum" in capacidades
+    bolsa = origem == "Híbrido" and "Bolsa Orgânica" in capacidades
     maestria = _num(v("maestria") or 0) if bolsa or porte else 0
     esperado = bonus.aplicar("Limite de carga", base + maestria)
     if esperado is None:

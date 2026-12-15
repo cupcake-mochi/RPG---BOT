@@ -16,7 +16,12 @@ COM_TIPOS_TREINO = "04/12 + Porte + entidades + treinos"
 COM_EXTRAS = "04/12 + treinos extras"
 COM_EVOCADOR = "04/12 + trilhas de Evocador"
 COM_REVISAO = "04/12 + revisão de uso"
-ATUAL = "05/12 + histórico de ajustes"
+COM_AJUSTES = "05/12 + histórico de ajustes"
+COM_DESTAQUES = "13/12 + destaques"
+COM_TREINOS_CAMINHO = "13/12 + treinos do Caminho"
+COM_CADASTROS = "14/12 + cadastros"
+COM_REQUISITOS = "14/12 + requisitos"
+ATUAL = "14/12 + herança de origens"
 EXPANDIDA = "04/12 + quartetos antigos"
 INV = "Fichas de Invocações"
 PRINCIPAL = "Ficha Principal"
@@ -38,7 +43,9 @@ ASSINATURAS += [(PRINCIPAL, "AF26"), (PRINCIPAL, "BO8"), (PRINCIPAL, "BQ29"),
                 (INV, "AB44"), (INV, "J16"), (INV, "X14"),
                 (LISTAS, "W2"), (LISTAS, "IT2"), (LISTAS, "IV2")]
 ASSINATURAS += [("Configurações", "C14"), ("Configurações", "I13")]
-HISTORICO = ("anteriores_recentes", "antes_dos_extras", "antes_do_evocador", "antes_da_revisao", "antes_dos_ajustes")
+ASSINATURAS.append((LISTAS, "V19"))
+HISTORICO = ("anteriores_recentes", "antes_dos_extras", "antes_do_evocador", "antes_da_revisao", "antes_dos_ajustes", "antes_do_caminho")
+HISTORICO += ("antes_dos_cadastros", "antes_dos_requisitos", "antes_da_heranca")
 FOTO = json.loads(Path(__file__).with_name("edicoes_ficha.json").read_text(encoding="utf-8"))
 
 
@@ -141,7 +148,7 @@ def conferir_historico(ficha, versao):
         if nome != AJUSTES and (aba.gid == ref["id"] or nome.casefold() == AJUSTES.casefold()):
             raise Incompativel(nome)
     historico = ficha.get(AJUSTES)
-    if versao != ATUAL:
+    if versao not in (COM_AJUSTES, COM_DESTAQUES, COM_TREINOS_CAMINHO, COM_CADASTROS, COM_REQUISITOS, ATUAL):
         # Nas edições de 18 abas este nome pode ser uma criação particular.
         if historico is not None:
             raise Incompativel(AJUSTES)
@@ -259,6 +266,81 @@ def valor_anterior(nome, a, versao, v):
     return False
 
 
+def faixas_de_cor(gid, linhas):
+    """Combina trechos iguais em retângulos. Não copia validações ou fórmulas."""
+    pedidos = []
+    anteriores = {}
+    for i, linha in enumerate(linhas):
+        atuais = {}
+        j = 0
+        while j < len(linha):
+            fim = j + 1
+            while fim < len(linha) and linha[fim] == linha[j]:
+                fim += 1
+            estilo = linha[j]
+            if estilo:
+                chave = (j, fim)
+                anterior = anteriores.get(chave)
+                if anterior and anterior["cell"]["userEnteredFormat"] == estilo:
+                    anterior["range"]["endRowIndex"] = i + 1
+                    atuais[chave] = anterior
+                else:
+                    bloco = {"range": faixa(gid, i, j, 1, fim-j),
+                             "cell": {"userEnteredFormat": estilo},
+                             "fields": "userEnteredFormat(backgroundColorStyle,textFormat.foregroundColorStyle)"}
+                    pedidos.append({"repeatCell": bloco})
+                    atuais[chave] = bloco
+            j = fim
+        anteriores = atuais
+    return pedidos
+
+
+def treinos_do_caminho(destino, plano):
+    """A gravação pela API não dispara o onEdit da cópia."""
+    def texto(aba, a):
+        return (destino[aba].valor(a) or {}).get("stringValue", "").strip().casefold()
+
+    caminho = texto(PRINCIPAL, "C6")
+    if not caminho:
+        return
+    config = "Configurações"
+    linha = next((i for i in range(11, 17) if texto(LISTAS, f"S{i}") == caminho), None)
+    if linha:
+        fixas = {texto(LISTAS, f"{c}{linha}") for c in "TU"}
+        modo = texto(LISTAS, f"V{linha}")
+    elif caminho == texto(config, "C537"):
+        fixas = {texto(config, "F544"), texto(config, "F545")}
+        modo = texto(config, "F547")
+    else:
+        return
+
+    def marcar(nome, caixa, fonte):
+        aba = destino[nome]
+        if aba.valor(caixa) not in (None, {"boolValue": False}):
+            return
+        valor = {"formulaValue": f"='{LISTAS}'!{fonte}"}
+        aba.celulas.setdefault(caixa, {})["userEnteredValue"] = valor
+        plano.pedidos.append({"updateCells": {
+            "range": faixa(aba.gid, *posicao(caixa)), "fields": "userEnteredValue",
+            "rows": [{"values": [{"userEnteredValue": valor}]}]}})
+        plano.contagem[nome] += 1
+
+    for i in range(10, 33):
+        nome = texto(PRINCIPAL, f"C{i}")
+        if nome and nome in fixas:
+            marcar(PRINCIPAL, f"M{i}", f"S{i+10}")
+    categorias = {"arma de fogo", "balestra"} if modo == "fogo e balestra" else set()
+    if modo == "categorias selecionadas":
+        categorias = {texto(config, f"F{i}") for i in range(548, 561)}
+    caixas = ("AA38", "AA47", "AE38", "AE46", "AI38", "AI44", "AI48",
+              "AM38", "AM44", "AM48", "AR38", "AR44", "AR48")
+    for i, caixa in enumerate(caixas, 20):
+        linha, coluna = posicao(caixa)
+        nome = texto(PESSOAL, endereco(linha, coluna + 1))
+        if modo == "todas" or (nome and nome in categorias):
+            marcar(PESSOAL, caixa, f"V{i}")
+
+
 def planejar(origem, destino):
     """Devolve os pedidos e transforma a leitura do destino no estado esperado."""
     versao = edicao(origem)
@@ -279,13 +361,34 @@ def planejar(origem, destino):
         for a in sorted(velha.celulas.keys() | nova.celulas.keys()):
             src = velha.celulas.get(a, {})
             dst = nova.celulas.get(a, {})
+            retrato = (nome, a) == (PRINCIPAL, "AJ9")
+            foto_inv = nome == INV and re.fullmatch(r"(F|AH|BJ|CL)(12|224|436|648)", a)
+            # A API pode omitir userEnteredValue ao ler uma imagem na célula.
+            # Transferir o intervalo nativo preserva tanto a imagem quanto o vazio.
+            if (retrato or foto_inv) and a in velha.mesclas and not src.get("userEnteredValue"):
+                plano.imagens.setdefault(nome, []).append(a)
+                if src:
+                    nova.celulas[a] = dict(src)
+                else:
+                    nova.celulas.pop(a, None)
+                plano.contagem[nome] += 1
+                continue
             if src == dst:
                 continue
             v, padrao = src.get("userEnteredValue"), dst.get("userEnteredValue")
             edita = nome in abertas or (nome, a) == (LISTAS, "IZ2") or (nome == AJUSTES and linha_de_ajuste(a))
-            retrato = (nome, a) == (PRINCIPAL, "AJ9")
+            if (nome, a) == ("_CORES", "E1") and (v or {}).get("stringValue", "").startswith("cor: "):
+                edita = True
             proteger = not retrato and (not edita or (nome, a) in rotulos or padrao and "formulaValue" in padrao)
+            # Campos livres nas edições antigas. Só uma entrada manual explícita
+            # tem precedência sobre o vínculo novo, nunca uma fórmula da origem.
+            familia = nome == "Ficha Amaldiçoada" and re.fullmatch(r"(B|M)(4[7-9]|5[0-6])", a)
+            origem_manual = nome == PESSOAL and a in ("C57", "K57")
+            if (familia or origem_manual) and (v or {}).get("stringValue", "").strip():
+                proteger = False
             mudou = v != padrao
+            if mudou and versao == COM_DESTAQUES and nome == "Guia da Ficha" and a == "F25" and resumo(v) == FOTO["guia_destaques"]:
+                mudou = False
             if mudou and valor_anterior(nome, a, versao, v):
                 # O 8 de fábrica também pode ser a vida real de uma entidade nomeada.
                 i, j = posicao(a)
@@ -335,4 +438,5 @@ def planejar(origem, destino):
                 else:
                     nova.celulas.pop(a, None)
             plano.contagem[nome] += 1
+    treinos_do_caminho(destino, plano)
     return plano

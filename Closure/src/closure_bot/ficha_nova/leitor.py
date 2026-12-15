@@ -70,6 +70,40 @@ class Leitura:
     nao_criados: set[str] = field(default_factory=set)        # blocos que a ficha ainda não criou (invocações 05 a 16)
 
 
+SEM_ENERGIA = "Restrição Celestial · Sem Energia"
+CORPORAL = "Restrição Celestial · Restrição corporal"
+ACEITAM_SEM_TECNICA = {"Latente", "Receptáculo", "Descendente", "Encarnado", "Híbrido"}
+BASES = ACEITAM_SEM_TECNICA | {"Corpo Amaldiçoado", SEM_ENERGIA, CORPORAL}
+
+
+@dataclass(frozen=True)
+class Origem:
+    base: str
+    sem_energia: bool
+
+
+def origem_efetiva(ficha: dict[str, Campo]) -> Origem:
+    """Espelha a base e a rota de um cadastro sem substituir o nome que o mestre precisa conferir."""
+    def v(chave):
+        return ficha[chave].valor if chave in ficha else ""
+
+    nome = v("origem")
+    if (curto := nome.removesuffix(" · Sem Técnica")) in ACEITAM_SEM_TECNICA:
+        nome = curto
+    if not nome or nome in BASES:
+        return Origem(nome, nome == SEM_ENERGIA)
+    for i in range(1, 26):
+        p = f"cadastro.{i}."
+        if (v(p + "tipo") != "Origem" or v(p + "nome") != nome
+                or p + "situacao" not in ficha or v(p + "situacao")):
+            continue
+        # Os campos de um cadastro mudam de significado conforme o tipo escolhido.
+        base = v(p + "campo.6") if v(p + "rotulo.6") == "Base do livro" else ""
+        rota = v(p + "campo.5") if v(p + "rotulo.5") == "Rota" else ""
+        return Origem(base if base in BASES else "", rota == "Técnica Marcial sem energia")
+    return Origem("", False)
+
+
 @lru_cache(maxsize=None)
 def posicao(celula: str) -> tuple[int, int]:
     letras, linha = re.fullmatch(r"([A-Z]+)(\d+)", celula).groups()
@@ -156,15 +190,16 @@ def de_abas(abas: dict[str, list[list[str]]]) -> Leitura:
             if not _vale(_junto(_celula(abas[aba], celula)), rotulo):
                 r.recusados[bloco] = f"{m['abas'][aba]['titulo']}!{celula} devia ser “{rotulo.rstrip('*')}”"
                 break
+    travessao = None
     for c in m["campos"]:
         if c["bloco"] in r.recusados or c["bloco"] in r.nao_criados:
             continue
         onde = f"{m['abas'][c['aba']]['titulo']}!{c['celula']}"
         bruto = _celula(abas[c["aba"]], c["celula"])
-        if (bruto == "—" and c["chave"] == "pericia.sentir_energia.bonus"
-                and _celula(abas["principal"], "AH6") == "Restrição Celestial · Sem Energia"):
-            # A edição revisada indica uma perícia indisponível. M26 e Y26 continuam legíveis.
-            bruto = ""
+        if bruto == "—" and c["chave"] == "pericia.sentir_energia.bonus":
+            # A rota de um cadastro só é conhecida após a leitura de Configurações.
+            travessao = (c["chave"], onde, c["parte"])
+            continue
         if bruto.upper() in ERROS:
             r.erros_da_ficha[c["chave"]] = f"{onde}: {bruto}"
             continue
@@ -172,6 +207,12 @@ def de_abas(abas: dict[str, list[list[str]]]) -> Leitura:
             r.ficha[c["chave"]] = Campo(converter(bruto, c["tipo"]), onde, c["parte"])
         except ValueError as erro:
             r.invalidos[c["chave"]] = f"{onde}: {erro} ({bruto[:40]})"
+    if travessao:
+        chave, onde, parte = travessao
+        if origem_efetiva(r.ficha).sem_energia:
+            r.ficha[chave] = Campo("", onde, parte)
+        else:
+            r.invalidos[chave] = f"{onde}: não é rolagem nem bônus (—)"
     _derivar(r)
     return r
 

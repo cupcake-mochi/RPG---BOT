@@ -9,12 +9,13 @@ from __future__ import annotations
 import re
 import unicodedata
 from dataclasses import replace
+from decimal import Decimal
 
-from ..ficha_corretor import (ANCORA, LIVRO, ROTULO, Problema, Referencias, RegrasDaCampanha, Resultado, classificar_aviso,
+from ..ficha_corretor import (ANCORA, DEFESA_ZERO, LIVRO, ROTULO, Problema, Referencias, RegrasDaCampanha, Resultado, classificar_aviso,
                               conferir_contas, conferir_nomes)
 from ..ficha_testes import ATRIBUTOS, atributo
-from .leitor import Leitura
-from .registros import Bonus, conferir_bonus, conferir_cadastros, conferir_inventario, conferir_missoes, conferir_regras
+from .leitor import CORPORAL, Leitura, origem_efetiva
+from .registros import Bonus, _valor, conferir_bonus, conferir_cadastros, conferir_inventario, conferir_missoes, conferir_regras
 
 FALTA_LER = ("Ienes e salário: ainda não confiro na ficha nova",
              "Conteúdo próprio e textos criados com o mestre: leio, mas só o mestre aprova")
@@ -88,32 +89,64 @@ def _contas(leitura, ref, regras, r, bonus) -> None:
         r.nao_conferido.append("vida, PE, Integridade e Defesa: há ajuste escrito à mão; confira com o mestre")
         return
     certos = []
-    contas, pulou = conferir_contas(f, ref, regras, certos, r.pendencias)
+    # O corretor comum usa apenas o nome das capacidades antigas. Na ficha nova a
+    # base também precisa bater e a ordem dos bônus importa (p.ex. Corpo Quebradiço).
+    normal = f.copy()
+    for k in ("origem.marcante", "origem.menor_1", "origem.menor_2"):
+        normal.pop(k, None)
+    contas, pulou = conferir_contas(normal, ref, regras, certos, r.pendencias)
     r.nao_conferido += pulou
     erros = {p.campo: p for p in contas}
-    r.conferidos += _com_bonus(f, erros, certos, bonus, r)
+    r.conferidos += _com_bonus(f, erros, certos, bonus, r, ref.marcos)
     for p in erros.values():
         r.pendencias.append(Problema(p.regra, p.campo, p.esperado + " pela conta do livro com os bônus ligados", p.encontrado, p.ancora))
 
 
-def _com_bonus(f, erros, certos, bonus, r) -> list[str]:
+def _casco(f):
+    """Listas da Ficha Amaldiçoada!AK23. A mesma bênção soma uma única vez."""
+    v = _valor(f)
+    return (origem_efetiva(f).sem_energia and (v("refino.valor") or 0) >= 7
+            and (v("atributo.constituicao.total") or 0) >= 4
+            and any(v(f"aptidao.{n}.nome") == "Casco" for n in range(1, 13)))
+
+
+def _com_bonus(f, erros, certos, bonus, r, marcos) -> list[str]:
     """Refaz com o bônus as caixas que têm um. O bônus de Proteção também anda a Defesa, que soma a Proteção."""
+    v = _valor(f)
+    origem = origem_efetiva(f).base
+    nivel = v("nivel")
+    essencia = v("atributo.essencia.base") + (v("atributo.essencia.corpo") or 0)
+    menores = (v("origem.menor_1"), v("origem.menor_2"))
+    marcante = v("origem.marcante") if origem == CORPORAL else ""
+    nucleo = origem == "Corpo Amaldiçoado" and "Núcleo Dependente" in menores
+    extras = {}
+    if nucleo:
+        extras["energia_max"] = essencia + sum(n <= nivel for n in marcos) * (essencia // 2)
+    elif origem == CORPORAL and "Reserva Excedente" in menores:
+        extras["energia_max"] = 2 * essencia
+    if _casco(f):
+        extras["vida_max"] = nivel // 2
     da_protecao = 0
     for chave, caixa in CAIXA_DO_BONUS.items():
-        if caixa not in bonus and not (chave == "defesa" and da_protecao != 0):
+        zero = (chave == "defesa" and marcante in DEFESA_ZERO) or (chave == "integridade_max" and nucleo)
+        metade = chave == "vida_max" and marcante == "Corpo Quebradiço"
+        if not (zero or metade or chave in extras or caixa in bonus or chave == "defesa" and da_protecao != 0):
             continue
         rotulo = ROTULO.get(chave, chave)
         feito = [c for c in certos if re.fullmatch(re.escape(rotulo) + r" -?\d+", c)]
         base = feito[0].rpartition(" ")[2] if feito else erros[chave].esperado if chave in erros else ""
         certos = [c for c in certos if c not in feito]
         erros.pop(chave, None)
-        if chave == "defesa" and da_protecao is None:
+        if zero:
+            com = Decimal(0)
+        elif chave == "defesa" and da_protecao is None:
             r.nao_conferido.append("Defesa depende da Proteção, que ficou sem conferência")
             continue
-        if not re.fullmatch(r"-?\d+", base):  # metade da vida, sem Integridade, Defesa 0, sem Caminho do livro
-            r.nao_conferido.append(f"{rotulo}: tem bônus ligado e a conta de base é especial; confira com o mestre")
+        elif not re.fullmatch(r"-?\d+", base):
+            r.nao_conferido.append(f"{rotulo}: faltou a conta de base para conferir os bônus")
             continue
-        com = bonus.aplicar(caixa, int(base) + (da_protecao if chave == "defesa" else 0))
+        else:
+            com = bonus.aplicar(caixa, int(base) + (da_protecao if chave == "defesa" else extras.get(chave, 0)))
         if com is None:
             if chave == "protecao":
                 da_protecao = None
@@ -121,8 +154,11 @@ def _com_bonus(f, erros, certos, bonus, r) -> list[str]:
             continue
         if chave == "protecao":
             da_protecao = com - int(base)
+        if metade and not bonus.trocas.get(caixa):
+            com = max(Decimal(1), com // 2)
         if f[chave].valor == com:
-            certos.append(f"{rotulo} {f[chave].valor} (com bônus)")
+            motivo = "pela Origem" if zero or metade else "com bônus"
+            certos.append(f"{rotulo} {f[chave].valor} ({motivo})")
         else:
             erros[chave] = Problema("conta", chave, f"{com.normalize():f}", str(f[chave].valor) or "vazio", ANCORA.get(chave, ""))
     return certos
@@ -144,7 +180,7 @@ def _especializacoes_ativas(f, nivel, bonus):
     corpo = sum(1 for chave, campo in f.items() if chave.startswith("marco_nivel.")
                 and chave.endswith(".escolha") and campo.valor == "Corpo"
                 and int(chave.split(".")[1]) <= nivel)
-    antiga = (v("origem") in ("Encarnado", "Encarnado · Sem Técnica")
+    antiga = (origem_efetiva(f).base == "Encarnado"
               and v("origem.marcante") == "Duas Vidas"
               and "Especialidade Antiga" in (v("origem.menor_1"), v("origem.menor_2")))
     usadas = sum(1 for chave, campo in f.items()
@@ -178,6 +214,8 @@ def _treinos(f, ref, r, nivel, bonus) -> None:
         if total is None or total.valor == "" or pecas["bonus"] == "":
             continue
         esperado = total.valor + (pecas.get("ajuste") or 0)
+        if base == "tr.vigor" and _casco(f):
+            esperado += 1
         if pecas["treino"]:
             esperado += maestria + (maestria // 2 if ativas and pecas.get("especialista") else 0)
         if base in do_bonus:

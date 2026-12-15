@@ -396,6 +396,62 @@ class Servico(IsolatedAsyncioTestCase):
         self.google.sem_edicao.assert_awaited_once_with(self.d["destino"], "2")
         self.google.lote.assert_awaited_once()
 
+    async def test_arquivo_recente_exige_assinatura_integral_do_modelo(self):
+        destino = self.d["destino"]
+        origem = self.fichas[self.fonte.arquivo]
+        oficial = mg.assinatura(self.fichas[destino])
+        async def copiar():
+            return await svc.transferir(self.google, self.fonte.arquivo, self.google.fonte.return_value,
+                origem, mg.edicao(origem), [], self.ref, self.d, "pedido", AsyncMock(),
+                assinatura_modelo=oficial)
+        aba = self.fichas[destino][mg.PRINCIPAL]
+        aba.celulas["AF11"]["note"] = "Minha nota"
+        with self.assertRaisesRegex(Conflito, "diverge"):
+            await copiar()
+        self.google.lote.assert_not_awaited()
+        del aba.celulas["AF11"]["note"]
+        self.google.destino.side_effect = ["1", "2", "2", "3"] + ["3"] * 12
+        self.assertEqual((await copiar())["estado"], "conferida")
+        self.google.lote.assert_awaited_once()
+
+    async def test_copyto_avanca_duas_vezes_sem_nova_escrita(self):
+        destino = self.d["destino"]
+        base = mg.assinatura(self.fichas[destino])
+        validar = AsyncMock(side_effect=["2", "3", "4", "4"])
+        versao = await svc.conferir_anexos(self.google, destino, validar, base)
+        self.assertEqual(versao, "4")
+        self.assertEqual(self.google.ler.await_count, 3)
+        self.google.lote.assert_not_awaited()
+
+    async def test_copyto_nao_aceita_mudanca_no_anexo(self):
+        destino = self.d["destino"]
+        grade = deepcopy(self.fichas[destino])
+        base = mg.assinatura(grade)
+        grade["Extra"] = mg.Aba(123, (5, 5), {}, {})
+        nova = deepcopy(grade)
+        por(nova, "Extra", "A1", stringValue="Mudou")
+        self.google.ler.side_effect = [grade, nova]
+        with self.assertRaisesRegex(Conflito, "anexos"):
+            await svc.conferir_anexos(self.google, destino, AsyncMock(side_effect=["2", "3"]), base)
+        self.google.lote.assert_not_awaited()
+
+    async def test_versao_avanca_durante_preparacao_sem_edicao(self):
+        self.google.destino.side_effect = ["1", "1"] + ["2"] * 12
+        self.google.sem_edicao = AsyncMock(return_value=True)
+        self.assertEqual((await self.rodar())["estado"], "conferida")
+        self.google.sem_edicao.assert_awaited_once_with(self.d["destino"], "2")
+        self.google.lote.assert_awaited_once()
+
+    async def test_mudanca_de_conteudo_apesar_de_horario_igual(self):
+        self.google.destino.side_effect = ["1", "1"] + ["2"] * 12
+        async def alterar(*_):
+            por(self.fichas[self.d["destino"]], mg.PRINCIPAL, "AO25", stringValue="Outra")
+            return True
+        self.google.sem_edicao = AsyncMock(side_effect=alterar)
+        with self.assertRaises(Conflito):
+            await self.rodar()
+        self.google.lote.assert_not_awaited()
+
     async def test_releitura_estavel_apos_gravacao(self):
         versoes = iter(["2", "3", "3"])
         self.google.destino.side_effect = lambda *_: next(versoes) if self.google.lote.await_count else "1"
