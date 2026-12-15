@@ -396,6 +396,27 @@ class Servico(IsolatedAsyncioTestCase):
         self.google.sem_edicao.assert_awaited_once_with(self.d["destino"], "2")
         self.google.lote.assert_awaited_once()
 
+    async def test_copyto_avanca_duas_vezes_sem_nova_escrita(self):
+        destino = self.d["destino"]
+        base = mg.assinatura(self.fichas[destino])
+        validar = AsyncMock(side_effect=["2", "3", "4", "4"])
+        versao = await svc.conferir_anexos(self.google, destino, validar, base)
+        self.assertEqual(versao, "4")
+        self.assertEqual(self.google.ler.await_count, 3)
+        self.google.lote.assert_not_awaited()
+
+    async def test_copyto_nao_aceita_mudanca_no_anexo(self):
+        destino = self.d["destino"]
+        grade = deepcopy(self.fichas[destino])
+        base = mg.assinatura(grade)
+        grade["Extra"] = mg.Aba(123, (5, 5), {}, {})
+        nova = deepcopy(grade)
+        por(nova, "Extra", "A1", stringValue="Mudou")
+        self.google.ler.side_effect = [grade, nova]
+        with self.assertRaisesRegex(Conflito, "anexos"):
+            await svc.conferir_anexos(self.google, destino, AsyncMock(side_effect=["2", "3"]), base)
+        self.google.lote.assert_not_awaited()
+
     async def test_versao_avanca_durante_preparacao_sem_edicao(self):
         self.google.destino.side_effect = ["1", "1"] + ["2"] * 12
         self.google.sem_edicao = AsyncMock(return_value=True)

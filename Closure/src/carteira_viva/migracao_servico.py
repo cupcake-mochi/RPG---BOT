@@ -194,6 +194,27 @@ async def ler_origem(google, arquivo, referencia, atual, assinatura=None):
     raise Conflito("A versão da ficha de origem ainda está mudando.")
 
 
+async def conferir_anexos(g, destino, validar, base):
+    """Espera o copyTo do retrato assentar no Drive. Só repete a leitura."""
+    atual = await validar()
+    assinatura = None
+    for _ in range(5):
+        com_anexos = await g.ler(destino)
+        originais = {n: s for n, s in com_anexos.items() if n in mg.FOTO["abas"]}
+        if await asyncio.to_thread(mg.assinatura, originais) != base:
+            raise Conflito("A ficha mudou durante a transferência das abas.")
+        conferida = await asyncio.to_thread(mg.assinatura, com_anexos)
+        if assinatura is not None and conferida != assinatura:
+            raise Conflito("Os anexos mudaram durante a transferência.")
+        assinatura = conferida
+        del com_anexos, originais
+        depois = await validar()
+        if atual == depois:
+            return depois
+        atual = depois
+    raise Conflito("A transferência das abas ainda está mudando.")
+
+
 async def migrar(servico, membro, personagem, confirmar=None, *, sessao):
     b = servico._banco
     fonte = await b("contexto_preencher", membro, personagem)
@@ -370,11 +391,7 @@ async def transferir(g, arquivo, referencia, origem, edicao, grupos, ref, d, ped
                 raise Conflito("A cópia ainda está sendo criada pelo Google.")
         await anexos(g, arquivo, destino, origem, plano, validar)
         if plano.proprias or plano.imagens:
-            atual = await validar()
-            com_anexos = await g.ler(destino)
-            originais = {n: s for n, s in com_anexos.items() if n in mg.FOTO["abas"]}
-            if await asyncio.to_thread(mg.assinatura, originais) != base:
-                raise Conflito("A ficha mudou durante a transferência das abas.")
+            atual = await conferir_anexos(g, destino, validar, base)
         plano.pedidos.append({"updateSpreadsheetProperties": {
             "properties": {"title": "Ciclo Maldito · " + str(
                 (origem[mg.PRINCIPAL].valor("AO25") or {}).get("stringValue", "Ficha"))[:100]},
