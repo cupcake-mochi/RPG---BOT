@@ -155,7 +155,12 @@ async def executar(app, p, token):
         p.finalizar("erro", "Não reconheci esta edição da ficha. Envie o link da sua cópia oficial.")
     except AcessoNegado:
         p.finalizar("erro", "Confira se a conta Google é dona da ficha e se você ainda está no servidor.")
-    except Conflito:
+    except Conflito as exc:
+        # Identifica a guarda que interrompeu a operação, sem registrar informações da ficha.
+        tb = exc.__traceback__
+        while tb.tb_next:
+            tb = tb.tb_next
+        log.warning("Conferência de cópia interrompida em %s:%d", tb.tb_frame.f_code.co_name, tb.tb_lineno)
         p.finalizar("erro", "A planilha mudou durante a conferência. Feche as edições e tente de novo.")
     except Exception as exc:
         log.warning("Atualização avulsa interrompida (%s)", type(exc).__name__)

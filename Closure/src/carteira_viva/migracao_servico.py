@@ -326,16 +326,17 @@ async def transferir(g, arquivo, referencia, origem, edicao, grupos, ref, d, ped
         if confirmar is not None or (atual != d["versao_destino"] and
                                      not await g.sem_edicao(destino, atual)):
             raise Conflito("A cópia mudou antes da atualização.")
-        for tentativa in range(2):
+        for tentativa in range(5):
             nova = await g.ler(destino)
             await asyncio.to_thread(mg.conferir_modelo, nova)
             depois = await validar()
             if depois == atual:
                 break
-            if tentativa or not await g.sem_edicao(destino, depois):
+            if tentativa == 4 or not await g.sem_edicao(destino, depois):
                 raise Conflito("A cópia mudou durante a leitura.")
             atual = depois
             del nova
+            await asyncio.sleep(1 + tentativa)
         inicio = {"estado": "preparando", "fonte": assinatura, "pedido": pedido}
         await guardar(None, inicio)
         if grupos:
@@ -346,8 +347,27 @@ async def transferir(g, arquivo, referencia, origem, edicao, grupos, ref, d, ped
         plano = await asyncio.to_thread(mg.planejar, origem, nova)
         if "_CORES" in origem and origem["_CORES"].valor("E1"):
             await g.copiar_cores(arquivo, destino, origem, plano)
-        if await validar() != atual:
-            raise Conflito("A cópia mudou durante a preparação.")
+        # A preparação da paleta pode demorar uma janela de cota do Sheets.
+        # O Drive avança a versão da cópia nesse intervalo, inclusive sem edição.
+        # Só aceitar o avanço se versão, horário original e assinatura completa
+        # coincidirem numa nova leitura. Nunca repetir uma operação de escrita.
+        depois = await validar()
+        if depois != atual:
+            if grupos or not await g.sem_edicao(destino, depois):
+                raise Conflito("A cópia mudou durante a preparação.")
+            for _ in range(TENTATIVAS_LEITURA):
+                relida = await g.ler(destino)
+                if await asyncio.to_thread(mg.assinatura, relida) != base:
+                    raise Conflito("A ficha diverge do modelo após a preparação.")
+                del relida
+                atual = await validar()
+                if atual == depois:
+                    break
+                if not await g.sem_edicao(destino, atual):
+                    raise Conflito("A cópia foi editada durante a preparação.")
+                depois = atual
+            else:
+                raise Conflito("A cópia ainda está sendo criada pelo Google.")
         await anexos(g, arquivo, destino, origem, plano, validar)
         if plano.proprias or plano.imagens:
             atual = await validar()
