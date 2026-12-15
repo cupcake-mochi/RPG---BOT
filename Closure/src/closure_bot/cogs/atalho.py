@@ -1,7 +1,7 @@
 """Comandos escritos no chat com "GC:" na frente, pra quem não quer usar a barra (pedido do Mizuki, 13/10/2026).
 
-Só entram aqui os comandos de resposta pública: ajuda, livro, ficha, clima, ping e status, e o pdf, que responde
-no canal e manda o arquivo por mensagem direta. `GC:ficha` leva o link
+Aqui entram os comandos de resposta pública e os que enviam o resultado por mensagem direta (pdf e atualizar).
+`GC:ficha` leva o link
 da planilha depois do comando ou o .xlsx anexo na mesma mensagem. Os que mostram ou mexem em dado da
 pessoa, e os de quem cuida do servidor, continuam só na barra, porque lá a resposta aparece só pra quem pediu;
 aqui o bot aponta o comando certo. Funciona em qualquer canal que o bot leia, como os comandos de barra.
@@ -15,6 +15,7 @@ import discord
 from discord.ext import commands
 
 from .clima import _com_arte
+from ..atualizar_ficha import atualizar
 from ..ficha_paginacao import enviar_relatorio
 from ..idiomas import preparar, tr
 from ..atalhos import OUTROS_NOMES, SO_NA_BARRA, destinos, limpo, resolver
@@ -40,6 +41,7 @@ class Atalho(commands.Cog):
 
     def __init__(self, bot: commands.Bot):
         self.bot = bot
+        self.atualizacoes: set[tuple[int, int]] = set()
 
     @commands.Cog.listener()
     async def on_message(self, mensagem: discord.Message) -> None:
@@ -87,6 +89,8 @@ class Atalho(commands.Cog):
                 resposta = await ficha.analisar_fonte(link=None if anexo else link, arquivo=anexo, servidor=mensagem.guild.id,
                                                       usuario=mensagem.author.id)
             await enviar_relatorio(resposta, responder)
+        elif nome == "atualizar":
+            await atualizar(mensagem, resto, self.bot.get_cog("ConectarFicha"), self.atualizacoes)
         elif nome == "pdf":
             pdf = self.bot.get_cog("FichaPDF")
             if pdf is None:

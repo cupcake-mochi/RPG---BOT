@@ -124,7 +124,8 @@ class Provedores:
             redirect_uri=self.cfg.origem + f"/oauth/{provedor}/retorno",
             timeout=15, follow_redirects=False, trust_env=False, transport=self.transporte)
 
-    def autorizar(self, provedor: str, estado: str, verificador: str, *, modelo: str | None = None) -> str:
+    def autorizar(self, provedor: str, estado: str, verificador: str, *, modelo: str | None = None,
+                  temporario: bool = False) -> str:
         if provedor not in AUTORIZAR:
             raise ErroProvedor()
         # create_authorization_url não realiza rede. Fecha-se o cliente no callback
@@ -135,7 +136,7 @@ class Provedores:
                               scope=DRIVE_FILE if google else "identify",
                               redirect_uri=self.cfg.origem + f"/oauth/{provedor}/retorno",
                               code_challenge_method="S256")
-        extras = {"access_type": "offline", "prompt": "consent select_account",
+        extras = {"access_type": "online" if temporario else "offline", "prompt": "consent select_account",
                   "include_granted_scopes": "false"} if google else {}
         if modelo is not None:
             if not google or not ARQUIVO.fullmatch(modelo):

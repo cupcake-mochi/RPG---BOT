@@ -5,7 +5,7 @@ from .idiomas import tr
 import re
 import unicodedata
 
-PUBLICOS = {"ajuda", "guia", "ficha", "pdf", "livro", "clima", "ping", "status"}
+PUBLICOS = {"ajuda", "guia", "ficha", "pdf", "atualizar", "livro", "clima", "ping", "status"}
 SO_NA_BARRA = {"meus_dados", "meus_pronomes", "meu_fato", "esquecer_fato", "apagar_meus_dados",
                "clima_canal", "clima_canal_desligar", "teste_webhook", "responder_nsfw", "nsfw_canal", "atalho", "idioma", "language", "lnt", "lore_nova_terra", "cargo_admin"}
 OUTROS_NOMES = {"guide": "guia", "sheet": "ficha", "character": "ficha", "analyze": "ficha", "analyse": "ficha", "book": "livro", "rules": "livro", "weather": "clima","help": "ajuda", "comandos": "ajuda", "tempo": "clima", "sistema": "livro", "fichapdf": "pdf", "ficha_pdf": "pdf",
@@ -23,6 +23,7 @@ def limpo(texto: str) -> str:
 def destinos() -> dict[str, str]:
     from .guias import ASSUNTOS
     return {"ajuda": "Ajuda", "ficha": "Analisar uma ficha", "pdf": "Ficha em PDF", "livro": "Abrir o livro", "clima": "Consultar clima",
+            "atualizar": "Atualizar uma ficha por mensagem direta",
             "ping": "Conferir conexão", "status": "Ver estado do bot", "guia": "Escolher um guia",
             "ajuda abreviacoes": "Abreviações",
             **{f"guia {tema}": f"Guia: {titulo}" for tema, (titulo, _) in ASSUNTOS.items()}}
@@ -73,6 +74,8 @@ def orientacao(personalizados: dict[str, str] | None = None) -> str:
         "GC:guia criar ensina a criação até EMITIR; GC:guia planilha explica abas/configurações; "
         "GC:guia ficha ou /ficha guia explica a análise; GC:guia mestre ou /ficha mestre orienta a revisão humana. "
         "GC:ficha LINK ou /ficha analisar confere a ficha sem IA; também aceita XLSX anexo. "
+        "GC:atualizar LINK cria uma cópia atualizada sem cadastrar personagem na carteira. "
+        "Confirme o Discord e a conta Google dona da ficha pelo link privado que o bot enviar. "
         "GC:pdf LINK ou /ficha_pdf transforma a ficha nova num PDF preenchível na cor da ficha (aceita o .xlsx ou um PDF antigo do bot pra atualizar); "
         "o PDF chega só pra quem pediu, e atualizar reescreve tudo pela planilha. "
         "Atalhos públicos: " + "; ".join(f"GC:{nome} = GC:{alvo}" for nome, alvo in CURTOS.items()) + ". "

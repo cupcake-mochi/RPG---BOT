@@ -131,6 +131,9 @@ async def api_galeria(request):
     if not all(isinstance(x,str) and x.isdigit() and len(x)<=22 for x in (s,u)):
         raise ErroCarteira('Contexto de servidor inválido.')
     # Operações e argumentos fechados; nunca publicar DadosAsync.chamar.
+    if acao == "atualizar" and pid is None:
+        from .atualizar_discord import pedir
+        return resposta_json(await pedir(request.app, s, u, d))
     globais={'listar':(g.listar,{'dono','depois'}),'cargo_revisor':(g.cargo_revisor,{'cargo','permitir'}),
              'modelos':(g.modelos,set()),'configurar_modelo':(g.configurar_modelo,{'escolha','revisao'}),
              'criar_por_modelo':(g.criar_por_modelo,{'modelo','parametros'}),
@@ -312,6 +315,9 @@ async def retorno(request):
     state = request.query["state"]
     if not 30 <= len(state) <= 100:
         raise ErroFluxo()
+    if state.startswith("gcup_"):
+        from .atualizar_discord import retorno as retorno_gc
+        return await retorno_gc(request, provider, state)
     if provider=='discord' and await request.app[DADOS].chamar('sessoes.tem_estado',state):
         from .web_carteira import retorno as retorno_carteira
         return await retorno_carteira(request,state)
@@ -487,6 +493,8 @@ def criar_app(cfg, *, provedores=None, agora=time.time, demonstracao=False, moto
     dados = DadosAsync(cfg, agora=agora)
     app[DADOS] = dados
     app[CRIACOES] = set()
+    from .atualizar_discord import instalar
+    instalar(app)
 
     async def ciclo(app):
         try:

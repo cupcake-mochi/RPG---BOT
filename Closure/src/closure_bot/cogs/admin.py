@@ -112,6 +112,7 @@ class Admin(commands.Cog):
         embed.add_field(name="» Sem a barra", inline=False,
                         value="`GC:guia criar` ensina a montar a ficha; `GC:guia planilha` explica abas e configurações.\n"
                               "`GC:guia ficha` explica a análise; `GC:guia` abre todos os assuntos.\n"
+                              "`GC:atualizar LINK` cria uma cópia atualizada. Confirme por mensagem direta, sem cadastrar personagem.\n"
                               "`GC:ajuda`, `GC:livro`, `GC:ficha` (com o link ou o .xlsx anexo), `GC:pdf` (a ficha em PDF, por mensagem direta), `GC:clima` (ou `GC:clima Quioto`), "
                               "`GC:ping` e `GC:status` fazem o mesmo, escritos no chat.\n"
                               "Escolha **Abreviações** no menu abaixo para ver só os atalhos.")
@@ -151,6 +152,7 @@ class Admin(commands.Cog):
         e.add_field(name="» Type commands in chat",inline=False,value=(
             "`GC:guide create` walks through character creation; `GC:guide spreadsheet` explains tabs and settings.\n"
             "`GC:guide sheet` explains analysis; `GC:guide gm` covers the GM review. `GC:guide` opens all topics.\n"
+            "`GC:atualizar LINK` creates an updated copy. Confirm by DM, without registering a character.\n"
             "`GC:help`, `GC:book`, `GC:sheet LINK` (or attach an Excel .xlsx file), `GC:weather CITY`, `GC:ping` and `GC:status` also work in chat.\n"
             "Choose **Abbreviations** below for short names. Native slash-menu names follow your Discord client's language; "
             "Portuguese commands and English prefix aliases remain accepted."))

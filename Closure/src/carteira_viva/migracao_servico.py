@@ -102,6 +102,44 @@ class Google:
             resultado.update(parte)
         return resultado
 
+    async def cores(self, arquivo, intervalo, altura, largura):
+        await self.antes()
+        campos = ("sheets(data(rowData(values(userEnteredFormat("
+                  "backgroundColorStyle,textFormat(foregroundColorStyle))))))")
+        url = SHEETS + arquivo + "?" + urlencode(dict(fields=campos, ranges=intervalo))
+        obj = await self.p._json(url, self.token.acesso, limite=16 * 1024 * 1024)
+        dados = obj["sheets"][0]["data"][0].get("rowData", [])
+        for i in range(altura):
+            linha = dados[i].get("values", []) if i < len(dados) else []
+            # Só as cores. Copiar o formato inteiro também levaria a validação antiga.
+            dados_linha = [v.get("userEnteredFormat", {}) for v in linha]
+            yield dados_linha + [{}] * (largura - len(dados_linha))
+
+    async def copiar_cores(self, fonte, destino, origem, plano):
+        paleta = origem.get("_CORES")
+        if not paleta or not (paleta.valor("E1") or {}).get("stringValue", "").startswith("cor: "):
+            return
+        for nome in ("Ciclo Maldito - Capa", "Guia da Ficha", mg.PRINCIPAL, mg.PESSOAL,
+                     "Ficha de Habilidades", mg.INV, "Ficha Amaldiçoada", "Missões e XP", "Configurações"):
+            aba = origem[nome]
+            altura, largura = aba.tamanho
+            passo = max(1, 35000 // largura)
+            for inicio in range(0, altura, passo):
+                fim = min(inicio + passo, altura)
+                intervalo = f"'{nome}'!A{inicio + 1}:{mg.endereco(fim - 1, largura - 1)}"
+                async def ler(arquivo):
+                    return [l async for l in self.cores(arquivo, intervalo, fim - inicio, largura)]
+                anterior = await ler(fonte)
+                atual = await ler(destino)
+                diferentes = [[a if a != b else None for a, b in zip(x, y)]
+                              for x, y in zip(anterior, atual)]
+                for pedido in mg.faixas_de_cor(aba.gid, diferentes):
+                    area = pedido["repeatCell"]["range"]
+                    area["startRowIndex"] += inicio
+                    area["endRowIndex"] += inicio
+                    plano.pedidos.append(pedido)
+                del anterior, atual, diferentes
+
     async def post(self, caminho, corpo):
         if len(json_bytes(corpo)) > 8 * 1024 * 1024:
             raise ErroProvedor("tamanho")
@@ -245,23 +283,40 @@ async def migrar(servico, membro, personagem, confirmar=None, *, sessao):
     if not destino or destino in (d["origem"], fonte.arquivo):
         raise Conflito("Destino inválido.")
 
-    assinatura = await asyncio.to_thread(mg.assinatura, origem)
-
-    async def validar():
-        nonlocal referencia
-        observada = await g.fonte(fonte.arquivo)
-        if observada != referencia:
-            if not referencia.mesma_modificacao(observada):
-                raise Conflito("A ficha de origem mudou.")
-            referencia, _ = await ler_origem(g, fonte.arquivo, referencia, observada, assinatura)
-            log.warning("Migração retomada após avanço da versão da origem sem edição.")
-        return await g.destino(ref, d)
-
     async def guardar(anterior, novo):
         m = await servico._membro(membro.servidor, membro.usuario)
         await b("registrar_migracao", m, fonte, ref, anterior, novo)
 
-    dados = dict(arquivo=destino, anterior=fonte.arquivo)
+    resultado = await transferir(g, fonte.arquivo, referencia, origem, edicao, grupos,
+                                 ref, d, pedido, guardar, confirmar=confirmar)
+    if confirmar is None or resultado["estado"] != "conferida":
+        return resultado
+    m = await servico._membro(membro.servidor, membro.usuario)
+    await sessao()
+    await b("trocar_arquivo", m, personagem, arquivo=destino, conexao=fonte.conexao,
+            contrato=VERSAO, revisao=fonte.revisao, pedido=ref.operacao)
+    return dict(estado="trocada", arquivo=destino, anterior=fonte.arquivo)
+
+
+async def transferir(g, arquivo, referencia, origem, edicao, grupos, ref, d, pedido, guardar,
+                     *, confirmar=None):
+    """Motor comum. Só o chamador da Carteira pode trocar um vínculo após a conferência."""
+    destino = d["destino"]
+    if not destino or destino in (d["origem"], arquivo):
+        raise Conflito("Destino inválido.")
+    assinatura = await asyncio.to_thread(mg.assinatura, origem)
+
+    async def validar():
+        nonlocal referencia
+        observada = await g.fonte(arquivo)
+        if observada != referencia:
+            if not referencia.mesma_modificacao(observada):
+                raise Conflito("A ficha de origem mudou.")
+            referencia, _ = await ler_origem(g, arquivo, referencia, observada, assinatura)
+            log.warning("Migração retomada após avanço da versão da origem sem edição.")
+        return await g.destino(ref, d)
+
+    dados = dict(arquivo=destino, anterior=arquivo)
     diario = d.get("migracao")
     atual = await validar()
     resposta_incerta = False
@@ -289,9 +344,11 @@ async def migrar(servico, membro, personagem, confirmar=None, *, sessao):
             nova = await g.ler(destino)
         base = await asyncio.to_thread(mg.assinatura, nova)
         plano = await asyncio.to_thread(mg.planejar, origem, nova)
+        if "_CORES" in origem and origem["_CORES"].valor("E1"):
+            await g.copiar_cores(arquivo, destino, origem, plano)
         if await validar() != atual:
             raise Conflito("A cópia mudou durante a preparação.")
-        await anexos(g, fonte.arquivo, destino, origem, plano, validar)
+        await anexos(g, arquivo, destino, origem, plano, validar)
         if plano.proprias or plano.imagens:
             atual = await validar()
             com_anexos = await g.ler(destino)
@@ -336,8 +393,4 @@ async def migrar(servico, membro, personagem, confirmar=None, *, sessao):
         alertas = [f"{nome}!{a}" for nome, s in lida.items() for a in s.alertas]
         return dict(estado="conferida", operacao=ref.operacao, acessos=list(referencia.acessos), alertas=alertas,
                     **dados, **diario["relatorio"])
-    m = await servico._membro(membro.servidor, membro.usuario)
-    await sessao()
-    await b("trocar_arquivo", m, personagem, arquivo=destino, conexao=fonte.conexao,
-            contrato=VERSAO, revisao=fonte.revisao, pedido=ref.operacao)
-    return dict(estado="trocada", **dados)
+    return dict(estado="conferida", **dados)
