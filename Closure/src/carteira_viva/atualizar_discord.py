@@ -101,6 +101,12 @@ async def copiar(svc, p, token, conferir):
     if edicao == mg.ATUAL:
         return {"estado": "atual"}
     grupos = mg.quartetos(origem[mg.INV])
+    # Uma cópia recém-criada pode ter modifiedTime posterior à criação.
+    # O padrão de comparação vem do próprio modelo, nunca da candidata.
+    oficial = await g.ler(MODELO)
+    await asyncio.to_thread(mg.conferir_modelo, oficial)
+    assinatura_modelo = await asyncio.to_thread(mg.assinatura, oficial)
+    del oficial
     ref = ReferenciaCopia(p.servidor, p.usuario, secrets.token_hex(32), "")
     await g.antes()
     try:
@@ -123,7 +129,7 @@ async def copiar(svc, p, token, conferir):
         d["migracao"] = novo
 
     return await transferir(g, p.arquivo, fonte, origem, edicao, grupos, ref, d,
-                            p.protocolo, guardar)
+                            p.protocolo, guardar, assinatura_modelo=assinatura_modelo)
 
 
 async def executar(app, p, token):

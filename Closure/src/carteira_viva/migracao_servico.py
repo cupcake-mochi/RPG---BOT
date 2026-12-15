@@ -320,7 +320,7 @@ async def migrar(servico, membro, personagem, confirmar=None, *, sessao):
 
 
 async def transferir(g, arquivo, referencia, origem, edicao, grupos, ref, d, pedido, guardar,
-                     *, confirmar=None):
+                     *, confirmar=None, assinatura_modelo=None):
     """Motor comum. Só o chamador da Carteira pode trocar um vínculo após a conferência."""
     destino = d["destino"]
     if not destino or destino in (d["origem"], arquivo):
@@ -342,18 +342,20 @@ async def transferir(g, arquivo, referencia, origem, edicao, grupos, ref, d, ped
     atual = await validar()
     resposta_incerta = False
     if diario is None:
-        # Drive pode avançar a versão ao finalizar files.copy. Só retomar antes
-        # do diário, com horário original, modelo vazio e versão estável na leitura.
-        if confirmar is not None or (atual != d["versao_destino"] and
+        # No pedido avulso a prova de equivalência é a assinatura do próprio
+        # modelo, incluindo notas e mesclas. A Carteira usa seu diário persistente.
+        if confirmar is not None or (assinatura_modelo is None and atual != d["versao_destino"] and
                                      not await g.sem_edicao(destino, atual)):
             raise Conflito("A cópia mudou antes da atualização.")
         for tentativa in range(5):
             nova = await g.ler(destino)
             await asyncio.to_thread(mg.conferir_modelo, nova)
+            if assinatura_modelo is not None and await asyncio.to_thread(mg.assinatura, nova) != assinatura_modelo:
+                raise Conflito("A cópia diverge da planilha oficial.")
             depois = await validar()
             if depois == atual:
                 break
-            if tentativa == 4 or not await g.sem_edicao(destino, depois):
+            if tentativa == 4 or (assinatura_modelo is None and not await g.sem_edicao(destino, depois)):
                 raise Conflito("A cópia mudou durante a leitura.")
             atual = depois
             del nova
@@ -370,11 +372,10 @@ async def transferir(g, arquivo, referencia, origem, edicao, grupos, ref, d, ped
             await g.copiar_cores(arquivo, destino, origem, plano)
         # A preparação da paleta pode demorar uma janela de cota do Sheets.
         # O Drive avança a versão da cópia nesse intervalo, inclusive sem edição.
-        # Só aceitar o avanço se versão, horário original e assinatura completa
-        # coincidirem numa nova leitura. Nunca repetir uma operação de escrita.
+        # Conferir a assinatura completa em uma leitura estável. Nunca repetir a escrita.
         depois = await validar()
         if depois != atual:
-            if grupos or not await g.sem_edicao(destino, depois):
+            if assinatura_modelo is None and (grupos or not await g.sem_edicao(destino, depois)):
                 raise Conflito("A cópia mudou durante a preparação.")
             for _ in range(TENTATIVAS_LEITURA):
                 relida = await g.ler(destino)
@@ -384,7 +385,7 @@ async def transferir(g, arquivo, referencia, origem, edicao, grupos, ref, d, ped
                 atual = await validar()
                 if atual == depois:
                     break
-                if not await g.sem_edicao(destino, atual):
+                if assinatura_modelo is None and not await g.sem_edicao(destino, atual):
                     raise Conflito("A cópia foi editada durante a preparação.")
                 depois = atual
             else:

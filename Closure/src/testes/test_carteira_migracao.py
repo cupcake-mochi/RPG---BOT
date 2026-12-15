@@ -396,6 +396,24 @@ class Servico(IsolatedAsyncioTestCase):
         self.google.sem_edicao.assert_awaited_once_with(self.d["destino"], "2")
         self.google.lote.assert_awaited_once()
 
+    async def test_arquivo_recente_exige_assinatura_integral_do_modelo(self):
+        destino = self.d["destino"]
+        origem = self.fichas[self.fonte.arquivo]
+        oficial = mg.assinatura(self.fichas[destino])
+        async def copiar():
+            return await svc.transferir(self.google, self.fonte.arquivo, self.google.fonte.return_value,
+                origem, mg.edicao(origem), [], self.ref, self.d, "pedido", AsyncMock(),
+                assinatura_modelo=oficial)
+        aba = self.fichas[destino][mg.PRINCIPAL]
+        aba.celulas["AF11"]["note"] = "Minha nota"
+        with self.assertRaisesRegex(Conflito, "diverge"):
+            await copiar()
+        self.google.lote.assert_not_awaited()
+        del aba.celulas["AF11"]["note"]
+        self.google.destino.side_effect = ["1", "2", "2", "3"] + ["3"] * 12
+        self.assertEqual((await copiar())["estado"], "conferida")
+        self.google.lote.assert_awaited_once()
+
     async def test_copyto_avanca_duas_vezes_sem_nova_escrita(self):
         destino = self.d["destino"]
         base = mg.assinatura(self.fichas[destino])
