@@ -18,7 +18,7 @@ SHEETS = "https://sheets.googleapis.com/v4/spreadsheets/"
 CAMPOS = ("sheets(properties(sheetId,title,gridProperties(rowCount,columnCount)),merges,"
           "data(startRow,startColumn,rowData(values(userEnteredValue,effectiveValue(errorValue),"
           "dataValidation(condition),note,textFormatRuns,"
-          "userEnteredFormat(textFormat(bold,italic))))))")
+          "userEnteredFormat(textFormat(bold,italic),numberFormat)))))")
 log = logging.getLogger(__name__)
 TENTATIVAS_LEITURA = 3
 
