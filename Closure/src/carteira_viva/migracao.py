@@ -21,7 +21,8 @@ COM_DESTAQUES = "13/12 + destaques"
 COM_TREINOS_CAMINHO = "13/12 + treinos do Caminho"
 COM_CADASTROS = "14/12 + cadastros"
 COM_REQUISITOS = "14/12 + requisitos"
-ATUAL = "14/12 + herança de origens"
+COM_HERANCA = "14/12 + herança de origens"
+ATUAL = "19/12 + reinício de progressão"
 EXPANDIDA = "04/12 + quartetos antigos"
 INV = "Fichas de Invocações"
 PRINCIPAL = "Ficha Principal"
@@ -45,7 +46,7 @@ ASSINATURAS += [(PRINCIPAL, "AF26"), (PRINCIPAL, "BO8"), (PRINCIPAL, "BQ29"),
 ASSINATURAS += [("Configurações", "C14"), ("Configurações", "I13")]
 ASSINATURAS.append((LISTAS, "V19"))
 HISTORICO = ("anteriores_recentes", "antes_dos_extras", "antes_do_evocador", "antes_da_revisao", "antes_dos_ajustes", "antes_do_caminho")
-HISTORICO += ("antes_dos_cadastros", "antes_dos_requisitos", "antes_da_heranca")
+HISTORICO += ("antes_dos_cadastros", "antes_dos_requisitos", "antes_da_heranca", "antes_do_reinicio")
 FOTO = json.loads(Path(__file__).with_name("edicoes_ficha.json").read_text(encoding="utf-8"))
 
 
@@ -148,7 +149,7 @@ def conferir_historico(ficha, versao):
         if nome != AJUSTES and (aba.gid == ref["id"] or nome.casefold() == AJUSTES.casefold()):
             raise Incompativel(nome)
     historico = ficha.get(AJUSTES)
-    if versao not in (COM_AJUSTES, COM_DESTAQUES, COM_TREINOS_CAMINHO, COM_CADASTROS, COM_REQUISITOS, ATUAL):
+    if versao not in (COM_AJUSTES, COM_DESTAQUES, COM_TREINOS_CAMINHO, COM_CADASTROS, COM_REQUISITOS, COM_HERANCA, ATUAL):
         # Nas edições de 18 abas este nome pode ser uma criação particular.
         if historico is not None:
             raise Incompativel(AJUSTES)
@@ -178,6 +179,10 @@ def edicao(ficha):
     assinaturas = [resumo(ficha[n].valor(a)) for n, a in ASSINATURAS]
     for versao, esperadas in FOTO["edicoes"].items():
         if esperadas == assinaturas:
+            # O reinício altera apenas a progressão de XP. Preservar a
+            # identificação das edições anteriores à tabela da campanha.
+            if versao == COM_HERANCA and resumo(ficha["Missões e XP"].valor("F5")) == FOTO.get("progresso_com_reinicio"):
+                versao = ATUAL
             conferir_historico(ficha, versao)
             # Uma edição no primeiro quarteto não atualiza as cópias já expandidas.
             if versao == ATUAL and any(
