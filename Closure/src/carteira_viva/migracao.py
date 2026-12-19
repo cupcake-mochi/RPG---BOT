@@ -22,7 +22,8 @@ COM_TREINOS_CAMINHO = "13/12 + treinos do Caminho"
 COM_CADASTROS = "14/12 + cadastros"
 COM_REQUISITOS = "14/12 + requisitos"
 COM_HERANCA = "14/12 + herança de origens"
-ATUAL = "19/12 + reinício de progressão"
+COM_REINICIO = "19/12 + reinício de progressão"
+ATUAL = "19/12 + treino por categoria"
 EXPANDIDA = "04/12 + quartetos antigos"
 INV = "Fichas de Invocações"
 PRINCIPAL = "Ficha Principal"
@@ -48,7 +49,8 @@ ASSINATURAS += [(PRINCIPAL, "AF26"), (PRINCIPAL, "BO8"), (PRINCIPAL, "BQ29"),
 ASSINATURAS += [("Configurações", "C14"), ("Configurações", "I13")]
 ASSINATURAS.append((LISTAS, "V19"))
 HISTORICO = ("anteriores_recentes", "antes_dos_extras", "antes_do_evocador", "antes_da_revisao", "antes_dos_ajustes", "antes_do_caminho")
-HISTORICO += ("antes_dos_cadastros", "antes_dos_requisitos", "antes_da_heranca", "antes_do_reinicio")
+HISTORICO += ("antes_dos_cadastros", "antes_dos_requisitos", "antes_da_heranca", "antes_do_reinicio",
+              "antes_do_treino_por_categoria")
 FOTO = json.loads(Path(__file__).with_name("edicoes_ficha.json").read_text(encoding="utf-8"))
 
 
@@ -161,7 +163,8 @@ def conferir_historico(ficha, versao):
         if nome != AJUSTES and (aba.gid == ref["id"] or nome.casefold() == AJUSTES.casefold()):
             raise Incompativel(nome)
     historico = ficha.get(AJUSTES)
-    if versao not in (COM_AJUSTES, COM_DESTAQUES, COM_TREINOS_CAMINHO, COM_CADASTROS, COM_REQUISITOS, COM_HERANCA, ATUAL):
+    if versao not in (COM_AJUSTES, COM_DESTAQUES, COM_TREINOS_CAMINHO, COM_CADASTROS, COM_REQUISITOS,
+                      COM_HERANCA, COM_REINICIO, ATUAL):
         # Nas edições de 18 abas este nome pode ser uma criação particular.
         if historico is not None:
             raise Incompativel(AJUSTES)
@@ -194,7 +197,9 @@ def edicao(ficha):
             # O reinício altera apenas a progressão de XP. Preservar a
             # identificação das edições anteriores à tabela da campanha.
             if versao == COM_HERANCA and resumo(ficha["Missões e XP"].valor("F5")) == FOTO.get("progresso_com_reinicio"):
-                versao = ATUAL
+                versao = COM_REINICIO
+                if resumo(ficha["Guia da Ficha"].valor("F25")) == FOTO.get("guia_treino_por_categoria"):
+                    versao = ATUAL
             conferir_historico(ficha, versao)
             # Uma edição no primeiro quarteto não atualiza as cópias já expandidas.
             if versao == ATUAL and any(
@@ -318,44 +323,60 @@ def treinos_do_caminho(destino, plano):
         return (destino[aba].valor(a) or {}).get("stringValue", "").strip().casefold()
 
     caminho = texto(PRINCIPAL, "C6")
-    if not caminho:
-        return
     config = "Configurações"
     linha = next((i for i in range(11, 17) if texto(LISTAS, f"S{i}") == caminho), None)
-    if linha:
+    fixas, modo = set(), ""
+    if caminho and linha:
         fixas = {texto(LISTAS, f"{c}{linha}") for c in "TU"}
         modo = texto(LISTAS, f"V{linha}")
-    elif caminho == texto(config, "C537"):
+    elif caminho and caminho == texto(config, "C537"):
         fixas = {texto(config, "F544"), texto(config, "F545")}
         modo = texto(config, "F547")
-    else:
-        return
 
-    def marcar(nome, caixa, fonte):
+    def gravar(nome, caixa, valor):
         aba = destino[nome]
-        if aba.valor(caixa) not in (None, {"boolValue": False}):
-            return
-        valor = {"formulaValue": f"='{LISTAS}'!{fonte}"}
         aba.celulas.setdefault(caixa, {})["userEnteredValue"] = valor
         plano.pedidos.append({"updateCells": {
             "range": faixa(aba.gid, *posicao(caixa)), "fields": "userEnteredValue",
             "rows": [{"values": [{"userEnteredValue": valor}]}]}})
         plano.contagem[nome] += 1
 
+    def marcar(nome, caixa, formula):
+        if destino[nome].valor(caixa) in (None, {"boolValue": False}):
+            gravar(nome, caixa, {"formulaValue": formula})
+
     for i in range(10, 33):
         nome = texto(PRINCIPAL, f"C{i}")
         if nome and nome in fixas:
-            marcar(PRINCIPAL, f"M{i}", f"S{i+10}")
+            marcar(PRINCIPAL, f"M{i}", f"='{LISTAS}'!S{i+10}")
     categorias = {"arma de fogo", "balestra"} if modo == "fogo e balestra" else set()
     if modo == "categorias selecionadas":
         categorias = {texto(config, f"F{i}") for i in range(548, 561)}
-    caixas = ("AA38", "AA47", "AE38", "AE46", "AI38", "AI44", "AI48",
-              "AM38", "AM44", "AM48", "AR38", "AR44", "AR48")
-    for i, caixa in enumerate(caixas, 20):
+    grupos = (("AA38", 46), ("AA47", 50), ("AE38", 45), ("AE46", 50),
+              ("AI38", 43), ("AI44", 47), ("AI48", 50),
+              ("AM38", 43), ("AM44", 47), ("AM48", 50),
+              ("AR38", 43), ("AR44", 47), ("AR48", 50))
+    pessoal = destino[PESSOAL]
+    for i, (caixa, ultima) in enumerate(grupos, 20):
         linha, coluna = posicao(caixa)
         nome = texto(PESSOAL, endereco(linha, coluna + 1))
-        if modo == "todas" or (nome and nome in categorias):
-            marcar(PESSOAL, caixa, f"V{i}")
+        fixa = modo == "todas" or (nome and nome in categorias)
+        auto = f"='{LISTAS}'!V{i}"
+        if fixa:
+            marcar(PESSOAL, caixa, auto)
+        valor = pessoal.valor(caixa) or {}
+        if "formulaValue" in valor and valor["formulaValue"] != auto:
+            # A cópia calculará fórmulas próprias; o migrador não tenta avaliá-las.
+            continue
+        ativa = valor.get("boolValue") is True or (valor.get("formulaValue") == auto and fixa)
+        letras = caixa.rstrip("0123456789")
+        formula = f"=${letras}${linha + 1}"
+        for r in range(linha + 2, ultima + 1):
+            arma = f"{letras}{r}"
+            if ativa:
+                marcar(PESSOAL, arma, formula)
+            elif pessoal.valor(arma) == {"formulaValue": formula}:
+                gravar(PESSOAL, arma, {"boolValue": False})
 
 
 def planejar(origem, destino):

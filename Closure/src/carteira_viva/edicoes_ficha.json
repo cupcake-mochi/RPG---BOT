@@ -14,7 +14,7 @@
         60,
         18
       ],
-      "valores": "4da64b8a9ab41812d6600fdcd03c7436f043346a14950dd1b6dbd4d88e6f515f"
+      "valores": "e8fc207273f1ecd475e69beb0e3d79bbebcf306fa38163f5a0e37d502b6c2923"
     },
     "Ficha Principal": {
       "id": 811202,
@@ -2631,5 +2631,12 @@
       "Q31": "eade0905e7aa715af8f3a18a9d95306742b6ad86f3bf3000916d8f86a790d33b"
     }
   },
-  "progresso_com_reinicio": "b551296d66bb813736a9fdd56e302f42742af488413274ab705fcbe8529f08ae"
+  "progresso_com_reinicio": "b551296d66bb813736a9fdd56e302f42742af488413274ab705fcbe8529f08ae",
+  "antes_do_treino_por_categoria": {
+    "Guia da Ficha": {
+      "F25": "55a412df29a164f5f7b0e1ae1d9bce03eab37edd853f7bc70fbbf980b8f09df6",
+      "F33": "9dc9806bd3a62d0de6a915451caebcd1b83374d29f890fa04b2ffb17cd3c2961"
+    }
+  },
+  "guia_treino_por_categoria": "72a5522e2f74e9c6e1b0fe116dab140cc3f5da85aefd172f3cbaf8e96a2505e3"
 }
