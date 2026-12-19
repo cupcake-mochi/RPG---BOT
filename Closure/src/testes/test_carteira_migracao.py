@@ -179,8 +179,43 @@ class Plano(TestCase):
         self.assertEqual(p.imagens, {mg.PRINCIPAL: ["AJ9"]})
         self.assertEqual(p.proprias, ["Laços"])
         for nome, a in [(mg.PRINCIPAL, "AO25"), (mg.PRINCIPAL, "AQ33"), (mg.PESSOAL, "AH15"),
-                        (mg.LISTAS, "IZ2"), ("Missões e XP", "S5"), ("Missões e XP", "S527")]:
+                        (mg.LISTAS, "IZ2"), ("Missões e XP", "S5")]:
             self.assertEqual(n[nome].celulas[a], v[nome].celulas[a])
+        self.assertEqual(n[mg.MISSOES].celulas["S527"], {
+            "userEnteredValue": {"numberValue": 46361}, "numberFormat": mg.FORMATO_DATA_MISSAO,
+        })
+
+    def test_formato_da_data_das_missoes_e_conferido_apos_migrar(self):
+        v, n = self.velha, self.modelo
+        nome = mg.MISSOES
+        gid = n[nome].gid
+        data_hora = {"type": "DATE_TIME", "pattern": "dd/mm/yyyy hh:mm"}
+        bruto = {"userEnteredValue": {"numberValue": 46375.5},
+                 "userEnteredFormat": {"numberFormat": data_hora, "backgroundColorStyle": {"themeColor": "ACCENT1"}}}
+        linhas = mg.abas({"sheets": [{"properties": {"sheetId": gid, "title": nome,
+            "gridProperties": {"rowCount": 530, "columnCount": 19}}, "data": [
+                {"startRow": 4, "startColumn": 18, "rowData": [{"values": [bruto]}]},
+                {"startRow": 8, "startColumn": 17, "rowData": [{"values": [bruto, bruto]}]},
+                {"startRow": 33, "startColumn": 18, "rowData": [{"values": [bruto]}]},
+            ]}]})[nome]
+        assert "numberFormat" in linhas.celulas["S9"]
+        for a in ("S5", "R9", "S34"):
+            self.assertNotIn("numberFormat", linhas.celulas[a])
+        v[nome].celulas.update(linhas.celulas)
+        lote = mg.planejar(v, n)
+        pedidos_data = [p["updateCells"] for p in lote.pedidos
+                        if p["updateCells"]["range"] == mg.faixa(gid, 8, 18)]
+        self.assertEqual(len(pedidos_data), 1)
+        self.assertEqual(set(pedidos_data[0]["fields"].split(",")),
+                         {"userEnteredValue", "userEnteredFormat.numberFormat"})
+        self.assertEqual(pedidos_data[0]["rows"][0]["values"][0], {
+            "userEnteredValue": {"numberValue": 46375.5},
+            "userEnteredFormat": {"numberFormat": data_hora},
+        })
+        assinatura = mg.assinatura(n)
+        self.assertEqual(n[nome].celulas["S9"], linhas.celulas["S9"])
+        n[nome].celulas["S9"].pop("numberFormat")
+        self.assertNotEqual(mg.assinatura(n), assinatura)
 
     def test_dimensoes_mesclas_e_modelo_alterados(self):
         mg.conferir_modelo(self.modelo)

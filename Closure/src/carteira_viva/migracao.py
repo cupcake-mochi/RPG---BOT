@@ -29,6 +29,8 @@ PRINCIPAL = "Ficha Principal"
 PESSOAL = "Ficha Pessoal"
 LISTAS = "Listas de Configurações"
 AJUSTES = "Histórico de ajustes"
+MISSOES = "Missões e XP"
+FORMATO_DATA_MISSAO = {"type": "DATE", "pattern": "dd/mm/yyyy"}
 PORTE = ("Acervo pessoal", "CZ41")
 ASSINATURAS = [(PRINCIPAL, "AF11"), (PRINCIPAL, "BM10"), (LISTAS, "S2"),
                ("Listas da Ficha Amaldiçoada", "AK22"), PORTE, (PRINCIPAL, "C34")]
@@ -75,13 +77,23 @@ def faixa(gid, linha, coluna, altura=1, largura=1):
                 startColumnIndex=coluna, endColumnIndex=coluna + largura)
 
 
-def dados(c):
+def linha_de_missao(linha):
+    """Índice zero-based das 500 missões, excluindo o título de cada bloco."""
+    return 8 <= linha <= 526 and (linha - 8) % 26 < 25
+
+
+def dados(c, *, data_missao=False):
     # {} em userEnteredValue significa imagem. Não confundir com célula vazia.
     d = {k: c[k] for k in ("userEnteredValue", "note", "textFormatRuns") if k in c}
-    formato = c.get("userEnteredFormat", {}).get("textFormat", {})
+    estilo = c.get("userEnteredFormat", {})
+    formato = estilo.get("textFormat", {})
     for chave in ("bold", "italic"):
         if formato.get(chave):
             d[chave] = True
+    if data_missao and "numberValue" in d.get("userEnteredValue", {}):
+        numero = estilo.get("numberFormat", {})
+        if numero.get("type") in {"DATE", "DATE_TIME"}:
+            d["numberFormat"] = numero
     return d
 
 
@@ -114,7 +126,7 @@ def abas(resposta):
         for bloco in s.get("data", []):
             for i, linha in enumerate(bloco.get("rowData", []), bloco.get("startRow", 0)):
                 for j, c in enumerate(linha.get("values", []), bloco.get("startColumn", 0)):
-                    d = dados(c)
+                    d = dados(c, data_missao=p["title"] == MISSOES and j == 18 and linha_de_missao(i))
                     if d:
                         celulas[endereco(i, j)] = d
                     if c.get("effectiveValue", {}).get("errorValue") or fora_do_menu(c):
@@ -378,9 +390,13 @@ def planejar(origem, destino):
                     nova.celulas.pop(a, None)
                 plano.contagem[nome] += 1
                 continue
-            if src == dst:
-                continue
             v, padrao = src.get("userEnteredValue"), dst.get("userEnteredValue")
+            formato_data = None
+            if nome == MISSOES and re.fullmatch(r"S[0-9]+", a) and "numberValue" in (v or {}):
+                if linha_de_missao(int(a[1:]) - 1):
+                    formato_data = src.get("numberFormat", FORMATO_DATA_MISSAO)
+            if src == dst and (formato_data is None or dst.get("numberFormat") == formato_data):
+                continue
             edita = nome in abertas or (nome, a) == (LISTAS, "IZ2") or (nome == AJUSTES and linha_de_ajuste(a))
             if (nome, a) == ("_CORES", "E1") and (v or {}).get("stringValue", "").startswith("cor: "):
                 edita = True
@@ -406,6 +422,10 @@ def planejar(origem, destino):
                 nova.celulas[a] = dict(src)
             else:
                 campos, celula, esperado = [], {}, dict(dst)
+                if not proteger and formato_data is not None and formato_data != dst.get("numberFormat"):
+                    campos.append("userEnteredFormat.numberFormat")
+                    celula.setdefault("userEnteredFormat", {})["numberFormat"] = formato_data
+                    esperado["numberFormat"] = formato_data
                 for k in ("userEnteredValue", "textFormatRuns", "note", "bold", "italic"):
                     if k == "note" and a in FOTO["notas_anteriores"].get(nome, {}):
                         nota = src.get(k, "")
