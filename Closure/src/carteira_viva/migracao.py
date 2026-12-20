@@ -37,6 +37,9 @@ FONTE_VISUAL = ("fontFamily", "fontSize", "underline", "strikethrough")
 FORMATO_VISUAL = ("horizontalAlignment", "verticalAlignment", "wrapStrategy",
                   "padding", "textDirection", "textRotation")
 ARTES_EXTERNAS = "importFunctionsExternalUrlAccessAllowed"
+# Linhas 91–93 e 99–101 da seção de talentos. Uma atualização não deve
+# encolher estas caixas até a altura anterior ao ajuste de legibilidade.
+LINHAS_MECANICA_TALENTOS = frozenset((90, 91, 92, 98, 99, 100))
 FORMATO_DATA_MISSAO = {"type": "DATE", "pattern": "dd/mm/yyyy"}
 PORTE = ("Acervo pessoal", "CZ41")
 ASSINATURAS = [(PRINCIPAL, "AF11"), (PRINCIPAL, "BM10"), (LISTAS, "S2"),
@@ -364,9 +367,11 @@ def faixas_de_cor(gid, linhas):
     return pedidos
 
 
-def copiar_medidas(gid, dimensao, anteriores, atuais):
+def copiar_medidas(gid, dimensao, anteriores, atuais, *, manter_minimo=()):
     blocos = []
     for indice, tamanho in sorted(anteriores.items()):
+        if indice in manter_minimo:
+            tamanho = max(tamanho, atuais.get(indice, 0))
         if atuais.get(indice) == tamanho:
             continue
         atuais[indice] = tamanho
@@ -387,7 +392,9 @@ def copiar_aparencia(origem, destino, plano):
         if nome not in origem or nome not in destino:
             continue
         antes, depois = origem[nome], destino[nome]
-        plano.pedidos.extend(copiar_medidas(depois.gid, "ROWS", antes.alturas, depois.alturas))
+        minimo = LINHAS_MECANICA_TALENTOS if nome == "Ficha Amaldiçoada" else ()
+        plano.pedidos.extend(copiar_medidas(depois.gid, "ROWS", antes.alturas, depois.alturas,
+                                           manter_minimo=minimo))
         plano.pedidos.extend(copiar_medidas(depois.gid, "COLUMNS", antes.larguras, depois.larguras))
         if antes.oculta != depois.oculta:
             depois.oculta = antes.oculta

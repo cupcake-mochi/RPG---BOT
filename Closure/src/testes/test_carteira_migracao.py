@@ -272,6 +272,14 @@ class Plano(TestCase):
             "properties": {mg.ARTES_EXTERNAS: True}, "fields": mg.ARTES_EXTERNAS}}, plano.pedidos)
         self.assertNotEqual(mg.assinatura_visual(nova), visual_antes)
 
+    def test_atualizacao_nao_encolhe_as_caixas_de_mecanica_do_modelo(self):
+        nome = "Ficha Amaldiçoada"
+        self.velha[nome].alturas = {89: 17, 90: 20, 91: 20, 92: 40, 98: 20, 99: 20, 100: 20}
+        self.modelo[nome].alturas = {89: 20, 90: 34, 91: 34, 92: 34, 98: 34, 99: 34, 100: 34}
+        mg.planejar(self.velha, self.modelo)
+        self.assertEqual(self.modelo[nome].alturas,
+                         {89: 17, 90: 34, 91: 34, 92: 40, 98: 34, 99: 34, 100: 34})
+
     def test_preserva_oito_pv_se_invocacao_tem_nome(self):
         for ficha in (self.velha, self.modelo):
             del ficha[mg.INV].celulas["X645"]
