@@ -280,6 +280,16 @@ class Plano(TestCase):
         self.assertEqual(self.modelo[nome].alturas,
                          {89: 17, 90: 34, 91: 34, 92: 40, 98: 34, 99: 34, 100: 34})
 
+    def test_atualizacao_preserva_as_alturas_minimas_dos_feiticos_e_aptidoes(self):
+        nome = "Ficha Amaldiçoada"
+        # Descrição do primeiro feitiço, requisito e anotação de aptidão e último aviso.
+        antigas = {135: 20, 142: 22, 158: 100, 398: 20, 400: 12}
+        modelo = {135: 46, 142: 49, 158: 88, 398: 93, 400: 20}
+        self.velha[nome].alturas = antigas.copy()
+        self.modelo[nome].alturas = modelo.copy()
+        mg.planejar(self.velha, self.modelo)
+        self.assertEqual(self.modelo[nome].alturas, {**modelo, 158: 100, 400: 12})
+
     def test_preserva_oito_pv_se_invocacao_tem_nome(self):
         for ficha in (self.velha, self.modelo):
             del ficha[mg.INV].celulas["X645"]

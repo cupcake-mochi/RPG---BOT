@@ -37,9 +37,24 @@ FONTE_VISUAL = ("fontFamily", "fontSize", "underline", "strikethrough")
 FORMATO_VISUAL = ("horizontalAlignment", "verticalAlignment", "wrapStrategy",
                   "padding", "textDirection", "textRotation")
 ARTES_EXTERNAS = "importFunctionsExternalUrlAccessAllowed"
-# Linhas 91–93 e 99–101 da seção de talentos. Uma atualização não deve
-# encolher estas caixas até a altura anterior ao ajuste de legibilidade.
-LINHAS_MECANICA_TALENTOS = frozenset((90, 91, 92, 98, 99, 100))
+# As caixas ampliadas usam as alturas atuais do modelo como mínimo na migração.
+# Os números abaixo são linhas da guia, com início e fim inclusivos.
+FAIXAS_TEXTO_TECNICA = (
+    (14, 19), (22, 26), (30, 30), (32, 34), (37, 40),
+    (47, 47), (49, 54), (66, 66), (72, 76), (82, 83),
+    (91, 95), (99, 104), (109, 114), (117, 121), (125, 129),
+)
+LINHAS_NOME_FEITICOS = (134, 156, 178, 200, 224, 246, 268, 290, 314, 336, 358, 380)
+LINHAS_NOME_APTIDOES = (142, 162, 225, 245)
+LINHAS_MINIMAS_TECNICA = frozenset(
+    linha
+    for inicio, fim in (
+        *FAIXAS_TEXTO_TECNICA,
+        *(faixa for n in LINHAS_NOME_FEITICOS for faixa in ((n, n), (n + 2, n + 7), (n + 18, n + 19))),
+        *(faixa for n in LINHAS_NOME_APTIDOES for faixa in ((n + 1, n + 2), (n + 17, n + 18))),
+    )
+    for linha in range(inicio - 1, fim)
+)
 FORMATO_DATA_MISSAO = {"type": "DATE", "pattern": "dd/mm/yyyy"}
 PORTE = ("Acervo pessoal", "CZ41")
 ASSINATURAS = [(PRINCIPAL, "AF11"), (PRINCIPAL, "BM10"), (LISTAS, "S2"),
@@ -392,7 +407,7 @@ def copiar_aparencia(origem, destino, plano):
         if nome not in origem or nome not in destino:
             continue
         antes, depois = origem[nome], destino[nome]
-        minimo = LINHAS_MECANICA_TALENTOS if nome == "Ficha Amaldiçoada" else ()
+        minimo = LINHAS_MINIMAS_TECNICA if nome == "Ficha Amaldiçoada" else ()
         plano.pedidos.extend(copiar_medidas(depois.gid, "ROWS", antes.alturas, depois.alturas,
                                            manter_minimo=minimo))
         plano.pedidos.extend(copiar_medidas(depois.gid, "COLUMNS", antes.larguras, depois.larguras))
