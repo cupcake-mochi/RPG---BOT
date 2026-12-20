@@ -31,6 +31,12 @@ PESSOAL = "Ficha Pessoal"
 LISTAS = "Listas de Configurações"
 AJUSTES = "Histórico de ajustes"
 MISSOES = "Missões e XP"
+ABAS_VISUAIS = ("Ciclo Maldito - Capa", "Guia da Ficha", PRINCIPAL, PESSOAL,
+                "Ficha de Habilidades", INV, "Ficha Amaldiçoada", MISSOES, "Configurações")
+FONTE_VISUAL = ("fontFamily", "fontSize", "underline", "strikethrough")
+FORMATO_VISUAL = ("horizontalAlignment", "verticalAlignment", "wrapStrategy",
+                  "padding", "textDirection", "textRotation")
+ARTES_EXTERNAS = "importFunctionsExternalUrlAccessAllowed"
 FORMATO_DATA_MISSAO = {"type": "DATE", "pattern": "dd/mm/yyyy"}
 PORTE = ("Acervo pessoal", "CZ41")
 ASSINATURAS = [(PRINCIPAL, "AF11"), (PRINCIPAL, "BM10"), (LISTAS, "S2"),
@@ -106,12 +112,35 @@ class Aba:
     mesclas: dict
     celulas: dict
     alertas: list = field(default_factory=list)
+    formatos: dict = field(default_factory=dict)
+    alturas: dict = field(default_factory=dict)
+    larguras: dict = field(default_factory=dict)
+    oculta: bool = False
 
     def valor(self, a):
         return self.celulas.get(a, {}).get("userEnteredValue")
 
     def valores(self):
         return {a: d["userEnteredValue"] for a, d in self.celulas.items() if d.get("userEnteredValue")}
+
+
+class Ficha(dict):
+    artes_externas = False
+
+
+def valor_com_aparencia(valor):
+    return bool(valor) and "boolValue" not in valor
+
+
+def formato_visual(estilo):
+    formato = {k: estilo[k] for k in FORMATO_VISUAL if k in estilo}
+    if "padding" in formato:
+        formato["padding"] = {k: estilo["padding"].get(k, 0) for k in ("top", "right", "bottom", "left")}
+    fonte = estilo.get("textFormat", {})
+    atributos = {k: fonte[k] for k in FONTE_VISUAL if k in fonte}
+    if atributos:
+        formato["textFormat"] = atributos
+    return formato
 
 
 def abas(resposta):
@@ -121,19 +150,31 @@ def abas(resposta):
         g = p.get("gridProperties")
         if not g or p["title"] in saida:
             raise Incompativel(p["title"])
-        mesclas, celulas, alertas = {}, {}, []
+        aba = Aba(p.get("sheetId", 0), (g["rowCount"], g["columnCount"]), {}, {},
+                  oculta=p.get("hidden") is True)
         for m in s.get("merges", []):
             i, j = m.get("startRowIndex", 0), m.get("startColumnIndex", 0)
-            mesclas[endereco(i, j)] = (m["endRowIndex"] - i, m["endColumnIndex"] - j)
+            aba.mesclas[endereco(i, j)] = (m["endRowIndex"] - i, m["endColumnIndex"] - j)
+        visual = p["title"] in ABAS_VISUAIS
         for bloco in s.get("data", []):
+            if visual:
+                for medidas, chave, desloc in ((aba.alturas, "rowMetadata", "startRow"),
+                                               (aba.larguras, "columnMetadata", "startColumn")):
+                    medidas.update({i: d["pixelSize"] for i, d in
+                                    enumerate(bloco.get(chave, []), bloco.get(desloc, 0))
+                                    if d.get("pixelSize", 0) > 0})
             for i, linha in enumerate(bloco.get("rowData", []), bloco.get("startRow", 0)):
                 for j, c in enumerate(linha.get("values", []), bloco.get("startColumn", 0)):
                     d = dados(c, data_missao=p["title"] == MISSOES and j == 18 and linha_de_missao(i))
                     if d:
-                        celulas[endereco(i, j)] = d
+                        a = endereco(i, j)
+                        aba.celulas[a] = d
+                        regra = c.get("dataValidation", {}).get("condition", {}).get("type")
+                        if visual and regra != "BOOLEAN" and valor_com_aparencia(d.get("userEnteredValue")):
+                            aba.formatos[a] = formato_visual(c.get("userEnteredFormat", {}))
                     if c.get("effectiveValue", {}).get("errorValue") or fora_do_menu(c):
-                        alertas.append(endereco(i, j))
-        saida[p["title"]] = Aba(p.get("sheetId", 0), (g["rowCount"], g["columnCount"]), mesclas, celulas, alertas)
+                        aba.alertas.append(endereco(i, j))
+        saida[p["title"]] = aba
     return saida
 
 
@@ -259,6 +300,12 @@ def assinatura(ficha):
     return resumo({n: resumo([s.tamanho, s.mesclas, s.celulas]) for n, s in ficha.items()})
 
 
+def assinatura_visual(ficha):
+    return resumo({n: [aba.oculta, aba.alturas, aba.larguras,
+                       {a: f for a, f in aba.formatos.items() if f and valor_com_aparencia(aba.valor(a))}]
+                   for n, aba in ficha.items() if n in ABAS_VISUAIS})
+
+
 @dataclass
 class Plano:
     pedidos: list = field(default_factory=list)
@@ -315,6 +362,49 @@ def faixas_de_cor(gid, linhas):
             j = fim
         anteriores = atuais
     return pedidos
+
+
+def copiar_medidas(gid, dimensao, anteriores, atuais):
+    blocos = []
+    for indice, tamanho in sorted(anteriores.items()):
+        if atuais.get(indice) == tamanho:
+            continue
+        atuais[indice] = tamanho
+        if blocos and blocos[-1][1] == indice and blocos[-1][2] == tamanho:
+            blocos[-1][1] = indice + 1
+        else:
+            blocos.append([indice, indice + 1, tamanho])
+    return [{"updateDimensionProperties": {
+        "range": {"sheetId": gid, "dimension": dimensao, "startIndex": inicio, "endIndex": fim},
+        "properties": {"pixelSize": tamanho}, "fields": "pixelSize"}}
+        for inicio, fim, tamanho in blocos]
+
+
+def copiar_aparencia(origem, destino, plano):
+    campos = ",".join([*("userEnteredFormat." + k for k in FORMATO_VISUAL),
+                       *("userEnteredFormat.textFormat." + k for k in FONTE_VISUAL)])
+    for nome in ABAS_VISUAIS:
+        if nome not in origem or nome not in destino:
+            continue
+        antes, depois = origem[nome], destino[nome]
+        plano.pedidos.extend(copiar_medidas(depois.gid, "ROWS", antes.alturas, depois.alturas))
+        plano.pedidos.extend(copiar_medidas(depois.gid, "COLUMNS", antes.larguras, depois.larguras))
+        if antes.oculta != depois.oculta:
+            depois.oculta = antes.oculta
+            plano.pedidos.append({"updateSheetProperties": {
+                "properties": {"sheetId": depois.gid, "hidden": antes.oculta}, "fields": "hidden"}})
+        for a, formato in antes.formatos.items():
+            # Guias, rótulos e regras que mudaram continuam com o estilo do modelo novo.
+            if antes.valor(a) != depois.valor(a) or formato == depois.formatos.get(a):
+                continue
+            depois.formatos[a] = formato
+            plano.pedidos.append({"updateCells": {
+                "range": faixa(depois.gid, *posicao(a)), "fields": campos,
+                "rows": [{"values": [{"userEnteredFormat": formato}]}]}})
+    if getattr(origem, "artes_externas", False) and not getattr(destino, "artes_externas", False):
+        destino.artes_externas = True
+        plano.pedidos.append({"updateSpreadsheetProperties": {
+            "properties": {ARTES_EXTERNAS: True}, "fields": ARTES_EXTERNAS}})
 
 
 def treinos_do_caminho(destino, plano):
@@ -485,4 +575,5 @@ def planejar(origem, destino):
                     nova.celulas.pop(a, None)
             plano.contagem[nome] += 1
     treinos_do_caminho(destino, plano)
+    copiar_aparencia(origem, destino, plano)
     return plano

@@ -229,6 +229,49 @@ class Plano(TestCase):
         with self.assertRaises(mg.Incompativel):
             mg.edicao(self.velha)
 
+    def test_preserva_fonte_tamanho_e_acesso_as_artes_da_ficha(self):
+        nome = "Ficha Amaldiçoada"
+        velha = mg.Ficha(self.velha)
+        nova = mg.Ficha(self.modelo)
+        velha.artes_externas = True
+        origem, destino = velha[nome], nova[nome]
+        for ficha in (velha, nova):
+            por(ficha, nome, "B91", formulaValue="=B90")
+        origem.formatos["B91"] = {"textFormat": {"fontSize": 10}}
+        destino.formatos["B91"] = {"textFormat": {"fontSize": 12}}
+        a = {
+            "properties": {"title": nome, "sheetId": origem.gid, "hidden": True,
+                           "gridProperties": dict(zip(("rowCount", "columnCount"), origem.tamanho))},
+            "data": [{"startRow": 31, "startColumn": 27,
+                      "rowMetadata": [{"pixelSize": 32}, {"pixelSize": 32}],
+                      "columnMetadata": [{"pixelSize": 65}],
+                      "rowData": [{"values": [{"userEnteredValue": {"stringValue": "Chão no Ar"},
+                          "userEnteredFormat": {"wrapStrategy": "WRAP", "verticalAlignment": "TOP",
+                              "textFormat": {"fontSize": 9, "fontFamily": "Arial", "bold": True},
+                              "backgroundColorStyle": {"themeColor": "ACCENT1"}}}]}]}],
+        }
+        lida = mg.abas({"sheets": [a]})[nome]
+        origem.celulas.update(lida.celulas)
+        origem.formatos.update(lida.formatos)
+        origem.alturas, origem.larguras, origem.oculta = lida.alturas, lida.larguras, lida.oculta
+        destino.alturas = {31: 15, 32: 15}
+        destino.larguras = {27: 47}
+        visual_antes = mg.assinatura_visual(nova)
+        plano = mg.planejar(velha, nova)
+        self.assertEqual(destino.valor("AB32"), {"stringValue": "Chão no Ar"})
+        self.assertEqual(destino.formatos["AB32"], {"wrapStrategy": "WRAP", "verticalAlignment": "TOP",
+                                                  "textFormat": {"fontSize": 9, "fontFamily": "Arial"}})
+        self.assertEqual(destino.formatos["B91"], {"textFormat": {"fontSize": 10}})
+        self.assertEqual((destino.alturas, destino.larguras, destino.oculta),
+                         ({31: 32, 32: 32}, {27: 65}, True))
+        alturas = next(p["updateDimensionProperties"] for p in plano.pedidos
+                       if p.get("updateDimensionProperties", {}).get("range", {}).get("dimension") == "ROWS")
+        self.assertEqual((alturas["range"]["startIndex"], alturas["range"]["endIndex"]), (31, 33))
+        self.assertTrue(nova.artes_externas)
+        self.assertIn({"updateSpreadsheetProperties": {
+            "properties": {mg.ARTES_EXTERNAS: True}, "fields": mg.ARTES_EXTERNAS}}, plano.pedidos)
+        self.assertNotEqual(mg.assinatura_visual(nova), visual_antes)
+
     def test_preserva_oito_pv_se_invocacao_tem_nome(self):
         for ficha in (self.velha, self.modelo):
             del ficha[mg.INV].celulas["X645"]

@@ -15,10 +15,12 @@ from .provedores import ErroProvedor, MODIFICADO
 from .segredos import AcessoNegado, Conflito, json_bytes
 
 SHEETS = "https://sheets.googleapis.com/v4/spreadsheets/"
-CAMPOS = ("sheets(properties(sheetId,title,gridProperties(rowCount,columnCount)),merges,"
-          "data(startRow,startColumn,rowData(values(userEnteredValue,effectiveValue(errorValue),"
+CAMPOS = ("sheets(properties(sheetId,title,hidden,gridProperties(rowCount,columnCount)),merges,"
+          "data(startRow,startColumn,rowMetadata(pixelSize),columnMetadata(pixelSize),"
+          "rowData(values(userEnteredValue,effectiveValue(errorValue),"
           "dataValidation(condition),note,textFormatRuns,"
-          "userEnteredFormat(textFormat(bold,italic),numberFormat)))))")
+          f"userEnteredFormat(textFormat(bold,italic,{','.join(mg.FONTE_VISUAL)}),"
+          f"numberFormat,{','.join(mg.FORMATO_VISUAL)})))))")
 log = logging.getLogger(__name__)
 TENTATIVAS_LEITURA = 3
 
@@ -82,13 +84,15 @@ class Google:
     async def ler(self, arquivo):
         await self.antes()
         base = SHEETS + arquivo + "?"
-        meta = await self.p._json(base + urlencode(dict(fields="sheets(properties(title,gridProperties))")),
+        campos = f"properties({mg.ARTES_EXTERNAS}),sheets(properties(title,gridProperties))"
+        meta = await self.p._json(base + urlencode(dict(fields=campos)),
                                   self.token.acesso)
         folhas = [s["properties"] for s in meta["sheets"]]
         if len(folhas) > 32 or sum(p.get("gridProperties", {}).get("rowCount", 0) *
                                    p.get("gridProperties", {}).get("columnCount", 0) for p in folhas) > 800000:
             raise ErroProvedor("tamanho")
-        resultado = {}
+        resultado = mg.Ficha()
+        resultado.artes_externas = meta.get("properties", {}).get(mg.ARTES_EXTERNAS) is True
         # Não manter o JSON completo de duas planilhas na memória ao mesmo tempo.
         for i in range(0, len(folhas), 3):
             nomes = [p["title"] for p in folhas[i:i+3]]
@@ -119,8 +123,7 @@ class Google:
         paleta = origem.get("_CORES")
         if not paleta or not (paleta.valor("E1") or {}).get("stringValue", "").startswith("cor: "):
             return
-        for nome in ("Ciclo Maldito - Capa", "Guia da Ficha", mg.PRINCIPAL, mg.PESSOAL,
-                     "Ficha de Habilidades", mg.INV, "Ficha Amaldiçoada", "Missões e XP", "Configurações"):
+        for nome in mg.ABAS_VISUAIS:
             aba = origem[nome]
             altura, largura = aba.tamanho
             passo = max(1, 35000 // largura)
@@ -178,7 +181,7 @@ async def anexos(g, fonte, destino, origem, plano, validar):
         plano.pedidos.append({"deleteSheet": {"sheetId": gid}})
 
 
-async def ler_origem(google, arquivo, referencia, atual, assinatura=None):
+async def ler_origem(google, arquivo, referencia, atual, assinatura=None, visual=None):
     """Reconcilia a versão só com modificação, acessos e conteúdo preservados."""
     for _ in range(TENTATIVAS_LEITURA):
         if atual != referencia and not referencia.mesma_modificacao(atual):
@@ -188,13 +191,15 @@ async def ler_origem(google, arquivo, referencia, atual, assinatura=None):
         if depois == atual:
             if assinatura is not None and await asyncio.to_thread(mg.assinatura, grade) != assinatura:
                 raise Conflito("O conteúdo da ficha de origem mudou.")
+            if visual is not None and await asyncio.to_thread(mg.assinatura_visual, grade) != visual:
+                raise Conflito("A aparência da ficha de origem mudou.")
             return depois, grade
         del grade
         atual = depois
     raise Conflito("A versão da ficha de origem ainda está mudando.")
 
 
-async def conferir_anexos(g, destino, validar, base):
+async def conferir_anexos(g, destino, validar, base, visual=None):
     """Espera o copyTo do retrato assentar no Drive. Só repete a leitura."""
     atual = await validar()
     assinatura = None
@@ -203,6 +208,8 @@ async def conferir_anexos(g, destino, validar, base):
         originais = {n: s for n, s in com_anexos.items() if n in mg.FOTO["abas"]}
         if await asyncio.to_thread(mg.assinatura, originais) != base:
             raise Conflito("A ficha mudou durante a transferência das abas.")
+        if visual is not None and await asyncio.to_thread(mg.assinatura_visual, originais) != visual:
+            raise Conflito("A aparência mudou durante a transferência das abas.")
         conferida = await asyncio.to_thread(mg.assinatura, com_anexos)
         if assinatura is not None and conferida != assinatura:
             raise Conflito("Os anexos mudaram durante a transferência.")
@@ -326,6 +333,7 @@ async def transferir(g, arquivo, referencia, origem, edicao, grupos, ref, d, ped
     if not destino or destino in (d["origem"], arquivo):
         raise Conflito("Destino inválido.")
     assinatura = await asyncio.to_thread(mg.assinatura, origem)
+    visual_origem = await asyncio.to_thread(mg.assinatura_visual, origem)
 
     async def validar():
         nonlocal referencia
@@ -333,7 +341,7 @@ async def transferir(g, arquivo, referencia, origem, edicao, grupos, ref, d, ped
         if observada != referencia:
             if not referencia.mesma_modificacao(observada):
                 raise Conflito("A ficha de origem mudou.")
-            referencia, _ = await ler_origem(g, arquivo, referencia, observada, assinatura)
+            referencia, _ = await ler_origem(g, arquivo, referencia, observada, assinatura, visual_origem)
             log.warning("Migração retomada após avanço da versão da origem sem edição.")
         return await g.destino(ref, d)
 
@@ -367,6 +375,7 @@ async def transferir(g, arquivo, referencia, origem, edicao, grupos, ref, d, ped
             atual = await validar()
             nova = await g.ler(destino)
         base = await asyncio.to_thread(mg.assinatura, nova)
+        base_visual = await asyncio.to_thread(mg.assinatura_visual, nova)
         plano = await asyncio.to_thread(mg.planejar, origem, nova)
         if "_CORES" in origem and origem["_CORES"].valor("E1"):
             await g.copiar_cores(arquivo, destino, origem, plano)
@@ -381,6 +390,8 @@ async def transferir(g, arquivo, referencia, origem, edicao, grupos, ref, d, ped
                 relida = await g.ler(destino)
                 if await asyncio.to_thread(mg.assinatura, relida) != base:
                     raise Conflito("A ficha diverge do modelo após a preparação.")
+                if await asyncio.to_thread(mg.assinatura_visual, relida) != base_visual:
+                    raise Conflito("A aparência da cópia mudou durante a preparação.")
                 del relida
                 atual = await validar()
                 if atual == depois:
@@ -392,7 +403,7 @@ async def transferir(g, arquivo, referencia, origem, edicao, grupos, ref, d, ped
                 raise Conflito("A cópia ainda está sendo criada pelo Google.")
         await anexos(g, arquivo, destino, origem, plano, validar)
         if plano.proprias or plano.imagens:
-            atual = await conferir_anexos(g, destino, validar, base)
+            atual = await conferir_anexos(g, destino, validar, base, base_visual)
         plano.pedidos.append({"updateSpreadsheetProperties": {
             "properties": {"title": "Ciclo Maldito · " + str(
                 (origem[mg.PRINCIPAL].valor("AO25") or {}).get("stringValue", "Ficha"))[:100]},
@@ -400,6 +411,8 @@ async def transferir(g, arquivo, referencia, origem, edicao, grupos, ref, d, ped
         relatorio = dict(campos=dict(plano.contagem), abas=plano.proprias, revisar=plano.revisar,
                          imagens=plano.imagens, quartetos=[i+1 for i in grupos], de=edicao, para=mg.ATUAL)
         diario = {**inicio, "estado": "verificando", "esperado": await asyncio.to_thread(mg.assinatura, nova),
+                  "aparencia": await asyncio.to_thread(mg.assinatura_visual, nova),
+                  "artes_externas": getattr(nova, "artes_externas", False),
                   "relatorio": relatorio}
         await guardar(inicio, diario)
         if await validar() != atual:
@@ -417,11 +430,18 @@ async def transferir(g, arquivo, referencia, origem, edicao, grupos, ref, d, ped
     atual = await validar()
     for tentativa in range(TENTATIVAS_LEITURA):
         lida = await g.ler(destino)
-        corresponde = await asyncio.to_thread(mg.assinatura, lida) == diario["esperado"]
+        conteudo = await asyncio.to_thread(mg.assinatura, lida) == diario["esperado"]
+        aparencia = "aparencia" not in diario or (
+            await asyncio.to_thread(mg.assinatura_visual, lida) == diario["aparencia"])
+        artes = "artes_externas" not in diario or (
+            getattr(lida, "artes_externas", False) == diario["artes_externas"])
+        corresponde = conteudo and aparencia and artes
         depois = await validar()
         if depois == atual and corresponde:
             break
         if tentativa + 1 == TENTATIVAS_LEITURA or (depois == atual and not resposta_incerta):
+            log.warning("Cópia não conferida: conteúdo=%s aparência=%s artes=%s versão estável=%s",
+                        conteudo, aparencia, artes, depois == atual)
             return dict(estado="incompleta", **dados)
         atual = depois
         if resposta_incerta:
