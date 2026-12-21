@@ -106,12 +106,12 @@ TREINO_EXTRA = {  # treinos além dos 9 ou 10 da criação: quantos a ficha pode
     "Aprendizado Complementar": (2, "origens--restricao-beneficios", "uma perícia ou dois Ofícios"),
     "Arquivo de Procedimentos": (1, "origens--corpo-ninhada-gemeos", "treino em um deles por vez"),
 }
-ESPECIALIZACAO_EXTRA = {"Especialidade Antiga": (10, "origens--encarnado-beneficios", "sem precisar escolher Corpo")}
+ESPECIALIZACAO_EXTRA = {"Especialidade Antiga": (10, "origens--encarnado-beneficios", "mesmo que não escolha a opção Corpo")}
 PE_EXTRA = {  # a ficha não soma no PE máximo: o jogador põe no Buff de energia, e o bot confere se pôs o valor certo
-    "Núcleo Dependente": ("origens--corpo-inteiro-manutencao", "Essência + quantidade de marcos alcançados"),
-    "Reserva Excedente": ("origens--restricao-menores-corporais", "PE máximos aumentam em 2 × Essência"),
+    "Núcleo Dependente": ("origens--corpo-inteiro-manutencao", "**Essência** aos PE máximos e, nos níveis **6, 10, 14, 18, 22, 26 e 30**, soma também **metade da Essência, arredondada para baixo**, por Marco alcançado"),
+    "Reserva Excedente": ("origens--restricao-menores-corporais", "PE máximos em 2 × Essência"),
 }
-SEM_INTEGRIDADE = {"Núcleo Dependente": ("origens--corpo-inteiro-manutencao", "não possui barra de Integridade")}
+SEM_INTEGRIDADE = {"Núcleo Dependente": ("origens--corpo-inteiro-manutencao", "não tem barra de Integridade")}
 
 # Marcantes da Restrição corporal: Defesa fixada em 0, sem bônus nem penalidade; o Quebradiço também tem metade da vida
 DEFESA_ZERO = {"Corpo Debilitado": "origens--restricao-debilitado", "Corpo Quebradiço": "origens--restricao-quebradico",
@@ -163,11 +163,11 @@ class Referencias:
         destinos = {"Sem Energia": "origens--restricao-sem-energia", "Restrição corporal": "origens--restricao-corpo"}
         ramos = tuple(nome for nome, destino in destinos.items()
                       if f"**{nome}**" in restricao or f"**[{nome}](#{destino}).**" in restricao)
-        aceitam = re.search(r"acompanha \*\*([^*]+)\*\*", bloco("origens--origem-sem-tecnica"))
-        aceitam_sem_tecnica = tuple(re.split(r", | ou ", aceitam.group(1))) if aceitam else ()
+        aceitam = re.search(r"\*\*([^*\n]+)\*\* têm acesso a essa opção", bloco("origens--origem-sem-tecnica"))
+        aceitam_sem_tecnica = tuple(re.split(r", | e ", aceitam.group(1))) if aceitam else ()
         texto_marcos = bloco("aptidoes--apt-marcos")
-        niveis = re.search(r"Nos níveis \*\*([\d, e]+)\*\*", texto_marcos)
-        teto = re.search(r"até o limite (\d+)", texto_marcos)
+        niveis = re.search(r"nos níveis \*\*([\d, e]+)\*\*", texto_marcos)
+        teto = re.search(r"até o máximo de (\d+)", texto_marcos)
         uniformes = {f"Traje {d}": p for d, p in _tabela_de_pecas(bloco("equip--eqp-traje")).items()}
         escudo = bloco("equip--eqp-escudo")
         revestimentos, _, escudos = escudo.partition("#### Escudos")
@@ -178,13 +178,13 @@ class Referencias:
                 for nome in re.findall(r"^\| ([^|]+?) \| 2 \| \d*d\d+", texto, re.M):
                     duas_maos.update({nome.strip(), re.sub(r"\s*\(.*\)$", "", nome.strip())})  # "Kanabō (clava pesada)"
         conferir_texto = {**TREINO_EXTRA, **ESPECIALIZACAO_EXTRA, **{k: (0, *v) for k, v in PE_EXTRA.items()},
-                          **{k: (0, a, "Defesa fica fixada em 0") for k, a in DEFESA_ZERO.items()},
-                          **{k: (0, a, "vida máxima é metade da normal") for k, a in VIDA_METADE.items()}}
+                          **{k: (0, a, "Defesa 0. Você não pode Bloquear.") for k, a in DEFESA_ZERO.items()},
+                          **{k: (0, a, "O total é dividido por dois e arredondado para baixo, com mínimo de 1.") for k, a in VIDA_METADE.items()}}
         validacoes = list(conferir_texto.items()) + [(nome, (0, *v)) for nome, v in SEM_INTEGRIDADE.items()]
         for nome, (*_, ancora, trecho) in validacoes:
             texto = bloco(ancora)
             if nome == "Especialidade Antiga":
-                # R57 destaca Corpo; o link de Marco vem depois do trecho conferido.
+                # A regra da R80 também vale se Corpo estiver em negrito.
                 # Aceita só esse destaque, mantendo a frase, a âncora e as demais guardas.
                 texto = texto.replace("**Corpo**", "Corpo")
             if trecho not in texto or nome not in texto:

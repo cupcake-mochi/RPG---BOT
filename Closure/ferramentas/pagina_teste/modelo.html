@@ -455,6 +455,7 @@ function fontesPorNomeDeMesa(texto) {
 // fontes, nunca copiam números ou conclusões de regras para dentro do código.
 function fontesDeUso(texto) {
   const t = nrm(texto);
+  if (/\bacao combinada\b/.test(t) && /\bevocado(?:r|ra)\b/.test(t)) return ["evocador--ev-combinada"];
   // A recarga de todas as Liberações é a do invocador, inclusive ao trocar de domada.
   const ruptura = /\brupturas?\b/.test(t) && /\b(?:recarga|rodadas?|essencia|kata|tecnica marcial|vezes)\b/.test(t);
   if (ruptura || /\bliberac(?:ao|oes) maximas?\b/.test(t) ||
@@ -721,6 +722,8 @@ function blocosLivro(texto, termos, anteriores = [], fundo = 0) {
   for (const b of [...achados.slice(0, 1), ...ancoras.slice(0, 1), ...achados.slice(1), ...ancoras.slice(1)]) {
     // Uma entrada exata já encontrada não recebe outra regra por radical
     // parecido. Complementos explícitos acima conservam suas próprias fontes.
+    // "Obra Ampliada" é o nome antigo de obra Extensa do Arquiteto.
+    if (fontes.includes("guia--guia-obras-maiores") && b.ancora === "fundamento--ampliar" && !/\bfeiticos?\b/.test(nrm(assunto))) continue;
     if (consultaNomeada && familiasFontes.size && !familiasFontes.has(b.ancora.split("--")[0])) continue;
     // Uma menção à cura não torna todo feitiço um Manejo da semente Energia Reversa.
     if (fontes.length && fontes.some(a => a.startsWith("fundamento--") || a.startsWith("construcao--entidades")) && b.ancora.startsWith("rotas--") && !/\b(rota\w*|semente\w*|manejo\w*|sem tecnica)\b/.test(nrm(assunto))) continue;

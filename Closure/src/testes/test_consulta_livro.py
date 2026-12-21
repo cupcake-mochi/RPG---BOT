@@ -31,14 +31,14 @@ class ConsultaDoLivro(unittest.TestCase):
                 self.assertIn("você e suas domadas não podem usar nenhuma Liberação", texto)
                 self.assertIn("esperam as rodadas 2, 3 e 4", texto)
 
-    def test_criacao_traz_o_link_da_ficha_do_pdf_r76(self):
+    def test_criacao_traz_o_link_da_ficha_do_pdf_r80(self):
         texto, _ = self.fontes("No livro, como funciona Criar um personagem?", ["ab--ab-criacao"])
         urls = re.findall(r"https://docs\.google\.com/spreadsheets/[^\s)]+", texto)
         self.assertEqual(urls, [
             "https://docs.google.com/spreadsheets/d/10w6qrKJu2aIZy0eEzHZ-KZMLkMLWFHA_GdUGkRLcubI/edit"
         ])
 
-    def test_invocacoes_seguem_a_ordem_de_construcao_e_uso_r76(self):
+    def test_invocacoes_seguem_a_ordem_de_construcao_e_uso_r80(self):
         for prefixo, numero, titulo in [
             ("construcao--", 16, "Construir invocações"),
             ("campo--", 17, "Invocações em campo"),
@@ -53,7 +53,7 @@ class ConsultaDoLivro(unittest.TestCase):
     def test_indice_entrega_numero_e_titulo_dos_capitulos_de_invocacoes(self):
         for pergunta in (
             "Closure, no livro do Ciclo Maldito, em que capítulos ficam a construção e o uso de invocações?",
-            "Kal'tsit, na R76 do Ciclo Maldito, qual é a diferença entre os capítulos 16 e 17 sobre invocações?",
+            "Kal'tsit, na R80 do Ciclo Maldito, qual é a diferença entre os capítulos 16 e 17 sobre invocações?",
         ):
             with self.subTest(pergunta=pergunta):
                 texto, _ = self.fontes(pergunta, ["construcao--entidades-criar", "campo--inv-campo"])
@@ -62,7 +62,7 @@ class ConsultaDoLivro(unittest.TestCase):
         texto, _ = self.montar("O que você achou dos capítulos 16 e 17 da novela?")
         self.assertNotIn("[Índice do livro]", texto)
 
-    def test_reacao_fora_do_turno_traz_esclarecimento_r60_nas_duas_lores(self):
+    def test_reacao_fora_do_turno_traz_esclarecimento_r80_nas_duas_lores(self):
         for persona in ('kal', 'clo'):
             for nova_terra in (False, True):
                 with self.subTest(persona=persona, nova_terra=nova_terra):
@@ -71,17 +71,17 @@ class ConsultaDoLivro(unittest.TestCase):
                                           estado={'nova_terra': nova_terra})
                     texto = p['input'][-1]['content']
                     self.assertIn(self.livro['fundamento--conjurar']['texto'], texto)
-                    self.assertIn('Uma conjuração de Reação fora do seu turno fica fora desse limite.', texto)
-                    self.assertIn('apenas um feitiço de Classe 1 ou maior', texto)
-                    self.assertIn('o gatilho registrado', texto)
+                    self.assertIn('**Fora do seu turno**, conjurar como Reação não entra nessa conta', texto)
+                    self.assertIn('**no máximo uma** pode ser de Classe 1 ou maior', texto)
+                    self.assertIn('cumprir o gatilho e os demais requisitos da ficha e pagar os custos', texto)
 
-    def test_especialidade_antiga_traz_texto_editorial_r57_completo(self):
+    def test_especialidade_antiga_traz_texto_editorial_r80_completo(self):
         texto, _ = self.fontes('No livro, como funciona Especialidade Antiga?',
                               ['origens--encarnado-beneficios'])
-        self.assertIn('sem precisar escolher **Corpo** naquele **[Marco](#progressao--prog-marcos)**', texto)
-        self.assertIn('um nível de progressão que concede ganhos comuns e uma escolha adicional', texto)
+        self.assertIn('mesmo que não escolha a opção Corpo nesse [Marco de progressão](#progressao--prog-marcos)', texto)
+        self.assertIn('você se torna especialista na perícia ou no Ofício de **Conhecimento Reavivado**', texto)
 
-    def test_prenuncio_preserva_reacao_mas_nao_devolve_custos_r61(self):
+    def test_prenuncio_preserva_reacao_mas_nao_devolve_custos_r80(self):
         ancora = "origens--restricao-prenuncio"
         for persona in ("kal", "clo"):
             for nova_terra in (False, True):
@@ -92,8 +92,8 @@ class ConsultaDoLivro(unittest.TestCase):
                     texto = pedido["input"][-1]["content"]
                     self.assertIn(f"[Livro, âncora {ancora}]", texto)
                     self.assertIn(self.livro[ancora]["texto"], texto)
-                    self.assertIn("sem gastar a Reação dele", texto)
-                    self.assertIn("Os custos que ele já tenha pago ao declarar essa Reação, como PE, não voltam.", texto)
+                    self.assertIn("A Reação continua disponível", texto)
+                    self.assertIn("o defensor perde o que já pagou para usá-la, como PE.", texto)
 
     def test_nomes_antigos_recuperam_as_fontes_r63(self):
         casos = [
@@ -113,23 +113,23 @@ class ConsultaDoLivro(unittest.TestCase):
             with self.subTest(msg=msg):
                 texto, fontes = self.fontes(msg, esperadas)
                 if "guia--guia-obras-maiores" in fontes:
-                    self.assertIn("| Obra | Básica | Extensa (+4 PE) | Grande (+8 PE) |", texto)
+                    self.assertIn("| **Aumentar** | — | Da Básica, 4 PE. | Da Básica, 8 PE. Da Extensa, 4 PE. |", texto)
                 self.assertNotIn("fundamento--ampliar", fontes)
 
-    def test_regras_r66_a_r68_chegam_com_o_texto_atual(self):
+    def test_regras_r80_chegam_com_o_texto_atual(self):
         casos = [
             ("Na Técnica Máxima a Forma sai dos dados-base ou dos pontos de montagem?",
-             "fundamento--maxima", "Use a coluna de **pontos de montagem** só para as Melhorias."),
+             "fundamento--maxima", "Os **pontos de montagem** servem só para comprar Melhorias"),
             ("A Técnica Máxima pode dar vida temporária?",
              "fundamento--maxima", "| Vida temporária individual | Leve | 3 de vida temporária. Exige Amparo. |"),
             ("A Técnica Máxima sem dano recebe o reforço de Controle?",
-             "fundamento--controle", "A Técnica Máxima o recebe só na aplicação sem dano"),
+             "fundamento--controle", "[Técnica Máxima](#fundamento--maxima), só a aplicação sem dano pode recebê-los"),
             ("Quantos dados sobram na Técnica Máxima da domada com Explosão?",
-             "campo--inv-maxima", "ou 14d8 com Explosão, que tira 5 dados."),
+             "campo--inv-maxima", "ou 14d8 com Explosão, que custa 5 dados."),
             ("A Ação Combinada do Evocador é uma vez por cena ou por combate?",
              "evocador--ev-combinada", "Uma vez por cena · Participantes a até 18 m."),
             ("Posso manter concentração com Guarda Aberta?",
-             "geral--concentracao", "Você pode manter a concentração enquanto estiver com **[Guarda Aberta]"),
+             "geral--concentracao", "você pode manter a concentração mesmo com essa condição"),
         ]
         for persona in ("kal", "clo"):
             for msg, ancora, trecho in casos:
@@ -154,7 +154,7 @@ class ConsultaDoLivro(unittest.TestCase):
 
     def test_mais_um_nome_com_palavras_de_parada_tem_fonte_propria(self):
         texto, _ = self.fontes('No livro, como funciona Mais Um?', ['catalogo--melhoria-mais-um'])
-        self.assertIn('Não copie os totais nem converta uma função em outra', texto)
+        self.assertIn('mantendo o total de cada um. Cura não vira dano.', texto)
         _, fontes = self.montar('Você conta mais um caso engraçado?')
         self.assertNotIn('catalogo--melhoria-mais-um', fontes)
 
@@ -182,15 +182,15 @@ class ConsultaDoLivro(unittest.TestCase):
                               ["aptidoes--apt-reversa", "rotas--rota-sem-tecnica"])
         self.assertIn("Refino 7 e nível 14", texto)
         self.assertIn("no nível 2", texto)
-        self.assertIn("sem cumprir os requisitos comuns de nível e refino", texto)
+        self.assertIn("só os requisitos de nível e Refino deixam de valer", texto)
 
     def test_pergunta_real_cura_classe_cinco_tem_orcamento_e_limite(self):
         texto, ancoras = self.fontes("Qual é o máximo que um feitiço de classe 5 pode fornecer de cura?",
                                     ["fundamento--pontos", "fundamento--funcoes"])
-        self.assertIn("| 5 | 17 | 15 | 3 | 5 | 8 |", texto)
+        self.assertIn("| 5 | 17 | 15 | 15 | 3 | 5 | 8 |", texto)
         self.assertIn("2 × Classe em d8", texto)
         self.assertIn("| 5 | 10 | 7 |", texto)
-        self.assertIn("Cada ponto pode ser usado uma vez nessa distribuição", texto)
+        self.assertIn("cada ponto vale para uma só função", texto)
         self.assertNotIn("rotas--rota-cura", ancoras)
         self.assertFalse(any(a.startswith("aptidoes--") for a in ancoras))
 
@@ -223,12 +223,19 @@ class ConsultaDoLivro(unittest.TestCase):
         self.assertFalse(any(a.startswith("aptidoes--") for a in ancoras))
         self.assertIn("| 5 | 6 | 3 |", texto)
 
+    def test_melhorias_da_tecnica_maxima_tem_fonte_propria_r80(self):
+        for pergunta in ("Que Melhorias posso comprar na Técnica Máxima?", "A Técnica Máxima aceita Remate?"):
+            with self.subTest(pergunta=pergunta):
+                texto, fontes = self.montar(pergunta)
+                self.assertIn("fundamento--melhorias-maxima", fontes)
+                self.assertIn(self.livro["fundamento--melhorias-maxima"]["texto"], texto)
+
     def test_tecnica_maxima_tem_tabela_propria_e_excecao(self):
         texto, _ = self.fontes("qual a cura máxima da Técnica Máxima?",
                               ["fundamento--maxima"])
         # R67: a Forma e a base da função saem dos dados-base; os pontos pagam só as Melhorias.
-        self.assertIn("Os **dados-base** pagam a Forma e a base da função", texto)
-        self.assertIn("A cura e a vida temporária da Máxima não usam o teto de cura individual", texto)
+        self.assertIn("**dados-base**, dos quais sai 1d8 por ponto pago pela Forma e pela base da função", texto)
+        self.assertIn("Os limites de cura individual e coletiva dos feitiços comuns não se aplicam à Máxima", texto)
 
     def test_classe_zero_tem_proibicao_de_cura(self):
         texto, _ = self.fontes("pode usar Forma Cura num feitiço de classe 0?",

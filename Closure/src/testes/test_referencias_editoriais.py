@@ -29,30 +29,30 @@ class GuardasEditoriais(unittest.TestCase):
         bloco['texto'] = bloco['texto'].replace(antes, depois)
         self.arquivo.write_text(''.join(json.dumps(b, ensure_ascii=False) + '\n' for b in novos))
 
-    def test_r57_com_negrito_e_link_carrega_referencias(self):
+    def test_r80_com_link_carrega_referencias(self):
         texto = next(b['texto'] for b in self.blocos if b['ancora'] == 'origens--encarnado-beneficios')
-        self.assertIn('sem precisar escolher **Corpo** naquele **[Marco](#progressao--prog-marcos)**', texto)
+        self.assertIn('mesmo que não escolha a opção Corpo nesse [Marco de progressão](#progressao--prog-marcos)', texto)
         self.assertEqual(Referencias.do_livro(self.dados).refino_maximo, 10)
 
-    def test_corpo_sem_negrito_continua_aceito(self):
+    def test_corpo_com_negrito_continua_aceito(self):
         atual = Referencias.do_livro(self.dados)
-        self.alterar('origens--encarnado-beneficios', '**Corpo**', 'Corpo')
+        self.alterar('origens--encarnado-beneficios', 'opção Corpo', 'opção **Corpo**')
         self.assertEqual(Referencias.do_livro(self.dados), atual)
 
-    def test_ramos_e_treinos_r68_e_r76(self):
+    def test_ramos_e_treinos_r68_e_r80(self):
         atual = Referencias.do_livro(self.dados)
-        for ancora, r68, r76, alterado in (
+        for ancora, r68, r80, alterado in (
             ('origens--origem-restricao', '**Sem Energia**', '**[Sem Energia](#origens--restricao-sem-energia).**',
              '**[Sem Energia](#origens--restricao-corpo).**'),
             ('origens--origem-restricao', '**Restrição corporal**', '**[Restrição corporal](#origens--restricao-corpo).**',
              '**[Outro ramo](#origens--restricao-corpo).**'),
             ('construcao--entidades-atributos', '**4 + metade da Inteligência**, arredondada para baixo',
-             'divida a **Inteligência dela por dois**, arredonde para baixo e **some 4**',
-             'divida a **Inteligência dela por dois**, arredonde para cima e **some 4**'),
+             '**4 perícias mais metade da Inteligência dela**, arredondada para baixo',
+             '**4 perícias mais metade da Inteligência dela**, arredondada para cima'),
         ):
             with self.subTest(regra=r68):
                 texto = next(b['texto'] for b in self.blocos if b['ancora'] == ancora)
-                antes, depois = (r68, r76) if r68 in texto else (r76, r68)
+                antes, depois = (r68, r80) if r68 in texto else (r80, r68)
                 self.alterar(ancora, antes, depois)
                 self.assertEqual(Referencias.do_livro(self.dados), atual)
                 self.alterar(ancora, antes, alterado)
@@ -61,8 +61,8 @@ class GuardasEditoriais(unittest.TestCase):
 
     def test_mudanca_no_requisito_ou_nome_ainda_bloqueia(self):
         for antes, depois in (
-            ('sem precisar escolher **Corpo**', 'precisa escolher **Corpo**'),
-            ('sem precisar escolher **Corpo**', 'sem precisar escolher **Mente**'),
+            ('mesmo que não escolha a opção Corpo', 'precisa escolher **Corpo**'),
+            ('mesmo que não escolha a opção Corpo', 'mesmo que não escolha a opção Mente'),
             ('Especialidade Antiga', 'Outra capacidade'),
         ):
             with self.subTest(depois=depois):
@@ -72,8 +72,8 @@ class GuardasEditoriais(unittest.TestCase):
 
     def test_demais_guardas_conservam_comparacao_literal(self):
         guardas = {**TREINO_EXTRA, **{k: (0, *v) for k, v in PE_EXTRA.items()},
-                   **{k: (0, a, 'Defesa fica fixada em 0') for k, a in DEFESA_ZERO.items()},
-                   **{k: (0, a, 'vida máxima é metade da normal') for k, a in VIDA_METADE.items()},
+                   **{k: (0, a, 'Defesa 0. Você não pode Bloquear.') for k, a in DEFESA_ZERO.items()},
+                   **{k: (0, a, 'O total é dividido por dois e arredondado para baixo, com mínimo de 1.') for k, a in VIDA_METADE.items()},
                    **{k: (0, *v) for k, v in SEM_INTEGRIDADE.items()}}
         self.assertNotIn('Especialidade Antiga', guardas)
         for nome, (_, ancora, trecho) in guardas.items():

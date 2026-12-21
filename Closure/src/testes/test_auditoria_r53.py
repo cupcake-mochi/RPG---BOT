@@ -33,4 +33,6 @@ class Auditoria(unittest.TestCase):
         self.assertNotIn('fundamento--amparoformas', atual)
         self.assertIn('fundamento--amparoformas', legado)
         self.assertNotIn('fundamento--funcoes', legado)
-        self.assertEqual(len(atual), 576)
+        self.assertIn('fundamento--melhorias-maxima', atual)
+        self.assertNotIn('fundamento--melhorias-maxima', legado)
+        self.assertEqual(len(atual), 577)

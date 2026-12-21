@@ -1,12 +1,12 @@
 {
   "sistema": "Ciclo Maldito",
   "versao_sistema": "v0.379",
-  "edicao_livro": "R76",
+  "edicao_livro": "R80",
   "commit": null,
   "data_commit": null,
-  "texto_sha256": "b683008a592f2133b822e073ddf4a44163623f210f2a4f0b1dd43c697bace5a9",
-  "sincronizado_em": "2026-12-04T20:30:20-03:00",
-  "blocos": 576,
+  "texto_sha256": "ae34bef585fbe30026260dcd8ffbf33e85259916a3914505049f7803fe836b54",
+  "sincronizado_em": "2026-12-21T16:06:10-03:00",
+  "blocos": 577,
   "capitulos": [
     {
       "numero": 1,
@@ -56,7 +56,7 @@
     {
       "numero": 10,
       "titulo": "Fundamento",
-      "blocos": 29
+      "blocos": 30
     },
     {
       "numero": 11,
@@ -115,7 +115,7 @@
     }
   ],
   "arquivos": {
-    "livro.jsonl": "livro-diagramado-r76/LIVRO-COMPLETO.md",
+    "livro.jsonl": "livro-diagramado-r80/LIVRO-COMPLETO.md",
     "catalogos.json": "sistema/05-material/gerador-ficha/dados.js"
   },
   "compatibilidade": {
@@ -124,27 +124,15 @@
     "sha256": "aae5f32e6879ba9f401915b8f3446a0fc8cbdf88eca5c4c500f778828faa5094",
     "uso": "contas históricas dos formatos anteriores ao R53; fora da busca do livro atual"
   },
-  "commit_catalogos": "d475b94f1a3034bcb649c1d688d2061951b58dce",
-  "data_commit_catalogos": "2026-11-14T15:02:37-03:00",
+  "commit_catalogos": "30f9cc831ac52214b93edc5376cd5a97de629352",
+  "data_commit_catalogos": "2026-11-14T15:02:02-03:00",
   "commit_livro": null,
   "fonte_livro": {
-    "tipo": "entrega_local_aprovada",
-    "pasta": "livro-diagramado-r76",
-    "edicao": "R76",
-    "texto_sha256": "b683008a592f2133b822e073ddf4a44163623f210f2a4f0b1dd43c697bace5a9",
-    "pdf_sha256": "28d63422cee2891a97964ab1fd308f578a01109a6ac0334b14e3d65728e8368d"
-  },
-  "atualizacao_parcial": {
     "tipo": "entrega_local_aprovada",
     "pasta": "livro-diagramado-r80",
     "edicao": "R80",
     "texto_sha256": "ae34bef585fbe30026260dcd8ffbf33e85259916a3914505049f7803fe836b54",
     "pdf_sha256": "e423296f18df2076608b136650615aaa1ae2c338e2716c6872fba9fcc9c3969b",
-    "commit_pdf": "7c63f31e5489bc59266032763e047e1d13647d93",
-    "ancoras": [
-      "fundamento--liberacao",
-      "rotas--rota-marcial",
-      "campo--inv-liberacao"
-    ]
+    "commit_pdf": "7c63f31e5489bc59266032763e047e1d13647d93"
   }
 }

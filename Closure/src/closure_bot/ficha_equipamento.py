@@ -68,10 +68,12 @@ class CatalogoEquipamento:
                     1 if nome in ("Broquel", "Médio", "Torre") else 0,
                     tipo="escudo" if nome in ("Broquel", "Médio", "Torre") else "uniforme")
         patentes = {n: int(g) for n, g in re.findall(r"^\| ([^|]+) \| Grau (\d+) ou superior", livro["equip--eqc-dinheiro"], re.M)}
-        itens = {nome: Decimal(volume.replace(",", ".")) for nome, volume in re.findall(
+        # A ficha usa a grafia anterior à R80 como chave de carga.
+        nomes_ficha = {"Ferramentas de Ofício": "Ferramentas de ofício"}
+        itens = {nomes_ficha.get(nome, nome): Decimal(volume.replace(",", ".")) for nome, volume in re.findall(
             r"^\| ([^|]+) \| [^|]+ \| [^|]+ \| (\d+(?:,\d+)?) \|$", livro["equip--eqi-itens"], re.M)}
         guardas = {"geral--carga": "5 + Força", "equip--eq-equipamento": "Sem a Força exigida",
-                   "equip--eqp-protecao": "recebe sua proteção e seus benefícios",
+                   "equip--eqp-protecao": "Ela mantém a proteção, os benefícios",
                    "equip--eqc-dinheiro": "Revestimento 3", "campo--inv-carga": "5 + Força"}
         if len(patentes) != 3 or len(itens) != 13 or not all(n in pecas for n in ("Katana", "Besta", "Pistola", "Traje 3", "Revestimento 3", "Torre")) or any(
                 t not in livro[a] for a, t in guardas.items()):
