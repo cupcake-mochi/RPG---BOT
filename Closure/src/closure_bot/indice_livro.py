@@ -30,16 +30,26 @@ class Indice:
         self.textos = {}
         self.palavras = defaultdict(dict)
         self.titulos = defaultdict(set)
+        self.capitulos = {}
+        self.remissoes = defaultdict(list)
+        self.indice = []
         self.secoes = {}
         self.mapa = d['secoes']
         for n, texto in self.paginas.items():
             t = normal(texto)
             self.textos[n] = ' ' + t + ' '
+            if 'ÍNDICE DE ASSUNTOS' in texto.splitlines()[:6]:
+                self.indice.append(n)
+                linhas = texto.splitlines()
+                for termo, destino in zip(linhas, linhas[1:]):
+                    if destino.isdigit() and termos(normal(termo)) and int(destino) in self.paginas:
+                        self.remissoes[normal(termo)].append((n, int(destino)))
             for palavra, vezes in Counter(t.split()).items():
                 self.palavras[palavra][n] = vezes
         for linha in (DADOS / 'livro.jsonl').read_text('utf8').splitlines():
             b = json.loads(linha)
             chave = b['ancora']
+            self.capitulos[chave] = normal(b['capitulo_titulo'])
             self.secoes[chave] = b['texto']
             for nome in [b['titulo'], *b['titulos']]:
                 t = normal(nome)
@@ -80,14 +90,38 @@ class Indice:
                 pesos[p] += (12-i*2) if not ampla else 4
         return [n for n,v in pesos.most_common() if v>2.2]
 
+    def localizar(self, q):
+        """Preserva páginas contíguas da mesma seção. A navegação do índice é alfabética."""
+        if 'indice' in q.split():
+            entradas = sorted((t for t in self.remissoes if ' '+t+' ' in ' '+q+' '),
+                              key=lambda t: (-len(t), t))
+            alvos = [par for termo in entradas for par in self.remissoes[termo]]
+            if alvos:
+                return [p for p, _ in alvos] + [destino for _, destino in alvos]
+            return self.indice
+        # Um capítulo citado não é o assunto se a pergunta nomeia uma seção dele.
+        capitulos = {c for c in set(self.capitulos.values()) if ' '+c+' ' in ' '+q+' '}
+        for nome in self.nomes(q):
+            if nome in capitulos:
+                continue
+            candidatos = [k for k in self.titulos[nome] if self.capitulos[k] in capitulos]
+            if len(candidatos) == 1:
+                return self.mapa[candidatos[0]][:2]
+        return []
+
     def recortes(self, q, ancoras, prioridade, anteriores=()):
         busca = self.buscar(q, ancoras, ampla=bool(anteriores))
-        ordem = dict.fromkeys([*prioridade, *busca])
+        localizar = self.localizar(q)
+        ordem = dict.fromkeys([*prioridade, *localizar, *busca])
+        limite = 5 if anteriores else 4
+        if localizar == self.indice and localizar:
+            # Não truncar a cauda de uma lista alfabética que partilha o mesmo título.
+            limite = len(self.indice)
         paginas = {}
         for n in ordem:
             if n in anteriores or n not in self.paginas:
                 continue
-            if len(paginas) >= (5 if anteriores else 4):
+            if len(paginas) >= limite:
                 break
             paginas[n] = self.paginas[n]
         return paginas

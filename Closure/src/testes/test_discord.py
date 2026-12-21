@@ -71,8 +71,11 @@ class CamadaDoDiscord(unittest.IsolatedAsyncioTestCase):
         # nem Node nem modelo nos testes: o pedido montado e a resposta são de mentira
         from closure_bot.modelo import Resposta
 
-        self.bot.modelos.responder = AsyncMock(side_effect=lambda *a, **k: Resposta(
-            f"Resposta {self.bot.modelos.responder.call_count}.", "vertex", "m", 900, 20, 300, False))
+        def simular(entrada, **kwargs):
+            marca = '[[NOTA]] ' if '[Livro R80, página ' in entrada[-1]['content'] else ''
+            return Resposta(f"{marca}Resposta {self.bot.modelos.responder.call_count}.",
+                            "vertex", "m", 900, 20, 300, False)
+        self.bot.modelos.responder = AsyncMock(side_effect=simular)
         for modulo in MODULOS:
             await self.bot.load_extension(f"closure_bot.cogs.{modulo}")
         # depois de carregar: o discord.py executa o módulo de novo ao carregar, e a troca feita antes se perderia
@@ -139,6 +142,7 @@ class CamadaDoDiscord(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(all('midias' not in e for e in self.bot.modelos.responder.call_args.args[0]))
 
     async def test_silencio_responde_sem_modelo_e_preserva_pergunta_mista(self):
+        from closure_bot.modelo import Resposta
         from closure_bot.midia_anexos import decodificar
         from testes.test_midia_anexos import wav
         p = await decodificar(wav(silencio=True), 'audio')
@@ -149,6 +153,8 @@ class CamadaDoDiscord(unittest.IsolatedAsyncioTestCase):
         self.bot.modelos.responder.assert_not_awaited()
         self.assertIn('sem som', webhook.send.call_args.args[0])
         self.montar.return_value = [{'role':'user','content':'sistema'}, {'role':'user','content':'Quanto custa uma katana?'}]
+        self.bot.modelos.responder.side_effect = [Resposta(
+            '[[L270|A Katana custa ¥48.000]] A Katana custa ¥48.000.', 'vertex', 'm', 900, 20, 300, False)]
         await chat.on_message(_mensagem('Closure, quanto custa uma katana?', canal))
         self.bot.modelos.responder.assert_awaited_once()
         entrada = self.bot.modelos.responder.call_args.args[0]
@@ -671,7 +677,7 @@ class CamadaDoDiscord(unittest.IsolatedAsyncioTestCase):
         canal, webhook = _canal()
         chat = self.bot.get_cog("Chat")
         await chat.on_message(_mensagem("closure, o que é Refino?", canal))
-        self.assertEqual(webhook.send.call_args.args[0], "Resposta 1.")
+        self.assertEqual(webhook.send.call_args.args[0], "Observação — Resposta 1.")
         self.assertEqual(webhook.send.call_args.kwargs["username"], "Closure")
         primeiro = self.montar.call_args
         self.assertEqual((primeiro.args, primeiro.kwargs["nome"], primeiro.kwargs["turnos"], primeiro.kwargs["falas_anteriores"]),
@@ -687,9 +693,9 @@ class CamadaDoDiscord(unittest.IsolatedAsyncioTestCase):
         # a segunda mensagem leva a conversa, e a fala desta conversa não entra de novo como "fala anterior"
         await chat.on_message(_mensagem("closure, e quanto custa?", canal))
         segundo = self.montar.call_args.kwargs
-        self.assertEqual([(t.nome, t.texto) for t in segundo["turnos"]], [("rafa", "closure, o que é Refino?"), (None, "Resposta 1.")])
+        self.assertEqual([(t.nome, t.texto) for t in segundo["turnos"]], [("rafa", "closure, o que é Refino?"), (None, "Observação — Resposta 1.")])
         self.assertEqual(segundo["falas_anteriores"], [])
-        self.assertEqual(self.bot.registro.ultimas_falas(canal_id=10, persona="closure"), ["Resposta 1.", "Resposta 2."])
+        self.assertEqual(self.bot.registro.ultimas_falas(canal_id=10, persona="closure"), ["Observação — Resposta 1.", "Observação — Resposta 2."])
         # mensagem de outra pessoa que não chama ninguém não entra na conversa nem vira pedido
         outra = _mensagem("alguém vai jogar hoje?", canal)
         outra.author.id = 77
@@ -753,7 +759,7 @@ class CamadaDoDiscord(unittest.IsolatedAsyncioTestCase):
         await chat.on_message(_mensagem("closure, o que é Refino?", canal))
         await chat.on_message(_mensagem("e serve pra que?", canal))
         self.assertEqual(webhook.send.call_count, 2)
-        self.assertEqual(self.bot.registro.ultimas_falas(canal_id=10, persona="closure"), ["Resposta 1.", "Resposta 2."])
+        self.assertEqual(self.bot.registro.ultimas_falas(canal_id=10, persona="closure"), ["Observação — Resposta 1.", "Observação — Resposta 2."])
         # reação solta não pede resposta e fecha a conversa
         await chat.on_message(_mensagem("kkkk valeu", canal))
         await chat.on_message(_mensagem("e o Maestria?", canal))

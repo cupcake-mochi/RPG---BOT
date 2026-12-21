@@ -1,23 +1,20 @@
 """Conferência da conversa antes do envio ao Discord. Sem memória compartilhada de perguntas."""
 import asyncio
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 import logging
 import re
 
 from .contas_livro import calcular
 from .indice_livro import indice, normal, DADOS
 from .modelo import Falhou
+from .fontes_resposta import FORMATO, PEDIDO_ERA, fontes_era, limpar_contexto, orientar, renderizar
 
 log = logging.getLogger(__name__)
 ERA = 1361766037405564988
 LIVRO = re.compile(r'\b(?:livro|regra\w*|feitic\w*|refino|maestria|manejos?|liberac\w+|kokusen|tecnica|'
                     r'aptid\w*|invocac\w*|domada\w*|classe|vanguarda|r80|dano|essencia|trilha|kat[aá]s?|'
-                    r'melhoria|restric\w*|talento\w*|broquel|origens?|caminhos?|uniforme|pag(?:ina)? \d+)\b')
+                    r'melhoria|restric\w*|talento\w*|broquel|origens?|caminhos?|uniforme|capitulo|indice|xp|pag(?:ina)? \d+)\b')
 COMPRA = re.compile(r'\b(?:compr\w+|preco\w*|itens|gast\w*|cust\w+|iene\w*|inventario|quant\w* da|valor total)\b')
-FALTA = re.compile(r'\b(?:nao (?:ha|achei|encontrei|localizei|veio|consta|existe|recebi|contem|traz|inclui|'
-                   r'menciona|tenho|aparece|mostra|especifica|preve|esta|explica|consegui|define)|'
-                   r'falta o trecho|sem acesso|trecho disponivel|nao foi (?:encontrad\w*|fornecid\w*)|'
-                   r'(?:livro|material) (?:so|traz apenas)|not (?:found|included)|doesn t (?:have|mention))\b')
 CITACAO = re.compile(r'\[\[([0-9, ]{1,32})\]\]')
 
 
@@ -28,6 +25,8 @@ class Consulta:
     paginas: dict
     contas: str
     orientacao: str = ''
+    era: dict = field(default_factory=dict)
+    comparar: bool = False
 
 
 def inicio_era():
@@ -80,8 +79,12 @@ def complementos(q):
         return [346]
     if 'regra propria' in q:
         return [424,327]
-    if 'grau especial' in q:
+    if re.search(r'\b(?:grau|patente|promocao)\b', q) and not re.search(r'ferramenta|arma de grau', q):
         return [310]
+    if 'xp' in q and re.search(r'\b(?:nv|lvl|nivel|upar|subir)\b', q):
+        return [300,302]
+    if 'xp' in q and 'miss' in q:
+        return [300,301]
     if 'uniforme' in q and COMPRA.search(q):
         return [284]
     if 'broquel' in q and 'forca' in q:
@@ -91,24 +94,33 @@ def complementos(q):
 
 def consultar(texto, contexto, anterior='', era=False, painel=False, lido=''):
     q = normal(texto)
-    nota = dominio(q, era, painel)
-    if nota:
-        return Consulta(q, (), {}, '', nota)
     if anterior and (re.match(r'^e\b', texto.strip(), re.I) or
                      re.match(r'^(?:no meu caso |me refiro |tem como |nesse caso |mas |entao )', q)):
         q += ' ' + normal(anterior)
     if lido:
         q += ' ' + normal(lido)
+    nota = dominio(q, era, painel)
+    local = nota.startswith(('Servidor Era.', 'No Era da Revolução,'))
+    livro_explicito = bool(re.search(r'\b(?:livro|r80|manual|regra base)\b', q))
+    if nota and not (local and livro_explicito):
+        return Consulta(q, (), {}, '', nota, fontes_era(q,'',era,nota) if local else {})
+    campanha = fontes_era(q, contexto, era, nota if local else '')
+    if local:
+        nota = ''
+    server = bool(PEDIDO_ERA.search(q))
+    if livro_explicito and not local and not server and 'campanha' not in q.split():
+        campanha = {}
     # Só usamos âncoras da área montada pelo site, nunca as fornecidas no chat.
     fontes = tuple(re.findall(r'\[Livro, âncora ([\w-]+)\]', contexto.partition('[Mensagem]')[0]))
-    if not (fontes or LIVRO.search(q) or COMPRA.search(q) or 'grau especial' in q or
+    if not (fontes or livro_explicito or LIVRO.search(q) or COMPRA.search(q) or 'grau especial' in q or
             (('?' in texto or 'como' in q) and any(' ' in t for t in indice().nomes(q)))):
-        return None
+        return Consulta(q, fontes, {}, '', nota, campanha) if campanha else None
     prioridade, calculo = calcular(q)
     prioridade.extend(complementos(q))
-    if 'grau especial' in q:
-        nota = ('Separe a regra geral de patente da campanha. A R80 não detalha uma via exclusiva para o Grau Especial.'
-                + (' No Era, a recomendação é o procedimento usual. Explique as três vias de avaliação como regra de promoção geral do Era.' if era else ''))
+    if local and livro_explicito and 'aparencia' not in q:
+        prioridade.insert(0,299)
+    if re.search(r'\b(?:grau|patente|promocao)\b',q):
+        nota += ' Diferencie o procedimento de promoção geral de requisitos exclusivos. Não deduza que existe uma via especial, nem uma garantia de aprovação.'
     if 'talento' in q and 'invocac' in q:
         nota += ' Distinga os limites do Talento de informação dos limites de todos os Talentos.'
     if 'largura' in q and 'linha' in q:
@@ -119,9 +131,11 @@ def consultar(texto, contexto, anterior='', era=False, painel=False, lido=''):
     if pedido:
         prioridade.insert(0,int(pedido[1]))
     paginas = indice().recortes(q, fontes, prioridade)
-    if not paginas and not nota:
+    if not paginas and not nota and not campanha:
         return None
-    return Consulta(q, fontes, paginas, calculo, nota)
+    comparar = bool(campanha and paginas and (livro_explicito and server or
+                    ('grau especial' in q and not livro_explicito and 'ferramenta' not in q)))
+    return Consulta(q, fontes, paginas, calculo, nota, campanha, comparar)
 
 
 def preparar(entrada, consulta, novas=None):
@@ -132,41 +146,30 @@ def preparar(entrada, consulta, novas=None):
         partes.append('Cálculo local conferido com a R80. Respeite os resultados e as condições.\n'+consulta.contas)
     for n,t in (novas if novas is not None else consulta.paginas).items():
         partes.append(f'[Livro R80, página {n}]\n{t.strip()}')
-    if consulta.paginas:
-        partes.append('Use a seção específica e o nome completo solicitado. Ignore coincidências de palavras. '
-                      'Distinga texto do livro, servidor e ficha. Se houver uma regra aplicável, responda com ela. '
-                      'Para regras, termine com os números das páginas realmente usadas entre colchetes duplos, '
-                      'separados por vírgula, como [['+str(next(iter(consulta.paginas)))+']] se usar a primeira fonte. '
-                      'Use somente números fornecidos nos cabeçalhos Livro R80. '
-                      'Não escreva outra referência. Se faltar evidência, responda somente [[BUSCAR]].')
+    if novas is None:
+        entrada[-1]['content'] = limpar_contexto(entrada[-1]['content'])
+        partes.extend(orientar(consulta))
+        if consulta.paginas or consulta.era:
+            entrada[0]['content'] += '\n\n' + FORMATO
     if novas is not None:
         partes.append('Segunda conferência. Releia a pergunta original e as fontes das duas buscas. '
+                      'Cada linha deve começar com [[Lnumero|citação literal]], [[Enumero]] ou [[NOTA]]. '
+                      'Respeite exatamente as marcas e copie a prova literalmente, sem reticências. '
+                      'Uma linha L não pode afirmar que o livro dispensa ou não exige algo só porque não aparece '
+                      'na página. Em caso de dúvida copie a frase completa e limite a resposta L a essa frase. '
+                      'Se pediram as duas fontes inclua ambas. '
                       'Se ainda não localizar a regra, peça o nome ou o contexto que falta. Nunca declare que não existe.')
     extra = '\n\n'.join(filter(None, partes))
     if extra:
         entrada[-1]['content'] += '\n\n[Conferência para a mensagem atual]\n' + extra
 
 
-def pendente(fala):
-    q = normal(fala)
-    return ('[[BUSCAR]]' in fala.upper() or
-            bool(FALTA.search(q) and re.search(r'\b(livro|material|fonte|trecho|registro|contexto|texto|paginas?|tabela|secao|r80|regras?|achei|encontrei|localizei|busca|documento|book|source)\b', q)
-                 and (not CITACAO.search(fala) or 'nao existe' in q or 'nao traz' in q)))
-
-
 def finalizar(fala, consulta, idioma):
-    if not consulta or not consulta.paginas:
-        return fala
-    if pendente(fala):
-        return ('I couldn’t confirm that in the sections I checked. Which ability or situation do you mean?'
-                if idioma=='en' else 'Não consegui confirmar nos trechos que consultei. Qual é o nome da habilidade ou a situação na mesa?')
-    citadas = dict.fromkeys(int(x) for bloco in CITACAO.findall(fala) for x in re.findall(r'\d+', bloco)
-                            if int(x) in consulta.paginas)
-    limpa = CITACAO.sub('', fala).strip()
-    if not citadas:
-        return limpa
-    ref = ', '.join(str(n) for n in list(citadas)[:5])
-    return limpa + '\n\nR80 · p. ' + ref
+    if not consulta or not (consulta.paginas or consulta.era):
+        return CITACAO.sub('', fala).strip()
+    return renderizar(fala, consulta, idioma, extrair=True) or (
+        'I couldn’t verify the sources for that. Can you clarify the rule or situation?'
+        if idioma=='en' else 'Não consegui confirmar a fonte dessa resposta. Pode especificar a regra ou a situação?')
 
 
 async def ler_imagem(modelos, partes, texto, persona, gatilho):
@@ -211,8 +214,10 @@ async def responder(modelos, entrada, texto, anterior, era, painel, idioma, ativ
     if not ativo():
         return ''
     fala = (await modelos.responder(entrada, **opcoes)).texto.strip()
-    if consulta and consulta.paginas and pendente(fala) and ativo() and not entrada[-1].get('midias'):
-        novas = await asyncio.to_thread(indice().recortes, consulta.texto, consulta.ancoras, [], tuple(consulta.paginas))
+    if (consulta and (consulta.paginas or consulta.era) and not renderizar(fala,consulta,idioma)
+            and ativo() and not entrada[-1].get('midias')):
+        novas = (await asyncio.to_thread(indice().recortes, consulta.texto, consulta.ancoras, [], tuple(consulta.paginas))
+                 if consulta.paginas else {})
         consulta.paginas.update(novas)
         preparar(entrada, consulta, novas)
         if ativo():

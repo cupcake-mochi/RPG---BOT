@@ -4,6 +4,7 @@ from types import SimpleNamespace
 from unittest.mock import AsyncMock
 
 from closure_bot.consulta_livro import consultar, finalizar, responder
+from closure_bot.fontes_resposta import renderizar, limpar_contexto
 from closure_bot.indice_livro import indice, normal
 from closure_bot.contas_livro import calcular, medida
 
@@ -64,9 +65,54 @@ class ConsultaR80(unittest.TestCase):
 
     def test_citacao(self):
         c = consultar('Como funciona o Eco de Remodelagem?', '')
-        self.assertEqual(finalizar('Texto [[190, 999]]', c, 'pt-BR'), 'Texto\n\nR80 · p. 190')
-        self.assertEqual(finalizar('Texto [[999]]', c, 'pt-BR'), 'Texto')
+        self.assertEqual(finalizar('[[L190|Você troca uma Melhoria]] Você troca uma Melhoria.', c, 'pt-BR'),
+                         'R80 · p. 190 — Você troca uma Melhoria.')
+        for invalida in ('Texto [[190, 999]]', 'Texto [[999]]', '[[L190|fato inventado]] Texto',
+                         '[[L999|Você troca uma Melhoria]] Texto', '[[L190]] Texto'):
+            self.assertIsNone(renderizar(invalida, c))
         self.assertNotIn('BUSCAR', finalizar('[[BUSCAR]]', c, 'pt-BR'))
+
+    def test_capitulo_e_indice(self):
+        for q, alvo in [('no capítulo Fundamento, como funciona Formas?', {341,342}),
+                        ('no capítulo Índice, como funciona Índice de assuntos?', {608,609}),
+                        ('no índice do livro onde estão ruptura e sangra?', {608,452,414}),
+                        ('onde acho versado e vida temporária no índice do livro?', {609,147,64})]:
+            with self.subTest(q=q):
+                self.assertLessEqual(alvo, set(consultar(q,'').paginas))
+
+    def test_mistas(self):
+        c = consultar('como subir de grau pelo livro e pelo Era?', '', era=True)
+        self.assertTrue(c.comparar)
+        i = next(i for i,t in enumerate(c.era,1) if 'promoção de grau' in t.lower())
+        livro = '[[L310|O mestre ou a guilda comunica a promoção]] A guilda ou o mestre comunica a promoção.'
+        era = f'[[E{i}]] Normalmente começa com uma recomendação.'
+        nota = '[[NOTA]] Não localizei uma via exclusiva nos trechos consultados.'
+        s = renderizar('\n'.join([era,livro,nota]),c)
+        self.assertTrue(s.startswith('Era · '))
+        self.assertEqual(s.count('p. 310'),1)
+        self.assertIn('R80 · p. 310 — A guilda',s)
+        self.assertIn('Observação — Não localizei',s)
+        recuperada = finalizar(livro+' Não exige indicação de jogador.\n'+era,c,'pt-BR')
+        self.assertIn('“O mestre ou a guilda comunica a promoção e anota o novo Grau e o feito que a motivou.”',recuperada)
+        self.assertNotIn('indicação de jogador',recuperada)
+        for errado in (livro,era, livro+' No Era é obrigatório.\n'+era,
+                       livro+' Exige indicação de outro jogador.\n'+era,
+                       livro+f'\n[[E{i}]] Exige recomendação.',livro+'\n'+era+' (p. 310)',
+                       livro+'\n[[E999]] Errado.',livro+'\n'+era+' [[310]]'):
+            self.assertIsNone(renderizar(errado,c))
+
+    def test_proveniencia_fora_de_patentes(self):
+        c = consultar('xp pro nv 11 pelo livro e pelo era?', '', era=True)
+        self.assertTrue(c.comparar)
+        i = next(i for i,t in enumerate(c.era.values(),1) if '700' in t)
+        s = renderizar(f'[[L300|8–10 700]] São 700 XP.\n[[E{i}]] São 700 XP.',c)
+        self.assertIn('R80 · p. 300 — São 700 XP.\n\nEra · ',s)
+        self.assertNotIn('p. 300',s.split('Era · ')[1])
+        self.assertIsNone(renderizar(f'[[L300|8–10 700]] Ganha XP enquanto aguarda promoção.\n[[E{i}]] São 700 XP.',c))
+        self.assertFalse(consultar('xp pro nv 11 pelo livro?', '', era=True).era)
+        self.assertFalse(consultar('xp pro nv 11 pelo era?', '', era=False).era)
+        self.assertEqual(limpar_contexto('[Fontes da Era da Revolução: x]\n800\n[Mensagem]800'),
+                         '[Mensagem]800')
 
 
 class Conversa(unittest.IsolatedAsyncioTestCase):
@@ -77,7 +123,8 @@ class Conversa(unittest.IsolatedAsyncioTestCase):
 
     async def test_segunda_busca(self):
         q = 'Como funciona o Eco de Remodelagem?'
-        resposta = await self.perguntar(q, ['O livro não traz essa regra.', 'Só dispensa os PE adicionais. [[190]]'])
+        resposta = await self.perguntar(q, ['O livro não traz essa regra.',
+            '[[L190|Você só deixa de pagar os PE adicionais de Remodelar]] Só dispensa os PE adicionais.'])
         self.assertIn('p. 190', resposta)
         self.assertEqual(self.modelo.responder.await_count, 2)
         self.assertIn('Segunda conferência', self.pedido[-1]['content'])
@@ -85,7 +132,7 @@ class Conversa(unittest.IsolatedAsyncioTestCase):
 
     async def test_imagem_nao_reenviada(self):
         foto = [{'inlineData':{'mimeType':'image/jpeg','data':'bytes'}}]
-        fala = await self.perguntar('Quanto vou gastar?', ['4 pilhas de reserva\n1 mochila', '¥7.000 [[276]]'], foto)
+        fala = await self.perguntar('Quanto vou gastar?', ['4 pilhas de reserva\n1 mochila', '[[L276|Pilhas de reserva]] ¥7.000'], foto)
         self.assertIn('p. 276',fala)
         self.assertIn('¥7.000', self.pedido[-1]['content'])
         self.assertNotIn('midias',self.pedido[-1])

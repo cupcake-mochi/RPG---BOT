@@ -1338,7 +1338,7 @@
         },
         {
           "titulo": "Progressão / XP NECESSÁRIO PARA SUBIR",
-          "texto": "A ficha calcula automaticamente o XP acumulado. Os valores abaixo representam quanto é necessário obter para avançar **do nível atual para o próximo**:\n* **Nível 2:** 200 XP.\n* **Níveis 3 e 4:** 300 XP por nível.\n* **Níveis 5 a 7:** 500 XP por nível.\n* **Níveis 8 a 10:** 800 XP por nível.\n* **Níveis 11 a 13:** 900 XP por nível.\n* **Níveis 14 a 16:** 1.100 XP por nível.\n* **Níveis 17 a 19:** 1.300 XP por nível.\n* **Níveis 20 a 22:** 1.500 XP por nível.\n* **Níveis 23 a 29:** 1.700 XP por nível.\n\nPor exemplo, um personagem no **nível 13** precisa de **900 XP** para alcançar o nível 14. Em missões Padrão de 100 XP, isso corresponde a nove mesas, antes de modificadores."
+          "texto": "A ficha calcula automaticamente o XP acumulado. Os valores abaixo representam quanto é necessário obter para avançar **do nível atual para o próximo**:\n* **Nível 2:** 200 XP.\n* **Níveis 3 e 4:** 300 XP por nível.\n* **Níveis 5 a 7:** 500 XP por nível.\n* **Níveis 8 a 10:** 700 XP por nível.\n* **Níveis 11 a 13:** 900 XP por nível.\n* **Níveis 14 a 16:** 1.100 XP por nível.\n* **Níveis 17 a 19:** 1.300 XP por nível.\n* **Níveis 20 a 22:** 1.500 XP por nível.\n* **Níveis 23 a 29:** 1.700 XP por nível.\n\nPor exemplo, um personagem no **nível 13** precisa de **900 XP** para alcançar o nível 14. Em missões Padrão de 100 XP, isso corresponde a nove mesas, antes de modificadores."
         },
         {
           "titulo": "Progressão / HONRADO — NÍVEL 20",

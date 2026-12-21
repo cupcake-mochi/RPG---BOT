@@ -30,6 +30,7 @@ def arquivos(com_env: bool) -> list[tuple[Path, str]]:
                   if a.is_file() and "__pycache__" not in a.parts and a.suffix in (".py", ".js", ".webp", ".png", ".jpg", ".tsv", ".json")]
     lista.append((RAIZ / "src" / "var" / "site" / "nucleo.js", "src/var/site/nucleo.js"))
     lista.append((RAIZ / "dados" / "sistema" / "MANIFESTO.json", "dados/sistema/MANIFESTO.json"))
+    lista.append((RAIZ / "dados/mundo/era-revolucao.json", "dados/mundo/era-revolucao.json"))
     # a correção de ficha (cogs/ficha.py) lê o catálogo e o livro: Caminhos, Origens, uniformes, escudos e marcos
     for nome in ("catalogos.json", "livro.jsonl", "legado-r52.jsonl"):
         lista.append((RAIZ / "dados" / "sistema" / nome, f"dados/sistema/{nome}"))
