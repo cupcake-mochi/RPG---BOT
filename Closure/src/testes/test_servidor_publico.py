@@ -336,6 +336,17 @@ class PublicLinks(unittest.TestCase):
         self.assertIn('Privacy policy',resposta('send the privacy link',self.cfg,'closure','en'))
         for text in ('kal, como funciona Defesa?','analise esta ficha','ative a lore por favor','não me mande o livro','manda o livro de Pathfinder','manda o arquivo reservado','manda https://bad.example o livro'):
             self.assertIsNone(resposta(text,self.cfg,'closure'),text)
+    def test_consulta_do_conteudo_nao_vira_download(self):
+        from closure_bot.recursos_publicos import resposta
+        for texto in ('pelo índice do fim do livro, onde acho ruptura e sangra? manda as pág aí',
+                      'cadê a página de energia do livro?', 'manda o trecho do livro sobre queda',
+                      'me passa o capítulo de ações do livro', 'onde no livro fica o XP? manda aí',
+                      'where in the rulebook is damage?', 'send the page with the conditions in the rulebook'):
+            with self.subTest(texto=texto):
+                self.assertIsNone(resposta(texto,self.cfg,'closure'))
+        for texto in ('manda o livro', 'me passa o PDF do livro escuro', 'where can I find the rulebook?'):
+            self.assertIn(self.cfg.livro_url,resposta(texto,self.cfg,'kaltsit'))
+
     def test_only_configured_safe_public_urls_are_exposed(self):
         from closure_bot.recursos_publicos import links,resposta,orientacao
         self.cfg.livro_url='https://user:secret@example.com/private.pdf'

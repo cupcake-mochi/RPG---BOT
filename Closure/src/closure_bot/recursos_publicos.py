@@ -40,6 +40,11 @@ def resposta(texto,config,persona,idioma='pt-BR',usuario=None):
     resource=None
     if re.search(r'\b(?:livro|rulebook|rule book)\b',norm):
         if re.search(r'\b(?:dnd|tormenta|pathfinder|arknights|jujutsu kaisen)\b|d&d',norm) and 'ciclo' not in norm:return None
+        # Um pedido de localização ou de trecho deve chegar à consulta paginada.
+        # "Manda" e "cadê" sozinhos não indicam que a pessoa quer o arquivo.
+        if re.search(r'\b(?:pags?|paginas?|pp|indice|verbete\w*|capitulos?|trechos?|secoes|secao|'
+                     r'pages?|index|chapters?|sections?)\b|\b(?:onde|where)\b.{0,45}\b(?:no livro|in the rulebook)\b',norm):
+            return None
         resource='book'
     elif re.fullmatch(r'(?:(?:qual (?:e )?o|manda o|me passa o) link da ficha digital(?: do ciclo maldito)?|'
                       r'what is the link to the digital character sheet)[?!.\s]*', norm.strip()):
