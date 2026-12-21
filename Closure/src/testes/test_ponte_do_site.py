@@ -125,9 +125,9 @@ class EcoExato(unittest.TestCase):
                 p = site_prompt.montar("clo", mensagem, nome="Alex", hora=(22, 10), turnos=turnos, motor=motor)
                 texto = p["input"][-1]["content"]
                 self.assertIn("#### Eco\n", texto)
-                self.assertIn("Nível mínimo 7", texto)
-                self.assertIn("2 espaços de feitiço", texto)
-                self.assertIn("não atravessa o fim da cena", texto)
+                self.assertIn("A partir do nível 7", texto)
+                self.assertIn("Cada Talento pago ocupa 2 espaços.", texto)
+                self.assertIn("O desconto termina no fim da cena", texto)
                 self.assertNotIn("#### Fluxo", texto)
                 self.assertNotIn("Livro: Eco Técnico (continuação)", p["ativadas"])
 

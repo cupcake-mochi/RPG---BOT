@@ -362,7 +362,7 @@ function panoramaCaminhos(texto, completos = []) {
   const trilhas = TRILHAS_LIVRO.filter(b => !familia.size || familia.has(b.ancora.split("--")[0]));
   const inicio = b => b.texto.split(/\n(?=#{1,6} )/)[0].trim();
   const recortes = raizes.map(b => {
-    const treino = b.texto.split("\n").find(l => /^\| \*\*Treinos? (?:de|com|em) armas?\*\* \|/.test(l));
+    const treino = b.texto.split("\n").find(l => /^\| (?:Armas|\*\*Treinos? (?:de|com|em) armas?\*\*) \|/.test(l));
     return {b, texto: inicio(b) + (treino ? "\n\n" + treino : "")};
   }).concat(trilhas.map(b => ({b, texto: inicio(b)})));
   // Uma proposta narrativa não diz, por si, quem recebe treino com armas ou
@@ -455,6 +455,24 @@ function fontesPorNomeDeMesa(texto) {
 // fontes, nunca copiam números ou conclusões de regras para dentro do código.
 function fontesDeUso(texto) {
   const t = nrm(texto);
+  // O título da Trilha e a tabela da habilidade ficam em trechos separados.
+  if (/\bpugilistas?\b/.test(t) && /\b(socos?|punhos?|desarmad\w*|dano|corpo treinado)\b/.test(t))
+    return ["incursor--inc-corpo", "incursor--inc-pugilista"];
+  if (/\b(troc\w*|mud\w*|sacar|guardar)\b/.test(t) && /\barmas?\b/.test(t) &&
+      /\b(sem energia|restri(?:ngid|ca)\w*|maldicao do inventario)\b/.test(t))
+    return ["equip--eq-manipular", "rotas--rota-passivas-marciais", "origens--restricao-sem-energia"];
+  if (/\bfeiticos?\b/.test(t) && /\b(crit[ao]m?|critic[oa]s?)\b/.test(t))
+    return ["geral--critico", "geral--ataques", "fundamento--conjurar"];
+  if (/\bpontos?\b/.test(t) && /\bfei?ti+cos?\b/.test(t) && /\bespecia(?:l|is)\b/.test(t) &&
+      /\b(invoc\w*|domadas?|entidades?|shikigami\w*)\b/.test(t))
+    return ["construcao--entidades-especiais", "fundamento--pontos", "construcao--entidades-saldo"];
+  if (/\blinhas?\b/.test(t) && /\b(degraus?|maior|largura|comprimento)\b/.test(t) && /\b(feiticos?|classe|melhoria|area|degraus?)\b/.test(t))
+    return ["fundamento--alcance", "catalogo--melhoria-maior", "fundamento--formas"];
+  if (/\bduracao (?:de um|do|de) feitico\b/.test(t)) return ["fundamento--conjurar"];
+  if (/\b(?:como funciona|o que e|explique) (?:a |uma )?acao padrao\b/.test(t)) return ["geral--turnos", "geral--acoes"];
+  if (/\b(talentos?|caracteristicas? proprias?)\b/.test(t) && /\b(invoc\w*|domadas?|entidades?|shikigami\w*)\b/.test(t) &&
+      /\b(cria\w*|exemplos?|sugest\w*|propri[oa]s?|opcoes)\b/.test(t))
+    return ["construcao--entidades-passivas", "construcao--entidades-passiva-propria", "construcao--entidades-passivas-avancadas"];
   if (/\bacao combinada\b/.test(t) && /\bevocado(?:r|ra)\b/.test(t)) return ["evocador--ev-combinada"];
   // A recarga de todas as Liberações é a do invocador, inclusive ao trocar de domada.
   const ruptura = /\brupturas?\b/.test(t) && /\b(?:recarga|rodadas?|essencia|kata|tecnica marcial|vezes)\b/.test(t);
@@ -547,7 +565,8 @@ function buscar(qPal, familia, nivel, numNivel = [], texto = "") {
 // A consulta de atributo do golpe reutiliza só as tabelas que também têm Dano.
 function itensDePreco(texto, apenasArmas = false) {
   if (!apenasArmas && !/\b(preco|valor|custa\w*|comprar|vender)\b/.test(nrm(texto))) return [];
-  const frase = nomePlano(texto.replace(/\bpunhais\b/gi, "punhal")), itens = [];
+  // O uniforme numerado da ficha é tabelado como Traje no livro.
+  const frase = nomePlano(texto.replace(/\bpunhais\b/gi, "punhal").replace(/\buniforme (?=\d\b)/gi, "Traje ")), itens = [];
   D.livro.forEach((b, i) => {
     if (FAM[i] !== "equip" || b.ancora === "equip--eqc-inicial") return;
     let preco = false;
@@ -628,7 +647,9 @@ function blocosLivro(texto, termos, anteriores = [], fundo = 0) {
   const familiasAnt = new Set([...herdada, ...[...termosNa(anterior).keys()].map(i => FAM[i])]);
   const novo = seg && !detalhe && !pronome && !repete && (definicaoNova ||
     [...comTermo.keys()].some(i => !(contestacao ? familiasAnt : herdada).has(FAM[i])));
-  const herda = seg && !novo, temNivel = [...qPal.keys()].some(w => /^nivel\d+$/.test(w));
+  // "Fonte" também aparece no livro. Uma confirmação curta não abre outro assunto.
+  const confirma = /^(?:(?:tem certeza|onde esta escrito|qual (?:e )?a fonte)[?!. ]*)+$/.test(t0(texto));
+  const herda = seg && (!novo || confirma), temNivel = [...qPal.keys()].some(w => /^nivel\d+$/.test(w));
   // o nível da pergunta nova substitui o da anterior ("e no 15?" depois de "nível 7")
   if (herda) for (const w of tok(anterior)) if (!PARADA.has(w) && DF.has(w) && !qPal.has(w) && !(temNivel && /^nivel\d+$/.test(w))) qPal.set(w, pronome ? 1 : 0.5);
   const frase = " " + t.replace(/[^a-z0-9]+/g, " ") + " ";
@@ -688,9 +709,15 @@ function blocosLivro(texto, termos, anteriores = [], fundo = 0) {
   if (ecoComplemento) out.push(ecoComplemento);
   const continuaMontagem = /^(compreendo|entendi)[,. ]+(porem|mas)\b/.test(t) &&
     REGRA.test(t) && propostaDeFeitico(anterior);
-  const assunto = herda || continuaMontagem ? anterior + " " + texto : texto;
+  const larguraLinha = /\blargura\b/.test(t) && /\blinha\b/.test(nrm(ult)) &&
+    /\b(feitico|degraus?|melhoria)\b/.test(nrm(ult)) && /\b(?:aumentar|ampliar|mudar) (?:a |sua )?largura[?!. ]*$/.test(t);
+  const assunto = larguraLinha ? ult + " " + texto : herda || continuaMontagem ? anterior + " " + texto : texto;
   const fontes = pergunta || detalhe ? [...fontesDeUso(assunto), ...fontesPorNomeDeMesa(assunto),
     ...fontesDaMontagem(assunto, REGRA.test(t) || detalhe || aspecto || contestacao)] : [];
+  if (/\breceptaculo\b/.test(t) && /\b(coexistencia|conflito)\b/.test(t) &&
+      (pergunta || (/\bno meu caso\b/.test(t) && /\b(aptidoes|aptidao|origem|marcos?)\b/.test(nrm(ult))))) {
+    fontes.unshift("origens--origem-receptaculo", "origens--receptaculo-excecoes");
+  }
   // Tabela de preço por nome, antes de exemplos e descrições do item.
   if (pergunta) fontes.unshift(...itensDePreco(assunto));
   const aptidoes = [...comTermo.keys()].filter(i => FAM[i] === "aptidoes" && !["aptidoes--apt-refino", "aptidoes--apt-marcos", "aptidoes--apt-catalogo"].includes(D.livro[i].ancora));
@@ -715,6 +742,10 @@ function blocosLivro(texto, termos, anteriores = [], fundo = 0) {
   if (/\b(requisito\w*|aprend\w*|nivel|refino)\b/.test(t) && fontes.some(a => ["aptidoes--apt-reversa", "aptidoes--apt-simples", "aptidoes--apt-petala", "aptidoes--apt-propria"].includes(a))) fontes.push("rotas--rota-sem-tecnica");
   const inteira = (detalhe || /\bo que (?:e|faz)\b|\bo que [^?!.]{1,70}\bfaz\b|\bcomo funciona\b|\bexplic\w*|\bme (?:fala|conta) (?:mais )?(?:sobre|d[aeo])\b/.test(t)) && !/\b(quanto\w*|custo|custa|requisito\w*|nivel|refino|so|apenas|resum\w*)\b/.test(t);
   if (inteira) for (const a of [...fontes, ...achados.map(b => b.ancora)]) if (COMPLEMENTOS_APTIDAO.has(a)) fontes.push(COMPLEMENTOS_APTIDAO.get(a));
+  // A expressão "Ação Padrão" também é rótulo de ações individuais. Para
+  // a definição isolada, bastam o quadro de turnos e a lista de ações.
+  if (fontes[0] === "geral--turnos" && /^(?:como funciona|o que e|explique) (?:a |uma )?acao padrao[?!. ]*$/.test(t))
+    return fontes.slice(0, 2).map(a => D.livro[POS.get(a)]);
   for (const a of fontes) { const i = POS.get(a); if (i !== undefined && !out.includes(D.livro[i])) out.push(D.livro[i]); }
   const consultaNomeada = definidas.some(i => nomePlano(assunto).includes(nomePlano(D.livro[i].titulo))) &&
     /\bcomo funciona\w*\b|\bo que (?:e|faz)\b|\bexplique\b/.test(t) && !comparacao(assunto);

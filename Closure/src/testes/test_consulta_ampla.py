@@ -29,9 +29,9 @@ class ConsultaAmpla(unittest.TestCase):
         self.assertEqual(fontes[:2], ["origens--legado-criar", "origens--origem-escolhas"])
         for a in fontes[:2]:
             self.assertIn(self.livro[a]["texto"], texto)
-        self.assertIn("criar com o mestre menores compatíveis", texto)
-        self.assertIn("A marcante segue as opções publicadas para sua Origem", texto)
-        self.assertIn("Criar sua Restrição", texto)
+        self.assertIn("Você e o mestre podem criar **uma ou as duas capacidades menores** da sua Origem.", texto)
+        self.assertIn("uma marcante entre as opções da própria Origem e duas menores", texto)
+        self.assertIn("[Restrição corporal](#origens--restricao-corpo) permite criar o benefício e a limitação", texto)
         self.assertNotIn("criar com o mestre uma marcante e menores", texto)
         return texto
 
@@ -47,7 +47,7 @@ class ConsultaAmpla(unittest.TestCase):
                     self.assertIn(fonte, fontes)
                     self.assertIn(self.livro[fonte]['texto'], texto)
                     self.assertIn(self.livro['origens--legado-criar']['texto'], texto)
-                    self.assertIn("Para a marcante, adotem uma das modalidades publicadas do Descendente", texto)
+                    self.assertIn("escolhem **uma das marcantes publicadas do [Descendente](#origens--origem-descendente)**", texto)
 
     def test_r52_conserva_fonte_nova_mesmo_com_resposta_antiga_no_historico(self):
         p = site_prompt.montar('kal', 'Tem certeza? Qual a fonte?', nome='Alex', turnos=[
@@ -97,10 +97,9 @@ class ConsultaAmpla(unittest.TestCase):
                 self.assertIn(a, fontes)
                 self.assertIn(self.livro[a]["texto"], texto)
             self.assertIn("[Referência do livro: evocador--ev-parceria]", texto)
-            self.assertIn("#### Treino de Combate\n\n**Nível 2.**\n\nEscolha uma **categoria de armas** e receba treino com suas armas.", texto)
-            self.assertIn("todas as categorias de armas Simples, Marciais e de Fogo", texto)
-            # R65 trocou "Os requisitos de Força continuam valendo" por esta frase.
-            self.assertIn("As armas continuam exigindo a mesma Força.", texto)
+            self.assertIn("#### Treino de Combate\n\n**Nível 2.**\n\nVocê escolhe **uma categoria de armas** e ganha treino com todas as armas dessa categoria.", texto)
+            self.assertIn("Todas as 13 categorias das listas Simples, Marcial e Arma de Fogo.", texto)
+            self.assertIn("A Força exigida continua a mesma.", texto)
             self.assertEqual(texto.count("#### Arma Condutora"), 1)
 
     def test_panorama_contem_os_seis_caminhos_e_as_dezoito_trilhas(self):

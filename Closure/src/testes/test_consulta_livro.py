@@ -17,6 +17,39 @@ PRONTO = bool(site_prompt.motores()) and (site_prompt.CACHE / "nucleo.js").exist
 
 @unittest.skipUnless(PRONTO, "sem motor ou página montada")
 class ConsultaDoLivro(unittest.TestCase):
+    def test_duvidas_de_mesa_r80(self):
+        casos = [
+            ("Qual o dano do soco de um Pugilista nível 16?", ["incursor--inc-corpo"], "| 2 | 10 a 17 | 1d8 |"),
+            ("Como mudar de arma gastando menos ações com Sem Energia?",
+             ["equip--eq-manipular", "rotas--rota-passivas-marciais"], "Maldição do Inventário"),
+            ("Quanto custa um uniforme 3?", ["equip--eqc-precos"], "| Traje 3 | 270.000 |"),
+            ("Feitiço crita?", ["geral--critico", "geral--ataques"], "Feitiços de Teste de Resistência ou Automáticos não causam crítico."),
+            ("Qual a diferença de pontos do fetiiço pra habilidade especial de invocação?",
+             ["construcao--entidades-especiais", "fundamento--pontos"], "| 5 | 11 | 15 | 4 |"),
+            ("Posso criar talentos próprios de invocação?",
+             ["construcao--entidades-passivas", "construcao--entidades-passiva-propria"], "Talento Próprio"),
+        ]
+        for pergunta, fontes, regra in casos:
+            with self.subTest(pergunta=pergunta):
+                texto, _ = self.fontes(pergunta, fontes)
+                self.assertIn(regra, texto)
+
+    def test_continuacao_de_perguntas_r80(self):
+        for antes, msg, fonte in [
+            ("Linha com a Melhoria Maior de três degraus, como fica?", "Tem como aumentar a largura?",
+             "catalogo--melhoria-maior"),
+            ("Quais ações a Expansão de uma domada usa?", "Como pego expansão nela ao construir a ficha?",
+             "campo--inv-dominio"),
+            ("Só ganho aptidão via marco de Refino?", "No meu caso sou um Receptáculo de Coexistência",
+             "origens--origem-receptaculo"),
+        ]:
+            with self.subTest(msg=msg):
+                texto, ancoras = self.montar(msg, antes)
+                self.assertIn(fonte, ancoras)
+                self.assertIn(self.livro[fonte]["texto"], texto)
+        _, ancoras = self.montar("Tem como aumentar a largura do quarto?", "Qual a largura da Linha com Maior?")
+        self.assertNotIn("catalogo--melhoria-maior", ancoras)
+
     def test_recarga_compartilhada_r80(self):
         for pergunta, outras in (
             ("Quantas vezes dá pra usar Liberação Máxima?", []),
