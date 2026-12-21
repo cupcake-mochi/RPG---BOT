@@ -217,7 +217,11 @@ def main():
             edicao = entrega['edicao']
         anterior = Path(SAIDA) / 'MANIFESTO.json'
         if anterior.exists() and not args.permitir_retrocesso:
-            velha = json.loads(anterior.read_text())['edicao_livro']
+            dados = json.loads(anterior.read_text(encoding='utf-8'))
+            velha = dados['edicao_livro']
+            parcial = dados.get('atualizacao_parcial', {}).get('edicao')
+            if parcial and int(parcial[1:]) > int(velha[1:]):
+                velha = parcial
             if int(edicao[1:]) < int(velha[1:]):
                 raise Falha(f'a origem está em {edicao}, mas o bot já usa {velha}; não vou regredir sem --permitir-retrocesso')
         blocos = blocos_do_livro(repo, args.entrega_livro / 'LIVRO-COMPLETO.md' if entrega else None)

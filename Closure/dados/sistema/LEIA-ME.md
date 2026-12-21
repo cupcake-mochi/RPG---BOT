@@ -12,6 +12,10 @@ A próxima sincronização substitui os arquivos gerados.
 | `MANIFESTO.json` | Versão do sistema, edição do livro, commit, data e contagem de blocos por capítulo | o próprio sincronizador |
 | `legado-r52.jsonl` | Regras históricas para conferir fichas anteriores à R53, fora da busca atual | Cópia preservada da R52 com SHA-256 no manifesto |
 
+## Recarga da R80
+
+A base continua na R76. Os três trechos indicados em `atualizacao_parcial` do manifesto vêm da [R80](https://github.com/cupcake-mochi/JJK---PDF---RPG/commit/7c63f31e5489bc59266032763e047e1d13647d93), páginas 366, 452 e 569. Na próxima sincronização integral use a R80 ou posterior. O comando abaixo para a R76 reproduz apenas a base histórica.
+
 ## Fontes da R76
 
 O acervo contém 576 trechos em 21 capítulos. Construir invocações passou ao

@@ -17,6 +17,20 @@ PRONTO = bool(site_prompt.motores()) and (site_prompt.CACHE / "nucleo.js").exist
 
 @unittest.skipUnless(PRONTO, "sem motor ou página montada")
 class ConsultaDoLivro(unittest.TestCase):
+    def test_recarga_compartilhada_r80(self):
+        for pergunta, outras in (
+            ("Quantas vezes dá pra usar Liberação Máxima?", []),
+            ("Quanto dura a recarga das Rupturas?", ["rotas--rota-marcial"]),
+            ("A Liberação Máxima de uma domada usa a Essência do invocador?", ["campo--inv-liberacao"]),
+            ("A recarga da Liberação Máxima é igual à da Técnica Máxima?", ["fundamento--maxima"]),
+        ):
+            with self.subTest(pergunta=pergunta):
+                texto, _ = self.fontes(pergunta, ["fundamento--liberacao", *outras])
+                self.assertIn("**5 rodadas completas**, menos **1 a cada 2 pontos de Essência**", texto)
+                self.assertIn("A rodada do uso não conta", texto)
+                self.assertIn("você e suas domadas não podem usar nenhuma Liberação", texto)
+                self.assertIn("esperam as rodadas 2, 3 e 4", texto)
+
     def test_criacao_traz_o_link_da_ficha_do_pdf_r76(self):
         texto, _ = self.fontes("No livro, como funciona Criar um personagem?", ["ab--ab-criacao"])
         urls = re.findall(r"https://docs\.google\.com/spreadsheets/[^\s)]+", texto)

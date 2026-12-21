@@ -455,6 +455,16 @@ function fontesPorNomeDeMesa(texto) {
 // fontes, nunca copiam números ou conclusões de regras para dentro do código.
 function fontesDeUso(texto) {
   const t = nrm(texto);
+  // A recarga de todas as Liberações é a do invocador, inclusive ao trocar de domada.
+  const ruptura = /\brupturas?\b/.test(t) && /\b(?:recarga|rodadas?|essencia|kata|tecnica marcial|vezes)\b/.test(t);
+  if (ruptura || /\bliberac(?:ao|oes) maximas?\b/.test(t) ||
+      (/\bliberac(?:ao|oes)\b/.test(t) && /\b(?:recarga|domadas?|invocador|essencia)\b/.test(t))) {
+    const fontes = ["fundamento--liberacao"];
+    if (ruptura) fontes.push("rotas--rota-marcial");
+    if (/\b(?:invoc\w*|domadas?|entidades?)\b/.test(t)) fontes.push("campo--inv-liberacao");
+    if (/\btecnica maxima\b/.test(t)) fontes.push("fundamento--maxima");
+    return fontes;
+  }
   const entidade = /\b(?:invoc\w*|entidades?|shikigami\w*)\b/.test(t);
   const duasArmas = /\b(?:empunhadura dupla|dual wield(?:ing)?|duas armas|dois punhais|(?:uma )?arma em cada mao)\b/.test(t);
   if (duasArmas) return ["equip--eq-propriedades", "equip--eqa-armas",

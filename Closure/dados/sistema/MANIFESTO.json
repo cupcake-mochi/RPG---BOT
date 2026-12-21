@@ -133,5 +133,18 @@
     "edicao": "R76",
     "texto_sha256": "b683008a592f2133b822e073ddf4a44163623f210f2a4f0b1dd43c697bace5a9",
     "pdf_sha256": "28d63422cee2891a97964ab1fd308f578a01109a6ac0334b14e3d65728e8368d"
+  },
+  "atualizacao_parcial": {
+    "tipo": "entrega_local_aprovada",
+    "pasta": "livro-diagramado-r80",
+    "edicao": "R80",
+    "texto_sha256": "ae34bef585fbe30026260dcd8ffbf33e85259916a3914505049f7803fe836b54",
+    "pdf_sha256": "e423296f18df2076608b136650615aaa1ae2c338e2716c6872fba9fcc9c3969b",
+    "commit_pdf": "7c63f31e5489bc59266032763e047e1d13647d93",
+    "ancoras": [
+      "fundamento--liberacao",
+      "rotas--rota-marcial",
+      "campo--inv-liberacao"
+    ]
   }
 }
