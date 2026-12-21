@@ -22,7 +22,8 @@ COM_TREINOS_CAMINHO = "13/12 + treinos do Caminho"
 COM_CADASTROS = "14/12 + cadastros"
 COM_REQUISITOS = "14/12 + requisitos"
 COM_HERANCA = "14/12 + herança de origens"
-ATUAL = "19/12 + reinício de progressão"
+COM_REINICIO = "19/12 + reinício de progressão"
+ATUAL = "19/12 + treino por categoria"
 EXPANDIDA = "04/12 + quartetos antigos"
 INV = "Fichas de Invocações"
 PRINCIPAL = "Ficha Principal"
@@ -30,6 +31,30 @@ PESSOAL = "Ficha Pessoal"
 LISTAS = "Listas de Configurações"
 AJUSTES = "Histórico de ajustes"
 MISSOES = "Missões e XP"
+ABAS_VISUAIS = ("Ciclo Maldito - Capa", "Guia da Ficha", PRINCIPAL, PESSOAL,
+                "Ficha de Habilidades", INV, "Ficha Amaldiçoada", MISSOES, "Configurações")
+FONTE_VISUAL = ("fontFamily", "fontSize", "underline", "strikethrough")
+FORMATO_VISUAL = ("horizontalAlignment", "verticalAlignment", "wrapStrategy",
+                  "padding", "textDirection", "textRotation")
+ARTES_EXTERNAS = "importFunctionsExternalUrlAccessAllowed"
+# As caixas ampliadas usam as alturas atuais do modelo como mínimo na migração.
+# Os números abaixo são linhas da guia, com início e fim inclusivos.
+FAIXAS_TEXTO_TECNICA = (
+    (14, 19), (22, 26), (30, 30), (32, 34), (37, 40),
+    (47, 47), (49, 54), (66, 66), (72, 76), (82, 83),
+    (91, 95), (99, 104), (109, 114), (117, 121), (125, 129),
+)
+LINHAS_NOME_FEITICOS = (134, 156, 178, 200, 224, 246, 268, 290, 314, 336, 358, 380)
+LINHAS_NOME_APTIDOES = (142, 162, 225, 245)
+LINHAS_MINIMAS_TECNICA = frozenset(
+    linha
+    for inicio, fim in (
+        *FAIXAS_TEXTO_TECNICA,
+        *(faixa for n in LINHAS_NOME_FEITICOS for faixa in ((n, n), (n + 2, n + 7), (n + 18, n + 19))),
+        *(faixa for n in LINHAS_NOME_APTIDOES for faixa in ((n + 1, n + 2), (n + 17, n + 18))),
+    )
+    for linha in range(inicio - 1, fim)
+)
 FORMATO_DATA_MISSAO = {"type": "DATE", "pattern": "dd/mm/yyyy"}
 PORTE = ("Acervo pessoal", "CZ41")
 ASSINATURAS = [(PRINCIPAL, "AF11"), (PRINCIPAL, "BM10"), (LISTAS, "S2"),
@@ -48,7 +73,8 @@ ASSINATURAS += [(PRINCIPAL, "AF26"), (PRINCIPAL, "BO8"), (PRINCIPAL, "BQ29"),
 ASSINATURAS += [("Configurações", "C14"), ("Configurações", "I13")]
 ASSINATURAS.append((LISTAS, "V19"))
 HISTORICO = ("anteriores_recentes", "antes_dos_extras", "antes_do_evocador", "antes_da_revisao", "antes_dos_ajustes", "antes_do_caminho")
-HISTORICO += ("antes_dos_cadastros", "antes_dos_requisitos", "antes_da_heranca", "antes_do_reinicio")
+HISTORICO += ("antes_dos_cadastros", "antes_dos_requisitos", "antes_da_heranca", "antes_do_reinicio",
+              "antes_do_treino_por_categoria")
 FOTO = json.loads(Path(__file__).with_name("edicoes_ficha.json").read_text(encoding="utf-8"))
 
 
@@ -104,12 +130,35 @@ class Aba:
     mesclas: dict
     celulas: dict
     alertas: list = field(default_factory=list)
+    formatos: dict = field(default_factory=dict)
+    alturas: dict = field(default_factory=dict)
+    larguras: dict = field(default_factory=dict)
+    oculta: bool = False
 
     def valor(self, a):
         return self.celulas.get(a, {}).get("userEnteredValue")
 
     def valores(self):
         return {a: d["userEnteredValue"] for a, d in self.celulas.items() if d.get("userEnteredValue")}
+
+
+class Ficha(dict):
+    artes_externas = False
+
+
+def valor_com_aparencia(valor):
+    return bool(valor) and "boolValue" not in valor
+
+
+def formato_visual(estilo):
+    formato = {k: estilo[k] for k in FORMATO_VISUAL if k in estilo}
+    if "padding" in formato:
+        formato["padding"] = {k: estilo["padding"].get(k, 0) for k in ("top", "right", "bottom", "left")}
+    fonte = estilo.get("textFormat", {})
+    atributos = {k: fonte[k] for k in FONTE_VISUAL if k in fonte}
+    if atributos:
+        formato["textFormat"] = atributos
+    return formato
 
 
 def abas(resposta):
@@ -119,19 +168,31 @@ def abas(resposta):
         g = p.get("gridProperties")
         if not g or p["title"] in saida:
             raise Incompativel(p["title"])
-        mesclas, celulas, alertas = {}, {}, []
+        aba = Aba(p.get("sheetId", 0), (g["rowCount"], g["columnCount"]), {}, {},
+                  oculta=p.get("hidden") is True)
         for m in s.get("merges", []):
             i, j = m.get("startRowIndex", 0), m.get("startColumnIndex", 0)
-            mesclas[endereco(i, j)] = (m["endRowIndex"] - i, m["endColumnIndex"] - j)
+            aba.mesclas[endereco(i, j)] = (m["endRowIndex"] - i, m["endColumnIndex"] - j)
+        visual = p["title"] in ABAS_VISUAIS
         for bloco in s.get("data", []):
+            if visual:
+                for medidas, chave, desloc in ((aba.alturas, "rowMetadata", "startRow"),
+                                               (aba.larguras, "columnMetadata", "startColumn")):
+                    medidas.update({i: d["pixelSize"] for i, d in
+                                    enumerate(bloco.get(chave, []), bloco.get(desloc, 0))
+                                    if d.get("pixelSize", 0) > 0})
             for i, linha in enumerate(bloco.get("rowData", []), bloco.get("startRow", 0)):
                 for j, c in enumerate(linha.get("values", []), bloco.get("startColumn", 0)):
                     d = dados(c, data_missao=p["title"] == MISSOES and j == 18 and linha_de_missao(i))
                     if d:
-                        celulas[endereco(i, j)] = d
+                        a = endereco(i, j)
+                        aba.celulas[a] = d
+                        regra = c.get("dataValidation", {}).get("condition", {}).get("type")
+                        if visual and regra != "BOOLEAN" and valor_com_aparencia(d.get("userEnteredValue")):
+                            aba.formatos[a] = formato_visual(c.get("userEnteredFormat", {}))
                     if c.get("effectiveValue", {}).get("errorValue") or fora_do_menu(c):
-                        alertas.append(endereco(i, j))
-        saida[p["title"]] = Aba(p.get("sheetId", 0), (g["rowCount"], g["columnCount"]), mesclas, celulas, alertas)
+                        aba.alertas.append(endereco(i, j))
+        saida[p["title"]] = aba
     return saida
 
 
@@ -161,7 +222,8 @@ def conferir_historico(ficha, versao):
         if nome != AJUSTES and (aba.gid == ref["id"] or nome.casefold() == AJUSTES.casefold()):
             raise Incompativel(nome)
     historico = ficha.get(AJUSTES)
-    if versao not in (COM_AJUSTES, COM_DESTAQUES, COM_TREINOS_CAMINHO, COM_CADASTROS, COM_REQUISITOS, COM_HERANCA, ATUAL):
+    if versao not in (COM_AJUSTES, COM_DESTAQUES, COM_TREINOS_CAMINHO, COM_CADASTROS, COM_REQUISITOS,
+                      COM_HERANCA, COM_REINICIO, ATUAL):
         # Nas edições de 18 abas este nome pode ser uma criação particular.
         if historico is not None:
             raise Incompativel(AJUSTES)
@@ -194,7 +256,9 @@ def edicao(ficha):
             # O reinício altera apenas a progressão de XP. Preservar a
             # identificação das edições anteriores à tabela da campanha.
             if versao == COM_HERANCA and resumo(ficha["Missões e XP"].valor("F5")) == FOTO.get("progresso_com_reinicio"):
-                versao = ATUAL
+                versao = COM_REINICIO
+                if resumo(ficha["Guia da Ficha"].valor("F25")) == FOTO.get("guia_treino_por_categoria"):
+                    versao = ATUAL
             conferir_historico(ficha, versao)
             # Uma edição no primeiro quarteto não atualiza as cópias já expandidas.
             if versao == ATUAL and any(
@@ -252,6 +316,12 @@ def criar_quartetos(aba, grupos):
 def assinatura(ficha):
     # A cópia de aba própria recebe outro gid. Valores calculados podem mudar sem edição.
     return resumo({n: resumo([s.tamanho, s.mesclas, s.celulas]) for n, s in ficha.items()})
+
+
+def assinatura_visual(ficha):
+    return resumo({n: [aba.oculta, aba.alturas, aba.larguras,
+                       {a: f for a, f in aba.formatos.items() if f and valor_com_aparencia(aba.valor(a))}]
+                   for n, aba in ficha.items() if n in ABAS_VISUAIS})
 
 
 @dataclass
@@ -312,50 +382,113 @@ def faixas_de_cor(gid, linhas):
     return pedidos
 
 
+def copiar_medidas(gid, dimensao, anteriores, atuais, *, manter_minimo=()):
+    blocos = []
+    for indice, tamanho in sorted(anteriores.items()):
+        if indice in manter_minimo:
+            tamanho = max(tamanho, atuais.get(indice, 0))
+        if atuais.get(indice) == tamanho:
+            continue
+        atuais[indice] = tamanho
+        if blocos and blocos[-1][1] == indice and blocos[-1][2] == tamanho:
+            blocos[-1][1] = indice + 1
+        else:
+            blocos.append([indice, indice + 1, tamanho])
+    return [{"updateDimensionProperties": {
+        "range": {"sheetId": gid, "dimension": dimensao, "startIndex": inicio, "endIndex": fim},
+        "properties": {"pixelSize": tamanho}, "fields": "pixelSize"}}
+        for inicio, fim, tamanho in blocos]
+
+
+def copiar_aparencia(origem, destino, plano):
+    campos = ",".join([*("userEnteredFormat." + k for k in FORMATO_VISUAL),
+                       *("userEnteredFormat.textFormat." + k for k in FONTE_VISUAL)])
+    for nome in ABAS_VISUAIS:
+        if nome not in origem or nome not in destino:
+            continue
+        antes, depois = origem[nome], destino[nome]
+        minimo = LINHAS_MINIMAS_TECNICA if nome == "Ficha Amaldiçoada" else ()
+        plano.pedidos.extend(copiar_medidas(depois.gid, "ROWS", antes.alturas, depois.alturas,
+                                           manter_minimo=minimo))
+        plano.pedidos.extend(copiar_medidas(depois.gid, "COLUMNS", antes.larguras, depois.larguras))
+        if antes.oculta != depois.oculta:
+            depois.oculta = antes.oculta
+            plano.pedidos.append({"updateSheetProperties": {
+                "properties": {"sheetId": depois.gid, "hidden": antes.oculta}, "fields": "hidden"}})
+        for a, formato in antes.formatos.items():
+            # Guias, rótulos e regras que mudaram continuam com o estilo do modelo novo.
+            if antes.valor(a) != depois.valor(a) or formato == depois.formatos.get(a):
+                continue
+            depois.formatos[a] = formato
+            plano.pedidos.append({"updateCells": {
+                "range": faixa(depois.gid, *posicao(a)), "fields": campos,
+                "rows": [{"values": [{"userEnteredFormat": formato}]}]}})
+    if getattr(origem, "artes_externas", False) and not getattr(destino, "artes_externas", False):
+        destino.artes_externas = True
+        plano.pedidos.append({"updateSpreadsheetProperties": {
+            "properties": {ARTES_EXTERNAS: True}, "fields": ARTES_EXTERNAS}})
+
+
 def treinos_do_caminho(destino, plano):
     """A gravação pela API não dispara o onEdit da cópia."""
     def texto(aba, a):
         return (destino[aba].valor(a) or {}).get("stringValue", "").strip().casefold()
 
     caminho = texto(PRINCIPAL, "C6")
-    if not caminho:
-        return
     config = "Configurações"
     linha = next((i for i in range(11, 17) if texto(LISTAS, f"S{i}") == caminho), None)
-    if linha:
+    fixas, modo = set(), ""
+    if caminho and linha:
         fixas = {texto(LISTAS, f"{c}{linha}") for c in "TU"}
         modo = texto(LISTAS, f"V{linha}")
-    elif caminho == texto(config, "C537"):
+    elif caminho and caminho == texto(config, "C537"):
         fixas = {texto(config, "F544"), texto(config, "F545")}
         modo = texto(config, "F547")
-    else:
-        return
 
-    def marcar(nome, caixa, fonte):
+    def gravar(nome, caixa, valor):
         aba = destino[nome]
-        if aba.valor(caixa) not in (None, {"boolValue": False}):
-            return
-        valor = {"formulaValue": f"='{LISTAS}'!{fonte}"}
         aba.celulas.setdefault(caixa, {})["userEnteredValue"] = valor
         plano.pedidos.append({"updateCells": {
             "range": faixa(aba.gid, *posicao(caixa)), "fields": "userEnteredValue",
             "rows": [{"values": [{"userEnteredValue": valor}]}]}})
         plano.contagem[nome] += 1
 
+    def marcar(nome, caixa, formula):
+        if destino[nome].valor(caixa) in (None, {"boolValue": False}):
+            gravar(nome, caixa, {"formulaValue": formula})
+
     for i in range(10, 33):
         nome = texto(PRINCIPAL, f"C{i}")
         if nome and nome in fixas:
-            marcar(PRINCIPAL, f"M{i}", f"S{i+10}")
+            marcar(PRINCIPAL, f"M{i}", f"='{LISTAS}'!S{i+10}")
     categorias = {"arma de fogo", "balestra"} if modo == "fogo e balestra" else set()
     if modo == "categorias selecionadas":
         categorias = {texto(config, f"F{i}") for i in range(548, 561)}
-    caixas = ("AA38", "AA47", "AE38", "AE46", "AI38", "AI44", "AI48",
-              "AM38", "AM44", "AM48", "AR38", "AR44", "AR48")
-    for i, caixa in enumerate(caixas, 20):
+    grupos = (("AA38", 46), ("AA47", 50), ("AE38", 45), ("AE46", 50),
+              ("AI38", 43), ("AI44", 47), ("AI48", 50),
+              ("AM38", 43), ("AM44", 47), ("AM48", 50),
+              ("AR38", 43), ("AR44", 47), ("AR48", 50))
+    pessoal = destino[PESSOAL]
+    for i, (caixa, ultima) in enumerate(grupos, 20):
         linha, coluna = posicao(caixa)
         nome = texto(PESSOAL, endereco(linha, coluna + 1))
-        if modo == "todas" or (nome and nome in categorias):
-            marcar(PESSOAL, caixa, f"V{i}")
+        fixa = modo == "todas" or (nome and nome in categorias)
+        auto = f"='{LISTAS}'!V{i}"
+        if fixa:
+            marcar(PESSOAL, caixa, auto)
+        valor = pessoal.valor(caixa) or {}
+        if "formulaValue" in valor and valor["formulaValue"] != auto:
+            # A cópia calculará fórmulas próprias; o migrador não tenta avaliá-las.
+            continue
+        ativa = valor.get("boolValue") is True or (valor.get("formulaValue") == auto and fixa)
+        letras = caixa.rstrip("0123456789")
+        formula = f"=${letras}${linha + 1}"
+        for r in range(linha + 2, ultima + 1):
+            arma = f"{letras}{r}"
+            if ativa:
+                marcar(PESSOAL, arma, formula)
+            elif pessoal.valor(arma) == {"formulaValue": formula}:
+                gravar(PESSOAL, arma, {"boolValue": False})
 
 
 def planejar(origem, destino):
@@ -464,4 +597,5 @@ def planejar(origem, destino):
                     nova.celulas.pop(a, None)
             plano.contagem[nome] += 1
     treinos_do_caminho(destino, plano)
+    copiar_aparencia(origem, destino, plano)
     return plano
