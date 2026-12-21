@@ -14,6 +14,7 @@ from discord.ext import commands
 from ..clima import contexto_clima, pergunta_clima
 from ..recursos_publicos import resposta as resposta_de_link, links as links_publicos
 from ..conversa import Turno
+from .. import consulta_livro
 from ..ficha_explicacoes import texto_painel
 from ..modelo import Falhou
 from ..plantao import FUSO, MOTIVO_SEGUIMENTO, Decisao, de_plantao, decidir
@@ -278,10 +279,18 @@ class Chat(commands.Cog):
             fala = tr(fala)
         inicio_modelo = time.monotonic()
         if fala is None:
-            resposta = await bot.modelos.responder(entrada, persona=persona, gatilho=decisao.motivo, **rota)
+            def ativo():
+                return not leitura.apagados and bot.registro.opcoes_servidor(mensagem.guild.id).revisao == opcoes.revisao
+
+            anterior = next((t for t in reversed(turnos) if t.nome is not None), None)
+            mesmo_autor = anterior and anterior.autor_id == mensagem.author.id
+            fala = await consulta_livro.responder(
+                bot.modelos, entrada, texto, anterior.texto if mesmo_autor else '',
+                mensagem.guild.id == consulta_livro.ERA and opcoes.nova_terra,
+                bool(para_a_ponte.get('aviso_ficha_referencia')), opcoes.idioma, ativo,
+                persona=persona, gatilho=decisao.motivo, **rota)
             if leitura.apagados:
                 return
-            fala = resposta.texto.strip()
         if preparo.partes or preparo.silencio:
             fim = time.monotonic()
             log.info('mídia: prompt_ms=%d preparo_ms=%d modelo_ms=%d total_ms=%d',
