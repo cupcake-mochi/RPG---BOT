@@ -62,6 +62,9 @@ MESCLAS_APTIDOES = {entrada: (1, 4) for entrada in ENTRADAS_APTIDOES.values()}
 MESCLAS_APTIDOES.update({"T30": (1, 3), "W30": (1, 5)})
 ROTULOS_APTIDOES = {"T30", *(f"{col}{linha - 1}"
                              for linha in LINHAS_NOME_APTIDOES for col in ("T", "Z", "AF"))}
+# Texto da capacidade marcante e das duas menores, em blocos de quatro linhas.
+LINHAS_TEXTO_ORIGEM = frozenset(n - 1 for inicio, fim in ((66, 81), (85, 103), (107, 123))
+                                for n in range(inicio, fim + 1))
 LINHAS_MINIMAS_TECNICA = frozenset(n - 1 for n in (
     11, 12, 14, 15, 89, 97, 105, 107, 115, 123, 136, 141, 161, 224, 244,
 )) | frozenset(
@@ -484,6 +487,9 @@ def copiar_aparencia(origem, destino, plano):
             continue
         antes, depois = origem[nome], destino[nome]
         minimo = LINHAS_MINIMAS_TECNICA if nome == "Ficha Amaldiçoada" else ()
+        if nome == PESSOAL:
+            # A ficha antiga cortava a quarta linha de cada bloco.
+            minimo = LINHAS_TEXTO_ORIGEM
         if nome == "Guia da Ficha":
             # Cada revisão pode ampliar as instruções ou os tutoriais ilustrados.
             minimo = set(depois.alturas)

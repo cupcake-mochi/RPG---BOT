@@ -34,6 +34,14 @@ class Textos(unittest.TestCase):
             self.assertNotEqual(assinatura, abas[aba]["valores"])
             self.assertFalse(set(textos["antes"][aba]) & set(abas[aba].get("provas", {})), aba)
 
+    def test_altura_do_texto_da_origem_nao_volta_a_cortar(self):
+        def pessoal(h):
+            return {mg.PESSOAL: mg.Aba(1, (150, 24), {}, {}, alturas=h, larguras={})}
+        antes, depois = pessoal({20: 60, 65: 88, 70: 140, 106: 88}), pessoal({20: 30, 65: 108, 70: 108, 106: 108})
+        mg.copiar_aparencia(antes, depois, mg.Plano())
+        # O texto fica com a altura da Oficial; o resto, com a que o jogador deixou.
+        self.assertEqual(depois[mg.PESSOAL].alturas, {20: 60, 65: 108, 70: 140, 106: 108})
+
 
 if __name__ == "__main__":
     unittest.main()
