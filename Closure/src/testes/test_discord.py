@@ -154,7 +154,7 @@ class CamadaDoDiscord(unittest.IsolatedAsyncioTestCase):
         self.assertIn('sem som', webhook.send.call_args.args[0])
         self.montar.return_value = [{'role':'user','content':'sistema'}, {'role':'user','content':'Quanto custa uma katana?'}]
         self.bot.modelos.responder.side_effect = [Resposta(
-            '[[L270|A Katana custa ¥48.000]] A Katana custa ¥48.000.', 'vertex', 'm', 900, 20, 300, False)]
+            '[[L258|A Katana custa ¥48.000]] A Katana custa ¥48.000.', 'vertex', 'm', 900, 20, 300, False)]
         await chat.on_message(_mensagem('Closure, quanto custa uma katana?', canal))
         self.bot.modelos.responder.assert_awaited_once()
         entrada = self.bot.modelos.responder.call_args.args[0]
