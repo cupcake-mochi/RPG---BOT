@@ -35,7 +35,7 @@ class Criacoes:
         from .modelos import CriacaoBloqueada
         self._autorizar(membro, Acao.CADASTRAR)
         try:
-            modelo = CICLO_2026 if self.pode_ficha_nova(membro.usuario) else MODELO
+            modelo = CICLO_2026 if self.pode_ficha_nova(membro.usuario, membro.servidor) else MODELO
             return self._origem_modelo_copia(membro.servidor, modelo)["origem"]
         except Conflito:
             # Servidor que escolheu a Era ou um modelo próprio: ainda não criamos a partir deles.
@@ -56,7 +56,7 @@ class Criacoes:
         chave = hash_texto("vazia:" + pedido)
         with self._transacao():
             c = self._conexao_do_dono(membro, conexao)
-            modelo = CICLO_2026 if self.pode_ficha_nova(membro.usuario) else MODELO
+            modelo = CICLO_2026 if self.pode_ficha_nova(membro.usuario, membro.servidor) else MODELO
             origem = self._origem_modelo_copia(membro.servidor, modelo)
             retomar = None
             rows = self.db.execute("SELECT * FROM copias_rest WHERE servidor=? AND ator=? ORDER BY criado,operacao",
@@ -151,7 +151,7 @@ def nome_do_arquivo(nome):
     return "Ficha - " + " ".join(limpo.split())[:100]
 
 
-async def criar_ficha(servico, servidor, usuario, ref, *, esperas=(5, 15)):
+async def criar_ficha(servico, servidor, usuario, ref, *, esperas=(5, 15), assentar=(5, 10, 20, 30)):
     """Roda na fila das consultas. Devolve o cartão cadastrado e o ID da cópia."""
     from .provedores import ErroProvedor
     b, p = servico._banco, servico.provedores
@@ -183,7 +183,8 @@ async def criar_ficha(servico, servidor, usuario, ref, *, esperas=(5, 15)):
             return await localizar(acesso, d["origem"])
 
     async def validar(acesso, arquivo, modelo):
-        for espera in (*esperas, None):
+        # Nos primeiros segundos a cópia ainda recalcula, e o Drive conta isso como mudança.
+        for espera in (*(assentar if modelo == CICLO_2026 else esperas), None):
             try:
                 if modelo == CICLO_2026:
                     from closure_bot.ficha_nova.leitor import VERSAO
@@ -194,7 +195,7 @@ async def criar_ficha(servico, servidor, usuario, ref, *, esperas=(5, 15)):
                 return await p.validar_arquivo(acesso, arquivo)
             except ErroProvedor as exc:
                 # A cópia recém-criada pode demorar um pouco pra responder pela API.
-                if espera is None or exc.codigo not in ("acesso", "temporario", "formato"):
+                if espera is None or exc.codigo not in ("acesso", "temporario", "formato", "alterada"):
                     raise
                 await asyncio.sleep(espera)
 

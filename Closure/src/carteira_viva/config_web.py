@@ -56,12 +56,14 @@ class ConfigWeb:
     def pode_preencher(self, usuario):
         return "todos" in self.preencher or usuario in self.preencher
 
+    # A ficha atual e a atualização valem em qualquer servidor do bot (Mizuki, 27/12/2026). CARTEIRA_MIGRACAO_GUILDS
+    # deixou de escolher servidores: preenchida, liga o recurso para todos; vazia, volta ao teste por conta.
     def pode_ficha_nova(self, usuario, servidor=None):
-        return (str(servidor) in self.migracao_servidores
+        return (bool(self.migracao_servidores)
                 or "todos" in self.ficha_nova or usuario in self.ficha_nova)
 
     def pode_atualizar(self, usuario, servidor=None):
-        return (str(servidor) in self.migracao_servidores
+        return (bool(self.migracao_servidores)
                 or (self.pode_ficha_nova(usuario) and usuario in self.atualizar and usuario != "todos"))
 
     @property

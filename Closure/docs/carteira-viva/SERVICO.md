@@ -86,7 +86,7 @@ As seguintes variáveis devem ser fornecidas pelo ambiente, fora do Git:
 | `CARTEIRA_GOOGLE_CLIENT_ID` / `CARTEIRA_GOOGLE_CLIENT_SECRET` | Cliente OAuth Google do tipo web |
 | `CARTEIRA_GOOGLE_PROJECT_NUMBER` | Número do mesmo projeto do cliente/Picker |
 | `CARTEIRA_PICKER_API_KEY` | Chave restrita às APIs e origens necessárias ao Picker |
-| `CARTEIRA_GUILDS` | IDs dos servidores permitidos, separados por vírgula |
+| `CARTEIRA_GUILDS` | IDs de servidores sempre atendidos, separados por vírgula. Os outros em que o bot está são descobertos no Discord |
 | `CARTEIRA_CRIAR` | Opcional. Quem pode criar ficha vazia pelo bot: vazio = ninguém, IDs do Discord separados por vírgula, ou `todos` |
 | `CARTEIRA_PREENCHER` | Opcional. Quem pode preencher a ficha pelo site: mesma forma do `CARTEIRA_CRIAR` |
 | `CARTEIRA_DEV` | `1` apenas para permitir HTTP em loopback no piloto local |

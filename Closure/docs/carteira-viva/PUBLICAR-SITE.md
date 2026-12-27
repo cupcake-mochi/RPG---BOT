@@ -32,8 +32,27 @@ motor carregado usa uns 60 MB; o bot ficou em uns 150 MB no dia todo.
 - **Autocompletar:** `/personagem excluir` (e os outros com personagem) só sugere nomes vistos num `/personagens` do último minuto. Sem isso, aparece "Nenhuma opção". **Ajustado (PR #129):** sem nomes guardados, o bot busca a lista do próprio jogador no site (prazo de 2,5 s; se demorar, a próxima tecla já acha).
 - **Modelo do servidor:** `/personagem modelo_configurar` exigia o formato 12. **Ajustado (PR #129):** aceita 12 e 13.
 
-Servidores liberados em `CARTEIRA_GUILDS`: o servidor principal (`GUILD_ID` do
-bot) e o servidor que tem campanha cadastrada no `ficha-campanhas.json`.
+### Situação em 27/12/2026
+
+- O site atende qualquer servidor em que o bot está. A lista vem do próprio Discord; `CARTEIRA_GUILDS` só garante os
+  servidores que continuam atendidos se essa consulta falhar. Cargos, revisores e modelo continuam por servidor.
+- `CARTEIRA_MIGRACAO_GUILDS` com qualquer servidor liga a ficha atual e a atualização em todos. Vazia, volta ao teste
+  por conta.
+- `CARTEIRA_PREENCHER=todos` está nas variáveis do painel da Discloud, que vencem o `.env`.
+- O código desta pasta é o mesmo que está no ar. Antes disso o GitHub estava semanas atrás da Discloud.
+
+### Trocar um texto da ficha oficial
+
+O `GC:atualizar` compara a planilha oficial com as assinaturas de `edicao_paineis.json`. Mudar uma célula sem avisar o
+site faz a atualização parar para todos. Para trocar só textos, sem mexer na estrutura:
+
+1. Calcule a assinatura nova das abas e preencha `textos_do_livro`: `valores` (assinatura nova de cada aba), `antes`
+   (resumo do que havia em cada célula) e `marca` (a célula que diz a edição do livro).
+2. Publique o site. Ele aceita a planilha com o texto antigo e com o novo.
+3. Troque os textos na oficial, deixando a célula de `marca` por último.
+4. Quem já tem cópia recebe os textos novos pelo `GC:atualizar`.
+
+Para voltar atrás, a ordem é a inversa: primeiro a planilha, depois o site.
 
 ### Migração da ficha no Era (06/12/2026)
 
@@ -55,9 +74,9 @@ bot) e o servidor que tem campanha cadastrada no `ficha-campanhas.json`.
 - Pra fechar de novo: esvaziar `CARTEIRA_CRIAR`, montar o pacote e publicar o site. O bot não precisa de publicação.
 - Sem teste: Brave com o escudo ligado. O aparelho usado pelo jogador convidado não foi anotado.
 
-### Preencher a ficha pelo site (ainda não publicado)
+### Preencher a ficha pelo site (publicado em 27/12/2026)
 
-- Entra fechado: sem `CARTEIRA_PREENCHER` no `.env` do site, a rota nega e os botões não aparecem.
+- Sem `CARTEIRA_PREENCHER`, a rota nega e os botões não aparecem. Hoje está em `todos`.
 - Ordem: publicar o site com o ID de quem vai testar, preencher uma ficha de teste inteira pela página, exportar na
   caixa "Bot:" e conferir a análise; só depois `todos`. O bot não precisa de publicação.
 - Pra fechar de novo: esvaziar a variável, montar o pacote e publicar o site.

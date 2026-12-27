@@ -12,13 +12,15 @@ from .sessoes import SessaoEncerrada, nome_cookie
 
 STATIC=Path(__file__).with_name('static')
 PID=re.compile(r'[a-f0-9]{32}\Z')
+GID=re.compile(r'[1-9][0-9]{0,21}\Z')
 
 
 def contexto(request):
     from .web import CFG
     gid=request.match_info['servidor']
     pid=request.match_info.get('personagem')
-    if gid not in request.app[CFG].servidores or (pid is not None and not PID.fullmatch(pid)):
+    # Aqui só o formato. Participação, cargos e dono são conferidos no Discord para este servidor, em identidade().
+    if not GID.fullmatch(gid) or (pid is not None and not PID.fullmatch(pid)):
         raise web.HTTPNotFound(text='{"erro":"acesso"}',content_type='application/json')
     return gid,pid
 
@@ -218,7 +220,7 @@ async def retorno_modelo(request, state):
     d = await banco(request, "consumir_modelo", sid(request), state)
     cfg, p = request.app[CFG], request.app[PROVEDORES]
     gid, pid, uid = d["servidor"], d["personagem"], d["usuario"]
-    if gid not in cfg.servidores or not cfg.pode_atualizar(uid, gid):
+    if not cfg.pode_atualizar(uid, gid):
         raise AcessoNegado("Atualização indisponível.")
     destino = cfg.origem + f"/carteira/{gid}/{pid}"
     if "error" in request.query or not request.query.get("code"):

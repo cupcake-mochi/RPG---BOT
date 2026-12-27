@@ -63,11 +63,11 @@ class NavegadorTeste(unittest.IsolatedAsyncioTestCase):
                 self.assertTrue(retorno.headers["Location"].endswith(self.pid + "?modelo=ok"))
                 self.assertEqual(versao.call_args.args[1], ID_CICLO_2026)
 
-    async def test_migracao_liberada_por_servidor_e_nao_global(self):
+    async def test_migracao_liberada_em_todos_mas_so_com_o_proprio_personagem(self):
         from carteira_viva.web import CFG
         cfg = replace(self.cfg, migracao_servidores=frozenset({"111"}))
         self.assertTrue(cfg.pode_ficha_nova("222", "111"))
-        self.assertFalse(cfg.pode_ficha_nova("222", "333"))
+        self.assertTrue(cfg.pode_ficha_nova("222", "333"))  # vale em qualquer servidor desde 27/12/2026
         self.assertFalse(cfg.pode_criar("222"))
         self.assertFalse(cfg.pode_preencher("222"))
         await self.login()
@@ -75,7 +75,7 @@ class NavegadorTeste(unittest.IsolatedAsyncioTestCase):
             state = await (await self.get("sessao")).json()
             self.assertTrue(state["migrar"])
             outra = await (await self.client.get("/api/carteira/333/sessao")).json()
-            self.assertFalse(outra["migrar"])
+            self.assertTrue(outra["migrar"])
             path = "personagens/" + self.pid + "/migrar"
             self.assertEqual((await self.post(path, {"seletor": True})).status, 200)
             r = await self.client.post("/api/carteira/333/" + path, json={"seletor": True},
@@ -131,7 +131,9 @@ class NavegadorTeste(unittest.IsolatedAsyncioTestCase):
     async def test_alterar_servidor_e_id_nao_da_acesso(self):
         await self.login()
         for path in ('/api/carteira/333/personagens/'+self.pid,'/api/carteira/111/personagens/'+'a'*32):self.assertEqual((await self.client.get(path)).status,403)
-        self.assertEqual((await self.client.get('/carteira/999')).status,404)
+        # A página vazia abre para qualquer ID; os dados continuam negados onde a pessoa não está.
+        self.assertEqual((await self.client.get('/api/carteira/999/personagens/'+self.pid)).status,401)
+        self.assertEqual((await self.client.get('/carteira/nao-e-id')).status,404)
         self.assertEqual((await self.client.get('/carteira/111/nao-e-id')).status,404)
     async def test_detalhes_e_analise_sao_projecoes_privadas_sem_snapshot(self):
         await self.login();r=await self.post('personagens/'+self.pid+'/detalhes');d=await r.json();self.assertEqual(r.status,200,await r.text());self.assertIn(F1,d['arquivo']);self.assertNotIn('ficha',d);self.assertNotIn('leitura',d)

@@ -21,7 +21,8 @@
     novaAtributos: ['Distribua os pontos de criação na coluna Base. Confira o saldo na ficha. Bônus dos marcos de nível ficam separados.', 'Assign your starting points to Base. Check your budget in the sheet. Level bonuses go in separate fields.'],
     novaOrigem: ['Salve a Origem primeiro. Depois escolha as capacidades que ela libera e salve de novo.', 'Save your Origin first. Then choose the abilities it unlocks and save again.'],
     novaCaminho: ['Salve o Caminho primeiro. Depois escolha a Trilha e salve de novo. Se mudar o Caminho, revise a Trilha antiga.', 'Save your Path first. Then choose a Trail and save again. If you change your Path, check the previous Trail.'],
-    novaTreinos: ['Marque cada perícia, ofício e teste de resistência que você treinou. Confira os limites da campanha na ficha.', 'Check each trained skill, trade and saving throw. Check campaign limits in the sheet.'],
+    novaTreinos: ['Marque cada perícia, ofício e teste de resistência que você treinou. As perícias do Caminho já vêm marcadas e contam no total.', 'Check each trained skill, trade and saving throw. Skills from your Path are already checked and count toward the total.'],
+    recado: ['A ficha diz: ', 'The sheet says: '], marcada: ['marcada', 'checked'], desmarcada: ['desmarcada', 'unchecked'],
     novaRevisao: ['Abra sua planilha. Confira os avisos, os marcos de nível, os equipamentos e a técnica. Preencha o nome do jogador na Ficha Principal. Use a própria planilha para cor, caixas de ação e emissão da carteira. Aqui a gravação não aciona o script. Depois peça a análise no Discord. A ficha nova dispensa exportação.', 'Open your spreadsheet. Check warnings, level milestones, gear and your technique. Add the player’s name in Ficha Principal. Use the spreadsheet for colors, action buttons and issuing your wallet. Saving here does not run its script. Then request an analysis on Discord. No export is needed.'],
     menuVazio: ['Sem opções por enquanto. Confira na planilha.', 'No options yet. Check the spreadsheet.'],
     pericia: ['Perícia', 'Skill'], oficio: ['Ofício', 'Trade'], tr: ['Resistência', 'Saving throw'],
@@ -198,6 +199,16 @@
   function formularioNovo(f, p) {
     $('passo-texto').textContent = t('nova' + p[0].toUpperCase() + p.slice(1));
     if (p === 'revisao') return;
+    const treinos = p === 'treinos' ? Object.values(st.nova.treinos) : [], conta = el('p', 'contador');
+    const contar = () => {
+      const n = tipo => treinos.filter(c => c.chave.startsWith(tipo + '.') && (c.fixa || atual(p, c.chave, c.valor) === true)).length;
+      conta.textContent = t('usados') + n('pericia') + ' ' + t('pericias') + ' · ' + n('oficio') + ' ' + t('oficios') + ' · ' + n('tr') + ' ' + t('testes');
+    };
+    if (treinos.length) {
+      if (!treinos.some(c => c.fixa) && !st.nova.caminho.caminho.valor) f.append(el('p', 'aviso', t('semCaminho')));
+      if (st.recado_treinos) f.append(el('p', 'aviso', t('recado') + st.recado_treinos));
+      contar();
+    }
     for (const g of (p === 'origem' ? [p, 'capacidades'] : [p])) {
       const grade = el('div', 'campos-curtos');
       for (const c of Object.values(st.nova[g])) {
@@ -207,8 +218,9 @@
           i = seletor(c.menu.map(x => [x, x]), String(v), x => anota(g, k, c.tipo === 'inteiro' && x !== '' ? Number(x) : x, c.valor));
           if (!c.menu.length) { i.disabled = true; dica += ' · ' + t('menuVazio'); }
         } else if (c.tipo === 'caixa') {
-          i = el('input'); i.type = 'checkbox'; i.checked = v === true;
-          i.onchange = () => anota(g, k, i.checked, c.valor);
+          i = el('input'); i.type = 'checkbox'; i.checked = c.fixa || v === true;
+          i.disabled = !!c.fixa; if (c.fixa) dica = t('fixa') + ' · ' + dica;
+          i.onchange = () => { anota(g, k, i.checked, c.valor); contar(); };
         } else {
           i = el(k.startsWith('pessoal.') ? 'textarea' : 'input');
           i.value = String(v); i.maxLength = k.startsWith('pessoal.') ? 4000 : 100;
@@ -216,7 +228,7 @@
         }
         grade.append(campo('f-' + k, rotulo(g, k), i, dica));
       }
-      f.append(grade, botaoSalvar(g));
+      f.append(grade, ...(treinos.length ? [conta] : []), botaoSalvar(g));
     }
   }
   function desenhar() {
@@ -240,8 +252,9 @@
     const d = st.treinos, lista = g => atual(p, g, d[g].filter(x => x.marcada).map(x => x.nome));
     return Object.keys(r).length ? { pericias: lista('pericias'), oficios: lista('oficios'), testes: lista('testes'), tr_fisico: atual(p, 'tr_fisico', d.tr_fisico), troca: atual(p, 'troca', d.troca) } : {};
   }
+  const legivel = v => v === true ? t('marcada') : v === false ? t('desmarcada') : String(v);
   function valorAtual(p, k) {
-    if (st.nova) return String(st.nova[p][k].valor);
+    if (st.nova) return legivel(st.nova[p][k].valor);
     if (p === 'identidade') return st.identidade.find(c => c.chave === k).valor;
     if (p === 'atributos') return String(st.atributos.find(a => a.nome === k).valor);
     if (p === 'treinos') return k === 'tr_fisico' ? st.treinos.tr_fisico : k === 'troca' ? palavras.trocas[lang === 'en' ? 1 : 0][st.treinos.troca] : st.treinos[k].filter(x => x.marcada).map(x => x.nome).join(', ');
@@ -249,7 +262,7 @@
   }
   function valorNovo(p, dados, k) {
     const v = dados[k];
-    if (st.nova) return String(v);
+    if (st.nova) return legivel(v);
     if (p === 'treinos' && k === 'troca') return palavras.trocas[lang === 'en' ? 1 : 0][v];
     if (p === 'treinos' && k === 'pericias') return [...new Set([...st.treinos.fixas, ...v])].join(', ');
     return Array.isArray(v) ? v.join(', ') : String(v ?? st.fabrica.trilha);
