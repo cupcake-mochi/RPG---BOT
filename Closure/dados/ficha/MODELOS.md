@@ -1,21 +1,22 @@
 # Modelos de ficha
 
-## Modelos oficiais atuais · 25/10/2026
+## Modelo oficial atual · 27/12/2026
 
-O Mizuki confirmou em 25/10/2026 que os **dois** modelos abaixo são oficiais.
-A Closure e a Kal'tsit oferecem os dois, com estes nomes, quando alguém pede a
-ficha; se a pessoa citar um deles pelo nome, só esse vai. O jogador usa
-**Arquivo → Fazer uma cópia** no modelo que a mesa indicar.
+O Mizuki confirmou em 27/12/2026 que existe **uma** ficha oficial. O Era da
+Revolução usa a mesma, no nível 2, e não tem modelo próprio.
 
 | Nome mostrado | Planilha |
 |---|---|
-| Ficha · Era da Revolução | [1MQqhHbIzzyoMQY5zLKOciiT5k9Y6AMI4MCSrPhu8V_k](https://docs.google.com/spreadsheets/d/1MQqhHbIzzyoMQY5zLKOciiT5k9Y6AMI4MCSrPhu8V_k/edit) |
-| Ficha · Ciclo Maldito | [1pgLDZOYpUJrqTcwomaQl8Bjn-AuAcu_Aowd30G7YiJw](https://docs.google.com/spreadsheets/d/1pgLDZOYpUJrqTcwomaQl8Bjn-AuAcu_Aowd30G7YiJw/edit) |
+| Ficha · Ciclo Maldito (atual) | [10w6qrKJu2aIZy0eEzHZ-KZMLkMLWFHA_GdUGkRLcubI](https://docs.google.com/spreadsheets/d/10w6qrKJu2aIZy0eEzHZ-KZMLkMLWFHA_GdUGkRLcubI/edit) |
+| Ficha · Ciclo Maldito (anterior) | [1pgLDZOYpUJrqTcwomaQl8Bjn-AuAcu_Aowd30G7YiJw](https://docs.google.com/spreadsheets/d/1pgLDZOYpUJrqTcwomaQl8Bjn-AuAcu_Aowd30G7YiJw/edit) |
 
-Fonte: `r53/OFICIAIS.md` do repositório da ficha (main após o PR #17). Os links
-aparecem nos guias de criação PT/EN (`guias_ficha.py`, `recursos/guias-en.json`),
-nas respostas diretas de link (`recursos_publicos.py`) e no contexto de recursos
-públicos das duas personagens.
+A anterior só aparece em servidores sem a ficha nova liberada (`FICHA_NOVA` e
+`FICHA_NOVA_SERVIDORES`). No servidor do Era e em pedidos que citam a Era da
+Revolução, o link é sempre o da atual.
+
+A `1MQqhHbIzzyoMQY5zLKOciiT5k9Y6AMI4MCSrPhu8V_k`, antiga ficha própria do Era, não
+é mais oferecida. O endereço continua no código para o bot reconhecer o arquivo e
+nunca escrever nele.
 
 A antiga `1u0zWQFVaRTTc_VlrAJsabgAiJ1D4rTYhzG7QQWof1ro` é **histórica**: aparece
 só em relatórios antigos e em testes que usam o link como exemplo de formato.

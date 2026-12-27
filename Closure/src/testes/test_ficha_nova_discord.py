@@ -114,7 +114,7 @@ class Comandos(unittest.IsolatedAsyncioTestCase):
                     self.assertIn(modelo, texto)
                     self.assertIn(modelo, links.resposta("Qual é o link da ficha digital?", self.bot.config, "closure", idioma, uid))
                     self.assertIsNone(links.resposta("Qual é o link da ficha digital da Ana?", self.bot.config, "closure", idioma, uid))
-                    self.assertIn(links.FICHA_ERA_REVOLUCAO, texto)
+                    self.assertNotIn(links.FICHA_ERA_REVOLUCAO, texto)
                     envio = AsyncMock()
                     await self.bot.get_cog("Guias").enviar(envio, "criar", uid)
                     view = envio.call_args.kwargs["view"]

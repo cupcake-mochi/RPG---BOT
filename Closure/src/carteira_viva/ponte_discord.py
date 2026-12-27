@@ -335,7 +335,7 @@ class ConectarFicha(commands.Cog):
             d=await self.api.pedir(i.guild_id,i.user.id,'modelos')
             if escolha is not None:
                 d=await self.api.pedir(i.guild_id,i.user.id,'configurar_modelo',escolha=escolha,revisao=d['revisao'])
-            nomes={'oficiais':('Dois modelos oficiais','Both official templates'),'era':('Era da Revolução','Era da Revolução'),
+            nomes={'oficiais':('Ficha oficial','Official template'),'era':('Era da Revolução (modelo antigo)','Era da Revolução (old template)'),
                    'ciclo':('Ciclo Maldito','Ciclo Maldito'),'servidor':('Modelo do servidor','Server template')}
             titulo=nomes[d['escolha']][1 if en else 0]
             texto=(f'Template: **{titulo}**. Creation by the bot only uses the official Ciclo Maldito, with `/character create`, when enabled. Existing characters keep their sheets. Register an existing sheet with `/character register`.' if en else
@@ -347,8 +347,8 @@ class ConectarFicha(commands.Cog):
     async def modelos(self,i:discord.Interaction):await self.mostrar_modelos(i)
 
     @grupo.command(name='modelo_configurar',description='Administrador: escolha o modelo sem alterar personagens cadastrados')
-    @app_commands.choices(escolha=[app_commands.Choice(name='Padrão: dois oficiais',value='oficiais'),
-        app_commands.Choice(name='Era da Revolução',value='era'),app_commands.Choice(name='Ciclo Maldito',value='ciclo'),
+    @app_commands.choices(escolha=[app_commands.Choice(name='Padrão: ficha oficial',value='oficiais'),
+        app_commands.Choice(name='Ciclo Maldito',value='ciclo'),
         app_commands.Choice(name='Personalizado pelo Google Picker',value='servidor')])
     async def modelo_configurar(self,i:discord.Interaction,escolha:str):await self.mostrar_modelos(i,escolha)
 
@@ -356,8 +356,8 @@ class ConectarFicha(commands.Cog):
     async def templates(self,i:discord.Interaction):await self.mostrar_modelos(i)
 
     @grupo_en.command(name='set_template',description='Administrator: select a template without changing registered characters')
-    @app_commands.choices(choice=[app_commands.Choice(name='Default: both official templates',value='oficiais'),
-        app_commands.Choice(name='Era da Revolução',value='era'),app_commands.Choice(name='Ciclo Maldito',value='ciclo'),
+    @app_commands.choices(choice=[app_commands.Choice(name='Default: official template',value='oficiais'),
+        app_commands.Choice(name='Ciclo Maldito',value='ciclo'),
         app_commands.Choice(name='Custom via Google Picker',value='servidor')])
     async def set_template(self,i:discord.Interaction,choice:str):await self.mostrar_modelos(i,choice)
 

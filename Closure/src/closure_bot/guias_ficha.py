@@ -1,6 +1,6 @@
 """Criação e consulta das fichas oficiais (versão pública 1.0; contrato técnico R53, ANALISE 12).
 
-Os dois modelos oficiais e a diferença entre versão da ficha, do bot e do livro: dados/ficha/MODELOS.md.
+O modelo oficial e a diferença entre versão da ficha, do bot e do livro: dados/ficha/MODELOS.md.
 
 Fontes e revisões: docs/GUIAS-DE-USO.md. Conteúdo estático, sem ler ou editar planilhas.
 """
@@ -27,7 +27,7 @@ def orientacao_ficha(mensagem: str, historico=()) -> str:
     paginas = [(titulo, texto) for padrao, (titulo, texto) in temas if re.search(padrao, consulta)]
     if not paginas:
         return ""
-    return ("[Referência de uso das fichas oficiais Era da Revolução e Ciclo Maldito, versão pública 1.0 "
+    return ("[Referência de uso da ficha oficial Ciclo Maldito, usada também no Era da Revolução, versão pública 1.0 "
             "(contrato técnico R53; 1.0 não é a revisão do livro nem a versão do bot). "
             "Use somente os trechos pertinentes à dúvida; isto não executa ações nem certifica saldo, emissão ou salário. "
             "As instruções atuais substituem as antigas sobre saldo manual, emissão e rotina diária.\n\n" +
@@ -35,14 +35,13 @@ def orientacao_ficha(mensagem: str, historico=()) -> str:
 
 CRIAR = ("Criar uma ficha", (
     ("1. Crie sua ficha",
-     "Há dois modelos oficiais: a [Ficha · Era da "
-     "Revolução](https://docs.google.com/spreadsheets/d/1MQqhHbIzzyoMQY5zLKOciiT5k9Y6AMI4MCSrPhu8V_k/edit) e a "
+     "O modelo oficial é a "
      "[Ficha · Ciclo Maldito](https://docs.google.com/spreadsheets/d/1pgLDZOYpUJrqTcwomaQl8Bjn-AuAcu_Aowd30G7YiJw/edit). "
-     "Pergunte ao mestre qual a sua mesa usa.\n\n"
-     "**Pelo bot (só Ciclo Maldito):** use `/personagem criar` no servidor e abra o link com a mesma conta Discord. "
+     "O Era da Revolução usa a mesma ficha. Se a sua mesa tiver uma cópia própria, use o link do mestre.\n\n"
+     "**Pelo bot:** use `/personagem criar` no servidor e abra o link com a mesma conta Discord. "
      "Entre na conta Google que vai guardar a ficha, escolha o modelo e confirme. O bot copia a ficha vazia pro seu "
      "Drive e já cadastra o personagem. Ele não preenche nada. Se o seu servidor usa outro modelo, o bot avisa.\n\n"
-     "**Pela planilha (os dois modelos):** abra o modelo, entre na sua conta Google e use **Arquivo → Fazer uma cópia**. "
+     "**Pela planilha:** abra o modelo, entre na sua conta Google e use **Arquivo → Fazer uma cópia**. "
      "Dê um nome que identifique seu personagem. Pra ter o cartão em `/personagens`, cadastre a cópia com "
      "`/personagem cadastrar`.\n\n"
      "O **1.0** no cabeçalho e no número da carteira é a versão pública da ficha. Ele não indica a revisão do livro "
@@ -153,8 +152,7 @@ CRIAR = ("Criar uma ficha", (
      "suprimentos. Armas de fogo têm preço de criação próprio e podem exigir autorização.\n\n"
      "Confira treino, Força, mãos, acesso e Volume, inclusive do traje vestido. O limite normal de carga é **5 "
      "+ Força**, antes de alterações concedidas.\n\n"
-     "Na **Ciclo Maldito**, a ficha começa com **¥150.000 no EXTRATO**, como Saldo inicial. Na **Era da "
-     "Revolução**, o EXTRATO começa vazio: lance o dinheiro definido na criação da sua ficha. Na caixa **± "
+     "A ficha começa com **¥150.000 no EXTRATO**, como Saldo inicial. Na caixa **± "
      "GASTO / GANHO** da FICHA PESSOAL (O86), digite **-500** para gastar ou **2000** para ganhar. Espere a "
      "caixa limpar antes do próximo lançamento. Veja o saldo em **TOTAL DISPONÍVEL (W86)**: ele inclui "
      "extrato, salários e o "
@@ -271,9 +269,8 @@ PLANILHA = ("Conhecer a planilha", (
      "missão, tipo e os ajustes concedidos. O XP alimenta a progressão; não invente missões para alcançar o "
      "nível desejado.\n\n"
      "Em **± GASTO / GANHO (O86)**, digite **-500** para gastar ou **2000** para ganhar. O lançamento vai para "
-     "**EXTRATO** (Data, Valor, Origem), e a caixa limpa; aguarde isso antes do próximo. A **Ciclo "
-     "Maldito** começa com **¥150.000**, registrados como Saldo inicial; a **Era da Revolução** começa sem "
-     "saldo.\n\n"
+     "**EXTRATO** (Data, Valor, Origem), e a caixa limpa; aguarde isso antes do próximo. A ficha "
+     "começa com **¥150.000**, registrados como Saldo inicial.\n\n"
      "O dinheiro está em **TOTAL DISPONÍVEL (W86)**: soma o lançamento ainda na caixa, o extrato e os salários "
      "do livro e pendentes. O86 não é o saldo. Não lance salário de novo. Para ver EXTRATO no PC, use **Ver → "
      "Mostrar → EXTRATO**; a aba é oculta. Preserve os registros. Os **últimos 10 créditos salariais** ficam em "

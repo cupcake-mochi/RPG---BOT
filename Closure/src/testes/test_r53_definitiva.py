@@ -64,47 +64,50 @@ class ExplicacoesNaConversa(unittest.IsolatedAsyncioTestCase):
                 self.assertIn('não concede benefícios', texto)
         self.assertEqual(orientacao_ficha('Estou guardando um segredo.'), '')
 
-    def test_dois_modelos_oficiais_em_todas_as_respostas(self):
-        # 25/10/2026: Era da Revolução e Ciclo Maldito são oficiais; a 1u0z… é histórica.
+    def test_um_modelo_oficial_em_todas_as_respostas(self):
+        # 27/12/2026: o Era da Revolução usa a ficha oficial do Ciclo; a 1MQqh… e a 1u0z… não são mais oferecidas.
         from closure_bot import guias
-        from closure_bot.recursos_publicos import FICHA_CICLO_MALDITO, FICHA_ERA_REVOLUCAO, FICHA_OFICIAL, resposta
-        era = '1MQqhHbIzzyoMQY5zLKOciiT5k9Y6AMI4MCSrPhu8V_k'
-        ciclo = '1pgLDZOYpUJrqTcwomaQl8Bjn-AuAcu_Aowd30G7YiJw'
-        historica = '1u0zWQFVaRTTc_VlrAJsabgAiJ1D4rTYhzG7QQWof1ro'
-        self.assertIn(era, FICHA_ERA_REVOLUCAO)
-        self.assertIn(ciclo, FICHA_CICLO_MALDITO)
+        from closure_bot.recursos_publicos import FICHA_CICLO_MALDITO, FICHA_CICLO_MALDITO_2026, FICHA_OFICIAL, resposta
+        antigas = ('1MQqhHbIzzyoMQY5zLKOciiT5k9Y6AMI4MCSrPhu8V_k', '1u0zWQFVaRTTc_VlrAJsabgAiJ1D4rTYhzG7QQWof1ro')
         self.assertEqual(FICHA_OFICIAL, FICHA_CICLO_MALDITO)
+        nova = NS(le_ficha_nova=lambda *_: True)
         for idioma in ('pt-BR', 'en'):
-            guia = guias.paginas('criar', idioma)[0].description
-            for trecho in (era, ciclo, 'Era da Revolução', 'Ciclo Maldito', '1.0'):
-                self.assertIn(trecho, guia)
-            self.assertNotIn(historica, guia)
+            for tema in guias.ASSUNTOS:
+                for versao in (False, True):
+                    texto = str([e.to_dict() for e in guias.paginas(tema, idioma, nova=versao)])
+                    for antiga in antigas:
+                        self.assertNotIn(antiga, texto, (tema, idioma, versao))
+            self.assertIn(FICHA_CICLO_MALDITO, guias.paginas('criar', idioma)[0].description)
+            self.assertIn('Era da Revolução', guias.paginas('criar', idioma)[0].description)
             for persona in ('closure', 'kaltsit'):
-                texto = resposta('manda o link da ficha oficial', NS(), persona, idioma)
-                for trecho in (era, ciclo, 'Era da Revolução', 'Ciclo Maldito'):
-                    self.assertIn(trecho, texto)
-                self.assertNotIn(historica, texto)
+                for config, modelo in ((NS(), FICHA_CICLO_MALDITO), (nova, FICHA_CICLO_MALDITO_2026)):
+                    texto = resposta('manda o link da ficha oficial', config, persona, idioma)
+                    self.assertIn(modelo, texto)
+                    self.assertEqual(texto.count('docs.google.com'), 1)
+                    for antiga in antigas:
+                        self.assertNotIn(antiga, texto)
 
-    def test_modelo_citado_pelo_nome_vai_sozinho(self):
-        from closure_bot.recursos_publicos import resposta
-        era = '1MQqhHbIzzyoMQY5zLKOciiT5k9Y6AMI4MCSrPhu8V_k'
-        ciclo = '1pgLDZOYpUJrqTcwomaQl8Bjn-AuAcu_Aowd30G7YiJw'
-        so_era = resposta('manda o link da ficha oficial da Era da Revolução', NS(), 'closure')
-        self.assertIn(era, so_era); self.assertNotIn(ciclo, so_era)
-        so_ciclo = resposta('send the official sheet template for Ciclo Maldito', NS(), 'kaltsit', 'en')
-        self.assertIn(ciclo, so_ciclo); self.assertNotIn(era, so_ciclo)
-        # "era" como verbo não escolhe modelo.
-        ambos = resposta('qual era o link da ficha oficial?', NS(), 'kaltsit')
-        self.assertIn(era, ambos); self.assertIn(ciclo, ambos)
-        self.assertIn('versão pública da ficha', ambos)
+    def test_era_recebe_sempre_a_ficha_atual(self):
+        from closure_bot.recursos_publicos import ERA_SERVIDOR, FICHA_CICLO_MALDITO, FICHA_CICLO_MALDITO_2026, resposta
+        for texto in (resposta('manda o link da ficha oficial da Era da Revolução', NS(), 'closure'),
+                      resposta('manda o link da ficha oficial', NS(), 'closure', servidor=ERA_SERVIDOR),
+                      resposta('send the official sheet for Era da Revolução', NS(), 'kaltsit', 'en')):
+            self.assertIn(FICHA_CICLO_MALDITO_2026, texto)
+            self.assertIn('Era da Revolução', texto)
+            self.assertNotIn('1.0', texto)
+        # "era" como verbo não muda a resposta.
+        texto = resposta('qual era o link da ficha oficial?', NS(), 'kaltsit')
+        self.assertIn(FICHA_CICLO_MALDITO, texto)
+        self.assertIn('versão pública da ficha', texto)
         self.assertIn("sheet's public version", resposta('send the official sheet link', NS(), 'closure', 'en'))
 
-    def test_contexto_publico_nomeia_os_dois_modelos(self):
+    def test_contexto_publico_nomeia_um_modelo(self):
         from closure_bot.recursos_publicos import links, orientacao
         texto = orientacao(links(NS()))
-        self.assertIn('character_template_era_revolucao: https://docs.google.com/spreadsheets/d/1MQqh', texto)
         self.assertIn('character_template_ciclo_maldito: https://docs.google.com/spreadsheets/d/1pgLD', texto)
-        self.assertNotIn('1u0zWQ', texto)
+        self.assertIn('Era da Revolução campaign uses the same official character sheet', texto)
+        for antiga in ('1MQqh', '1u0zWQ', 'character_template_era'):
+            self.assertNotIn(antiga, texto)
 
     async def test_duas_personagens_recebem_fonte_atual_sem_executar_acoes(self):
         from closure_bot.prompt import montar

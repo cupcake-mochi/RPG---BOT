@@ -35,7 +35,7 @@ A mecânica da análise continua R53. O último deploy registrado ocorreu em
 **30/10/2026, às 23:23 (Brasília)**, runtime `229e539`, com 990 testes
 (989 aprovados e um online opcional pulado) e 91/91 arquivos instalados
 conferidos ([validação e publicação](docs/PUBLICACAO-R60-2026-10-30.md)).
-As duas fichas oficiais, Era da Revolução e Ciclo Maldito, mostram a versão pública **1.0**, que não é a
+A ficha oficial do Ciclo Maldito vale também para o Era da Revolução. A edição anterior mostra a versão pública **1.0**, que não é a
 revisão do livro nem a versão do bot ([modelos](dados/ficha/MODELOS.md)). Os cartões ANALISE 12 usam
 o motor R53; formatos antigos mantêm sua referência histórica separada.
 A análise não usa um modelo de linguagem para decidir contas ou aprovações.

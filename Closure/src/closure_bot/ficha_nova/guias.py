@@ -1,17 +1,17 @@
 """Passos específicos do Ciclo atual. Abas e campos mantêm os nomes da planilha."""
-from ..recursos_publicos import FICHA_CICLO_MALDITO_2026 as CICLO, FICHA_ERA_REVOLUCAO as ERA
+from ..recursos_publicos import FICHA_CICLO_MALDITO_2026 as CICLO
 
 COPIA = (
     ("Faça sua cópia", f"Abra o [Ciclo Maldito]({CICLO}) ou a cópia indicada pelo mestre. "
      "No computador, clique em **Arquivo → Fazer uma cópia**. No celular, abra no Planilhas Google e use "
      "**⋮ → Compartilhar e exportar → Fazer uma cópia**. Dê um nome e abra a sua cópia. "
      "Se estiver disponível, `/personagem criar` faz a cópia no seu Drive.\n\n"
-     f"Vai jogar [Era da Revolução]({ERA})? Use o modelo desse mundo. Os passos a seguir são do Ciclo."),
+     "O Era da Revolução usa esta mesma ficha."),
     ("Make a copy", f"Open [Ciclo Maldito]({CICLO}) or the version your GM provided. "
      "On desktop, choose **File → Make a copy**. In the Google Sheets mobile app, use "
      "**⋮ → Share & export → Make a copy**. Name and open your copy. "
      "If available, `/character create` makes the copy in your Drive.\n\n"
-     f"Playing [Era da Revolução]({ERA})? Use its own template. These steps are for Ciclo."))
+     "Era da Revolução uses this same sheet."))
 NIVEL = (
     ("Confira o nível", "Veja o nível no alto da **Ficha Principal**. A oficial começa no 2. "
      "Se a mesa começa no 10 e você já vê 10, siga adiante. Se ainda vê 2, confirme com o mestre e "
