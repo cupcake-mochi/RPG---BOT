@@ -1,0 +1,256 @@
+{
+ "geral--turnos": {
+  "Rodadas": "Rodadas e turnos",
+  "Turno": "Turno do personagem"
+ },
+ "geral--interacao": {
+  "Interação": "Interação em combate"
+ },
+ "geral--ataques": {
+  "Ataque": "Ataque e defesa"
+ },
+ "geral--critico": {
+  "Dano do ataque": "Dano e crítico"
+ },
+ "geral--contencoes": {
+  "Escapar": "Escapar de um agarrão"
+ },
+ "geral--movimento": {
+  "Movimento": "Movimento e terreno"
+ },
+ "geral--espacos": {
+  "Espaço": "Espaço e tamanho"
+ },
+ "geral--distancias": {
+  "Distância": "Distância e altura"
+ },
+ "geral--rastejar": {
+  "Rastejar": "Rastejar e se espremer"
+ },
+ "geral--arrasto": {
+  "Arrastar": "Arrastar e transportar"
+ },
+ "geral--perceber": {
+  "Percepção": "Percepção e visibilidade",
+  "Localizar": "Ver e localizar",
+  "Luz": "Luz e obstáculos"
+ },
+ "geral--ocultacao-ataque": {
+  "Ocultação": "Ataques e ocultação"
+ },
+ "geral--mundo": {
+  "Sinais": "Sinais e perícias"
+ },
+ "geral--buscar": {
+  "Busca": "Busca por energia"
+ },
+ "dano--dano": {
+  "Perda de vida": "Do acerto à perda de vida"
+ },
+ "dano--condicoes": {
+  "Encerrar condição": "Encerrar uma condição"
+ },
+ "dano--sequelas": {
+  "Sequelas": "Sequelas e Cicatrizes"
+ },
+ "dano--usos": {
+  "Atualizar ficha": "Atualizar a ficha"
+ },
+ "ab--ab-criacao": {
+  "Criar personagem": "Criar um personagem",
+  "Preparação": "Antes de começar"
+ },
+ "ab--continuacao-76": {
+  "Criar personagem": "Criar um personagem"
+ },
+ "ab--1-atributos": {
+  "Criar personagem": "Criar um personagem"
+ },
+ "ab--ab-origem": {
+  "2. Origem": "2. Origem e treinos",
+  "Criar personagem": "Criar um personagem"
+ },
+ "ab--ab-caminho": {
+  "3. Caminho": "3. Caminho e Trilha",
+  "Criar personagem": "Criar um personagem"
+ },
+ "ab--ab-capacidades": {
+  "4. Capacidades": "4. Capacidades iniciais",
+  "Criar personagem": "Criar um personagem"
+ },
+ "ab--primeiro-feitico": {
+  "Criar personagem": "Criar um personagem"
+ },
+ "ab--ab-equipamento": {
+  "6. Valores": "6. Valores da ficha",
+  "Criar personagem": "Criar um personagem"
+ },
+ "ab--ab-kaori": {
+  "Criar personagem": "Criar um personagem"
+ },
+ "ab--ab-resgate": {
+  "Criar personagem": "Criar um personagem"
+ },
+ "ab--ab-combate": {
+  "Criar personagem": "Criar um personagem"
+ },
+ "ab--ab-conferencia": {
+  "Criar personagem": "Criar um personagem"
+ },
+ "origens--origens": {
+  "Escolher Origem": "Escolha da Origem"
+ },
+ "pericias--tarefas": {
+  "Tarefas": "Tarefas e testes"
+ },
+ "pericias--oficios": {
+  "Materiais": "Materiais e ferramentas"
+ },
+ "equip--eqm-reserva": {
+  "Reservas": "Reservas e reposição"
+ },
+ "equip--eqp-vestir": {
+  "Vestir": "Vestir e retirar"
+ },
+ "equip--eqi-itens": {
+  "Transporte": "Transporte e consumo"
+ },
+ "equip--eqc-compras": {
+  "Compras": "Compras e reposição"
+ },
+ "equip--eqf-aquisicao": {
+  "Aquisição": "Aquisição e criação"
+ },
+ "equip--eqf-roupas": {
+  "Roupas": "Roupas e trajes"
+ },
+ "equip--eqf-acessorios": {
+  "Acessórios": "Acessórios e outros efeitos"
+ },
+ "progressao--prog-inicio": {
+  "Experiência": "Experiência e Progressão"
+ },
+ "progressao--prog-xp": {
+  "Recompensas": "Recompensas e custos",
+  "Fracasso": "Missão que falha"
+ },
+ "progressao--prog-limiar": {
+  "Nível 20": "Limiar do nível 20"
+ },
+ "progressao--prog-tabela-inicial": {
+  "Níveis 1 a 15": "Progressão dos níveis 1 a 15"
+ },
+ "progressao--prog-tabela-avancada": {
+  "Níveis 16 a 30": "Progressão dos níveis 16 a 30"
+ },
+ "progressao--prog-repertorio": {
+  "Repertório": "Repertório e novas escolhas"
+ },
+ "progressao--prog-atualizar": {
+  "Atualizar ficha": "Atualizar a ficha"
+ },
+ "progressao--prog-trilhas": {
+  "Conferência": "Conferência da mudança"
+ },
+ "fundamento--fundamento": {
+  "Criar técnica": "Criar uma técnica"
+ },
+ "fundamento--primeiro": {
+  "Montagem": "Montagem em seis passos"
+ },
+ "fundamento--alvos-ataques-e-areas": {
+  "Alvos": "Alvos, ataques e áreas"
+ },
+ "fundamento--persistente": {
+  "Áreas contínuas": "Áreas que continuam"
+ },
+ "fundamento--ampliar": {
+  "Técnica avançada": "Avançar com a técnica",
+  "Ampliar": "Ampliar um feitiço"
+ },
+ "fundamento--ficha": {
+  "Conferência": "Conferir antes da sessão"
+ },
+ "catalogo--cat-catalogo": {
+  "Uso do catálogo": "Como usar o catálogo",
+  "Regras das Famílias": "Regras compartilhadas das Famílias"
+ },
+ "catalogo--cat-talentos": {
+  "Talentos": "Talentos e Regra Própria"
+ },
+ "aptidoes--apt-cesta": {
+  "Símbolo": "Símbolo e mãos"
+ },
+ "aptidoes--apt-simples-duracao": {
+  "Acertos": "Acertos e falhas"
+ },
+ "aptidoes--apt-extensao": {
+  "Manutenção": "Duração e custo"
+ },
+ "rotas--rotas": {
+  "Escolher rota": "Escolha sua rota",
+  "Manejos e Katas": "Como montar Manejos e Katas"
+ },
+ "rotas--rota-sem-tecnica": {
+  "Semente": "Regra e semente"
+ },
+ "poderes--abertura": {
+  "Abrir domínio": "Abrir e manter"
+ },
+ "poderes--rescaldo": {
+  "Encerramento": "Encerramento e Rescaldo"
+ },
+ "ritual--alvos-e-efeitos": {
+  "Alvos": "Alvos e efeitos"
+ },
+ "ritual--rit-ajuda": {
+  "Falha": "Falha e custos"
+ },
+ "construcao--entidades-criar": {
+  "Criar invocação": "Criar uma invocação"
+ },
+ "construcao--entidades-domar": {
+  "Domar": "Domar uma maldição"
+ },
+ "construcao--entidades-definicao": {
+  "Definição": "Definição e corpo"
+ },
+ "construcao--entidades-atributos": {
+  "Atributos": "Atributos e testes"
+ },
+ "construcao--entidades-saldo": {
+  "Pontos": "Pontos e limites"
+ },
+ "fabricacao--fab-conclusao": {
+  "Evolução": "Evolução e reconstrução",
+  "Transferência": "Transferência e herança"
+ },
+ "campo--inv-intencao": {
+  "Tarefas": "Tarefas e atuação",
+  "Dar tarefa": "Dar uma tarefa"
+ },
+ "campo--inv-troca": {
+  "Troca": "Trocar de entidade",
+  "Entrada": "Entrada e saída"
+ },
+ "campo--inv-especial": {
+  "Comandar": "Comandar uma especial"
+ },
+ "campo--inv-queda": {
+  "Queda": "Queda e destruição"
+ },
+ "campo--inv-retorno": {
+  "Retorno": "Retorno e corpos caídos"
+ },
+ "campo--inv-carga": {
+  "Carga": "Carga e equipamento",
+  "Carga da entidade": "O que a entidade leva"
+ },
+ "consulta--consulta-missao": {
+  "Preparação": "Preparar uma missão"
+ },
+ "consulta--consulta-conduzir": {
+  "Sessão": "Mestrar uma sessão",
+  "Continuidade": "Continuidade da guilda"
+ }
+}

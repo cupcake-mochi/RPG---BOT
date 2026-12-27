@@ -67,6 +67,16 @@ class EntregaAprovada(unittest.TestCase):
         self.assertEqual(ret, 1)
         self.assertEqual(list(self.saida.iterdir()), [])
 
+    def test_busca_guarda_o_nome_completo_e_o_texto_o_curto(self):
+        arquivo = self.raiz / 'nomes_de_busca.json'
+        arquivo.write_text(json.dumps({'geral--critico': {'Crítico': 'Dano e crítico'}}), encoding='utf-8')
+        bloco = dict(ancora='geral--critico', titulo='Crítico', capitulo_titulo='Regras gerais',
+                     titulos=['Crítico', 'Crítico'], texto='#### Crítico')
+        b, = s.nomes_de_busca([bloco], arquivo)
+        self.assertEqual((b['titulo'], b['titulos'], b['texto']),
+                         ('Dano e crítico', ['Dano e crítico', 'Crítico'], '#### Crítico'))
+        self.assertEqual(s.nomes_de_busca([dict(bloco)], self.raiz / 'nada.json')[0]['titulo'], 'Dano e crítico')
+
     def test_nao_regrede_para_repo_antigo_sem_autorizacao_explicita(self):
         antigo = self.saida/'MANIFESTO.json'
         antigo.write_text('{"edicao_livro":"R52"}')
