@@ -10,8 +10,9 @@ Revolução usa a mesma, no nível 2, e não tem modelo próprio.
 | Ficha · Ciclo Maldito (atual) | [10w6qrKJu2aIZy0eEzHZ-KZMLkMLWFHA_GdUGkRLcubI](https://docs.google.com/spreadsheets/d/10w6qrKJu2aIZy0eEzHZ-KZMLkMLWFHA_GdUGkRLcubI/edit) |
 | Ficha · Ciclo Maldito (anterior) | [1pgLDZOYpUJrqTcwomaQl8Bjn-AuAcu_Aowd30G7YiJw](https://docs.google.com/spreadsheets/d/1pgLDZOYpUJrqTcwomaQl8Bjn-AuAcu_Aowd30G7YiJw/edit) |
 
-A anterior só aparece em servidores sem a ficha nova liberada (`FICHA_NOVA` e
-`FICHA_NOVA_SERVIDORES`). No servidor do Era e em pedidos que citam a Era da
+A atual vale em qualquer servidor desde 27/12/2026: basta `FICHA_NOVA_SERVIDORES`
+ter algum servidor ou `FICHA_NOVA` ser `todos`. A anterior só aparece com as duas
+vazias, no teste por conta. No servidor do Era e em pedidos que citam a Era da
 Revolução, o link é sempre o da atual.
 
 A `1MQqhHbIzzyoMQY5zLKOciiT5k9Y6AMI4MCSrPhu8V_k`, antiga ficha própria do Era, não

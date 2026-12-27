@@ -82,6 +82,7 @@ class ClosureBot(commands.Bot):
 
     async def on_ready(self) -> None:
         log.info("no ar como %s, em %d servidor(es)", self.user, len(self.guilds))
+        log.info("ficha atual: %s", "todos os servidores" if self.config.le_ficha_nova(None) else "só contas de teste")
 
     async def close(self) -> None:
         await super().close()

@@ -119,7 +119,9 @@ class Config:
         return not self.canais or canal_id in self.canais
 
     def le_ficha_nova(self, usuario: int | None, servidor: int | None = None) -> bool:
-        return self.ficha_nova_todos or servidor in self.ficha_nova_servidores or usuario in self.ficha_nova
+        """A ficha atual vale em qualquer servidor (Mizuki, 27/12/2026). FICHA_NOVA_SERVIDORES deixou de escolher
+        servidores: preenchida, liga para todos; vazia, volta ao teste por conta. A lore do Era não passa por aqui."""
+        return self.ficha_nova_todos or bool(self.ficha_nova_servidores) or usuario in self.ficha_nova
 
     def usa_argon(self, canal_id: int) -> bool:
         """Seleção explícita por canal; nenhum texto do usuário ativa o modelo pago."""

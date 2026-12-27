@@ -50,7 +50,7 @@ class Comandos(unittest.IsolatedAsyncioTestCase):
         era = 1361766037405564988
         cfg = carregar(RAIZ / "nao-existe-teste.env", {"FICHA_NOVA_SERVIDORES": str(era)})
         self.assertTrue(cfg.le_ficha_nova(987, era))
-        self.assertFalse(cfg.le_ficha_nova(987, 999))
+        self.assertTrue(cfg.le_ficha_nova(987, 999))  # vale em qualquer servidor desde 27/12/2026
         self.bot.config = cfg
         url = links.FICHA_CICLO_MALDITO_2026
         with patch("closure_bot.cogs.ficha.de_link_novo", return_value=de_abas(abas())) as nova:
@@ -63,17 +63,17 @@ class Comandos(unittest.IsolatedAsyncioTestCase):
         ):
             await self.cog.analisar_fonte(link=url, usuario=987, servidor=era)
             await self.cog.analisar_fonte(link=url, usuario=987, servidor=999)
-            nova.assert_awaited_once_with(url)
+            self.assertEqual(nova.await_count, 2)  # o servidor de fora também tenta a ficha atual primeiro
             self.assertEqual(legado.await_count, 2)
 
     async def test_guia_e_links_seguem_o_servidor_liberado(self):
         """A análise lia a ficha nova no servidor liberado, mas o /guia e os links ainda ensinavam a antiga."""
         from closure_bot.cogs.atalho import Atalho
         from closure_bot.config import carregar
-        era, outro = 1361766037405564988, 999
+        era, outro = 1361766037405564988, 999  # um só listado já libera todos (27/12/2026)
         self.bot.config = carregar(RAIZ / "nao-existe-teste.env", {"FICHA_NOVA_SERVIDORES": str(era)})
         cog = self.bot.get_cog("Guias")
-        for servidor, modelo in ((era, links.FICHA_CICLO_MALDITO_2026), (outro, links.FICHA_CICLO_MALDITO)):
+        for servidor, modelo in ((era, links.FICHA_CICLO_MALDITO_2026), (outro, links.FICHA_CICLO_MALDITO_2026)):
             with self.subTest(servidor=servidor):
                 texto = links.resposta("manda o link das fichas oficiais", self.bot.config, "closure", "pt-BR", 987, servidor)
                 self.assertIn(modelo, texto)
