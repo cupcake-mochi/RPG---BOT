@@ -4,8 +4,8 @@
   "edicao_livro": "R81",
   "commit": null,
   "data_commit": null,
-  "texto_sha256": "a2c2dd1b04550c6e03afb741fa1dbc9158e34970da888f94512a6cfeaa9ad8d2",
-  "sincronizado_em": "2026-12-26T22:45:47-03:00",
+  "texto_sha256": "170e0c5a0e2b33aad7cee94425e3a444c00f339831520b76859c80e350aa4d31",
+  "sincronizado_em": "2026-12-27T12:15:38-03:00",
   "blocos": 617,
   "capitulos": [
     {
@@ -131,7 +131,7 @@
     "tipo": "entrega_local_aprovada",
     "pasta": "livro-diagramado-r81",
     "edicao": "R81",
-    "texto_sha256": "a2c2dd1b04550c6e03afb741fa1dbc9158e34970da888f94512a6cfeaa9ad8d2",
-    "pdf_sha256": "2ee0c9e9698e07d3aad3645c5b11fb4944f25fcf1d376bc02b9c9c062d8eb826"
+    "texto_sha256": "170e0c5a0e2b33aad7cee94425e3a444c00f339831520b76859c80e350aa4d31",
+    "pdf_sha256": "60ba1ed4b487619e9a2cae9d2c527e2c098476837d71690c2b8145e020a9d760"
   }
 }
