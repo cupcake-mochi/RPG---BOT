@@ -185,6 +185,21 @@ def gravar(nome, conteudo):
     os.replace(tmp, final)
 
 
+def nomes_de_busca(blocos, arquivo):
+    """Devolve à busca o nome completo de seções que o livro encurtou. O texto continua com o nome curto."""
+    if not arquivo.is_file():
+        return blocos
+    nomes = json.loads(arquivo.read_text(encoding='utf-8'))
+    for b in blocos:
+        troca = nomes.get(b['ancora'], {})
+        for campo in ('titulo', 'capitulo_titulo'):
+            b[campo] = troca.get(b[campo], b[campo])
+        # Só a primeira vez: um subtítulo pode ter o mesmo nome curto da seção.
+        falta = dict(troca)
+        b['titulos'] = [falta.pop(t, t) for t in b['titulos']]
+    return blocos
+
+
 def ler_entrega(pasta):
     """Identifica a fonte aprovada sem publicar caminhos privados ou inventar commit."""
     pasta = Path(pasta)
@@ -230,6 +245,7 @@ def main():
         print(f'FALHOU: {e}', file=sys.stderr)
         return 1
 
+    blocos = nomes_de_busca(blocos, Path(SAIDA) / 'nomes_de_busca.json')
     sha, data_commit = commit(repo)
     capitulos = sorted({(b['capitulo'], b['capitulo_titulo']) for b in blocos})
     manifesto = {
