@@ -10,14 +10,13 @@
   "Ataque": "Ataque e defesa"
  },
  "geral--critico": {
-  "Crítico": "Dano e crítico"
+  "Dano do ataque": "Dano e crítico"
  },
  "geral--contencoes": {
   "Escapar": "Escapar de um agarrão"
  },
  "geral--movimento": {
-  "Movimento": "Movimento e terreno",
-  "Terreno": "Terreno e escalada"
+  "Movimento": "Movimento e terreno"
  },
  "geral--espacos": {
   "Espaço": "Espaço e tamanho"
@@ -101,20 +100,14 @@
  "origens--origens": {
   "Escolher Origem": "Escolha da Origem"
  },
- "pericias--pericias": {
-  "Diferenças": "Perícia ou Ofício"
- },
  "pericias--tarefas": {
   "Tarefas": "Tarefas e testes"
  },
  "pericias--oficios": {
   "Materiais": "Materiais e ferramentas"
  },
- "equip--eq-manipular": {
-  "Sacar": "Sacar e guardar"
- },
  "equip--eqm-reserva": {
-  "Reposição": "Reservas e reposição"
+  "Reservas": "Reservas e reposição"
  },
  "equip--eqp-vestir": {
   "Vestir": "Vestir e retirar"
@@ -142,7 +135,7 @@
   "Fracasso": "Missão que falha"
  },
  "progressao--prog-limiar": {
-  "Limiar": "Limiar do nível 20"
+  "Nível 20": "Limiar do nível 20"
  },
  "progressao--prog-tabela-inicial": {
   "Níveis 1 a 15": "Progressão dos níveis 1 a 15"
@@ -159,9 +152,6 @@
  "progressao--prog-trilhas": {
   "Conferência": "Conferência da mudança"
  },
- "progressao--prog-capacidades": {
-  "Mudanças": "Mudanças de capacidade"
- },
  "fundamento--fundamento": {
   "Criar técnica": "Criar uma técnica"
  },
@@ -175,7 +165,7 @@
   "Áreas contínuas": "Áreas que continuam"
  },
  "fundamento--ampliar": {
-  "Avanço": "Avançar com a técnica",
+  "Técnica avançada": "Avançar com a técnica",
   "Ampliar": "Ampliar um feitiço"
  },
  "fundamento--ficha": {
@@ -195,29 +185,23 @@
   "Acertos": "Acertos e falhas"
  },
  "aptidoes--apt-extensao": {
-  "Duração": "Duração e custo"
+  "Manutenção": "Duração e custo"
  },
  "rotas--rotas": {
   "Escolher rota": "Escolha sua rota",
-  "Montagem": "Como montar Manejos e Katas"
+  "Manejos e Katas": "Como montar Manejos e Katas"
  },
  "rotas--rota-sem-tecnica": {
   "Semente": "Regra e semente"
  },
  "poderes--abertura": {
-  "Abrir": "Abrir e manter"
+  "Abrir domínio": "Abrir e manter"
  },
  "poderes--rescaldo": {
   "Encerramento": "Encerramento e Rescaldo"
  },
- "ritual--ritual": {
-  "Gestos": "Voz e gestos"
- },
  "ritual--alvos-e-efeitos": {
   "Alvos": "Alvos e efeitos"
- },
- "ritual--rit-limites": {
-  "Tempo": "Tempo e imobilidade"
  },
  "ritual--rit-ajuda": {
   "Falha": "Falha e custos"
@@ -229,26 +213,17 @@
   "Domar": "Domar uma maldição"
  },
  "construcao--entidades-definicao": {
-  "Corpo": "Definição e corpo"
+  "Definição": "Definição e corpo"
  },
  "construcao--entidades-atributos": {
   "Atributos": "Atributos e testes"
  },
- "construcao--entidades-vida-defesa": {
-  "Vida": "Vida e Defesa"
- },
  "construcao--entidades-saldo": {
   "Pontos": "Pontos e limites"
- },
- "construcao--entidades-medidas": {
-  "Alcance": "Alcance e área"
  },
  "fabricacao--fab-conclusao": {
   "Evolução": "Evolução e reconstrução",
   "Transferência": "Transferência e herança"
- },
- "campo--inv-entrada": {
-  "Manifestar": "Manifestar e recolher"
  },
  "campo--inv-intencao": {
   "Tarefas": "Tarefas e atuação",
@@ -266,9 +241,6 @@
  },
  "campo--inv-retorno": {
   "Retorno": "Retorno e corpos caídos"
- },
- "campo--inv-reparo": {
-  "Reparo": "Cura e reparo"
  },
  "campo--inv-carga": {
   "Carga": "Carga e equipamento",
