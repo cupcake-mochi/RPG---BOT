@@ -8,7 +8,7 @@ import re
 import unicodedata
 
 DADOS = Path(__file__).resolve().parents[2] / 'dados/sistema'
-IGNORAR = set('a o os as a um uma e de do da das dos para ou em sem com por que qual quais quanto como quando funciona no na nos nas meu minha posso pode tem usa usar eu se ao um uma esse essa isso bom dia livro sobre me pra pro so ja entao r80'.split())
+IGNORAR = set('a o os as a um uma e de do da das dos para ou em sem com por que qual quais quanto como quando funciona no na nos nas meu minha posso pode tem usa usar eu se ao um uma esse essa isso bom dia livro sobre me pra pro so ja entao r80 r81'.split())
 
 
 def normal(texto):

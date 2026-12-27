@@ -12,23 +12,23 @@ A próxima sincronização substitui os arquivos gerados.
 | `MANIFESTO.json` | Versão do sistema, edição do livro, commit, data e contagem de blocos por capítulo | o próprio sincronizador |
 | `legado-r52.jsonl` | Regras históricas para conferir fichas anteriores à R53, fora da busca atual | Cópia preservada da R52 com SHA-256 no manifesto |
 
-## Fontes da R80
+## Fontes da R81
 
-São 577 trechos em 21 capítulos, incluindo Melhorias da Técnica Máxima em
-uma entrada própria. A recarga compartilhada está nos trechos de Liberação
-Máxima, Rota Marcial e Liberação da domada.
+São 617 trechos em 21 capítulos. As âncoras que o bot usa continuam no texto, e os
+trechos longos foram divididos. O bot e a conferência de fichas encontram as
+páginas por âncora, por isso nenhum número de página fica escrito no código.
 
-Use a entrega aprovada `livro-diagramado-r80` com `LIVRO-COMPLETO.md`,
-`LEIA-ME-R80.md` e `output/pdf/Ciclo-Maldito-R80.pdf`. Confira os hashes em
-`fonte_livro` no manifesto. O [PDF publicado](https://github.com/cupcake-mochi/JJK---PDF---RPG/commit/7c63f31e5489bc59266032763e047e1d13647d93)
-identifica a edição. O texto é local e `commit_livro` fica vazio.
-Para os catálogos, use o commit indicado em `commit_catalogos`.
+Use a entrega aprovada `livro-diagramado-r81` com `LIVRO-COMPLETO.md`,
+`PAGINAS.json`, `LEIA-ME-R81.md` e `output/pdf/Ciclo-Maldito-R81.pdf`. Confira
+os hashes em `fonte_livro` no manifesto. O texto é local e `commit_livro` fica
+vazio. Para os catálogos, use o commit indicado em `commit_catalogos`.
 
 ## Atualizar
 
 ```bash
 cd Closure
-python ferramentas/sincronizar.py --repo CAMINHO_DO_CLONE_DO_JJK---Project --entrega-livro CAMINHO/livro-diagramado-r80
+python ferramentas/sincronizar.py --repo CAMINHO_DO_CLONE_DO_JJK---Project --entrega-livro CAMINHO/livro-diagramado-r81
+python ferramentas/indexar_pdf.py CAMINHO/livro-diagramado-r81/output/pdf/Ciclo-Maldito-R81.pdf
 python ferramentas/prompt_do_site/site_prompt.py --atualizar
 cd src
 python -m unittest discover -s testes

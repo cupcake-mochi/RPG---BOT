@@ -14,7 +14,7 @@ def registros():
 
 
 CABECALHO = re.compile(r'^\[Era da Revolução \| [^|\n]+ \| ([^\n|]+) \| fonte [^\n]+\]$', re.M)
-REFERENCIA = re.compile(r'(?i)\b(?:R80\s*[·,:\-]?\s*)?(?:p(?:ág(?:ina)?s?)?\.?\s+|p\.)(?:\d{1,3})\b')
+REFERENCIA = re.compile(r'(?i)\b(?:R8\d\s*[·,:\-]?\s*)?(?:p(?:ág(?:ina)?s?)?\.?\s+|p\.)(?:\d{1,3})\b')
 MARCA = re.compile(r'^\[\[(L\d+|E\d+|NOTA)(?:\|([^\]\n]+))?\]\]\s*(.+)$', re.I)
 CAMPANHA = re.compile(r'\b(?:no era|do era|era da revolucao|servidor|server|staff)\b')
 PEDIDO_ERA = re.compile(r'\b(?:era da revolucao|(?:n[oa]|d[oa]|pel[oa]|pro|e|aqui|aq|o) era|servidor|server|guilda daqui)\b')
@@ -103,8 +103,8 @@ def comprova(n, prova, c):
 def sentenca(pagina, prova):
     """Último recurso para paráfrase insegura. Copiar somente uma frase completa e inequívoca."""
     linhas = pagina.splitlines()
-    texto = ' '.join(l for l in linhas if not l.isupper())
-    candidatas = [s for s in re.split(r'(?<=[.!?])\s+',texto) if s and s[0].isupper()
+    # Desde a R81 cada parágrafo, título e linha de tabela ocupa uma linha.
+    candidatas = [s for l in linhas if not l.isupper() for s in re.split(r'(?<=[.!?])\s+',l) if s and s[0].isupper()
                   and s.endswith(('.','!','?')) and len(s) <= 360
                   and ' '+palavras(prova)+' ' in ' '+palavras(s)+' '
                   and ' '+palavras(s)+' ' in ' '+palavras(pagina)+' ']
@@ -172,7 +172,7 @@ def renderizar(fala, c, idioma='pt-BR', *, extrair=False):
                 frase = sentenca(c.paginas[n], prova) if extrair else None
                 if not frase:
                     return None
-            rotulo = f'R80 · p. {n}'
+            rotulo = f'R81 · p. {n}'
         elif tag.startswith('E'):
             i = int(tag[1:])
             if not 1 <= i <= len(c.era):

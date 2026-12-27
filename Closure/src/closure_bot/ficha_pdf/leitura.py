@@ -72,6 +72,9 @@ async def de_link(link: str, *, sessao=None, espera: float = 60) -> tuple[dict, 
     abas["habilidades"] = GID_HABILIDADES
     try:
         textos = await asyncio.gather(*(leitor._baixar(sessao, pid, gid) for gid in abas.values()))
+        if all(t is not None for t in textos):
+            grades = {nome: leitor.linhas_csv(t) for nome, t in zip(abas, textos)}
+            await leitor.completar(sessao, pid, grades)
     except (aiohttp.ClientError, asyncio.TimeoutError) as erro:
         raise FichaIlegivel("não deu pra baixar a planilha agora") from erro
     finally:
@@ -82,7 +85,6 @@ async def de_link(link: str, *, sessao=None, espera: float = 60) -> tuple[dict, 
     faltam = [nome for nome, t in zip(abas, textos) if t is None]
     if faltam:
         raise FichaIlegivel("a ficha está sem uma das abas que o PDF usa: comece de uma cópia nova da oficial")
-    grades = {nome: leitor.linhas_csv(t) for nome, t in zip(abas, textos)}
     dados, ext = await asyncio.to_thread(_montar, grades)
     return dados, ext, f"https://docs.google.com/spreadsheets/d/{pid}"
 
@@ -107,10 +109,21 @@ def grades_do_xlsx(conteudo: bytes) -> dict[str, list[list[str]]]:
     except Exception as erro:  # zip quebrado, outro formato
         raise FichaIlegivel("o anexo não abriu como planilha .xlsx") from erro
     try:
-        if any(t not in wb.sheetnames for t in ABAS_XLSX.values()):
+        renomeada = leitor.CALCULO_TECNICA in wb.sheetnames
+        titulos = {**ABAS_XLSX, **leitor.titulos_leitura(renomeada)}
+        if any(titulos[k] not in wb.sheetnames for k in ABAS_XLSX):
             raise FichaIlegivel("esse .xlsx não é a ficha nova do Ciclo Maldito. O PDF só sai da ficha nova")
-        return {chave: [[_texto(v) for v in linha] for linha in wb[titulo].iter_rows(values_only=True)]
-                for chave, titulo in ABAS_XLSX.items()}
+        grades = {chave: [[_texto(v) for v in linha] for linha in wb[titulos[chave]].iter_rows(values_only=True)]
+                  for chave in ABAS_XLSX}
+        ids = leitor.manifesto(grades)
+        if renomeada and ("a3_v2" not in ids or titulos["a3_v2"] not in wb.sheetnames
+                          or leitor.GUIAS["a3_v2"][2] in wb.sheetnames):
+            raise FichaIlegivel("confira a Ficha Amaldiçoada na cópia do Google e baixe o arquivo novamente")
+        for chave in ids:
+            titulo = titulos[chave]
+            if titulo in wb.sheetnames:
+                grades[chave] = [[_texto(v) for v in linha] for linha in wb[titulo].iter_rows(values_only=True)]
+        return grades
     finally:
         wb.close()
 

@@ -25,7 +25,7 @@ def mapear(paginas, arquivo):
         b = json.loads(linha)
         votos = Counter(n for f in frases(b['texto']) if len(por_frase.get(f, ())) <= 3
                         for n in por_frase.get(f, ()))
-        mapa[b['ancora']] = [n for n, v in votos.most_common(5) if v >= 3]
+        mapa[b['ancora']] = [n for n, v in sorted(votos.items(), key=lambda x: (-x[1], x[0]))[:5] if v >= 3]
         if not mapa[b['ancora']]:
             # Entradas curtas e índice remissivo não têm cinco palavras em sequência.
             nomes = re.findall(r'\[([^]]+)\]\(#', b['texto']) or [b['titulo']]
@@ -35,7 +35,7 @@ def mapear(paginas, arquivo):
                     continue
                 linhas = set(pagina.lower().splitlines())
                 candidatos[n] = sum(nome.lower() in linhas for nome in nomes)
-            mapa[b['ancora']] = [n for n, v in candidatos.most_common(3) if v]
+            mapa[b['ancora']] = [n for n, v in sorted(candidatos.items(), key=lambda x: (-x[1], x[0]))[:3] if v]
     return mapa
 
 
@@ -49,11 +49,23 @@ def gerar(pdf):
             digest.update(bloco)
     if digest.hexdigest() != meta['fonte_livro']['pdf_sha256']:
         raise ValueError('PDF diferente da edição em uso')
-    with pymupdf.open(pdf) as doc:
-        paginas = [p.get_text() for p in doc]
+    limpo = pdf.parents[2] / 'PAGINAS.json'
+    if limpo.is_file():
+        # A entrega traz as páginas já na ordem de leitura, sem os hífens de fim de linha.
+        dados = json.loads(limpo.read_text('utf8'))
+        if dados['pdf_sha256'] != digest.hexdigest():
+            raise ValueError('PAGINAS.json é de outro PDF')
+        paginas = dados['paginas']
+        exatas = dados.get('secoes', {})
+    else:
+        exatas = {}
+        with pymupdf.open(pdf) as doc:
+            paginas = [p.get_text() for p in doc]
     destino = raiz / 'src/closure_bot/paginas_livro.json'
-    registro = dict(edicao=meta['edicao_livro'], pdf=digest.hexdigest(), paginas=paginas,
-                    secoes=mapear(paginas, raiz / 'dados/sistema/livro.jsonl'))
+    secoes = mapear(paginas, raiz / 'dados/sistema/livro.jsonl')
+    # As páginas de cada trecho, quando a entrega informa, vêm antes das achadas por semelhança.
+    secoes = {a: [*dict.fromkeys([*exatas.get(a, []), *p])][:5] for a, p in secoes.items()}
+    registro = dict(edicao=meta['edicao_livro'], pdf=digest.hexdigest(), paginas=paginas, secoes=secoes)
     destino.write_text(json.dumps(registro, ensure_ascii=False, indent=1) + '\n', 'utf8', newline='\n')
     print(destino, len(paginas))
 

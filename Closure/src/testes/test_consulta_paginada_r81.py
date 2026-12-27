@@ -9,13 +9,13 @@ from closure_bot.indice_livro import indice, normal
 from closure_bot.contas_livro import calcular, medida
 
 
-class ConsultaR80(unittest.TestCase):
+class ConsultaR81(unittest.TestCase):
     def test_todo_pdf_e_todas_secoes(self):
         i = indice()
         self.assertEqual(set(i.mapa), set(i.secoes))
-        self.assertEqual(len(i.secoes), 577)
+        self.assertEqual(len(i.secoes), 617)
         self.assertTrue(all(i.mapa.values()))
-        self.assertEqual(len(i.paginas), 612)
+        self.assertEqual(len(i.paginas), 592)
         for n, pagina in i.paginas.items():
             with self.subTest(n=n):
                 self.assertTrue(pagina.strip())
@@ -24,15 +24,15 @@ class ConsultaR80(unittest.TestCase):
     def test_titulo_longo_vence_homonimo(self):
         for nome in ('Eco de Remodelagem', 'Eco de Modulação'):
             c = consultar('Como funciona '+nome+'?', '[Livro, âncora catalogo--cat-passivas-2-recursos]')
-            self.assertEqual(next(iter(c.paginas)),190)
-            self.assertIn(nome, c.paginas[190])
-        self.assertIn(129, consultar('Quais origens permitem Sem Técnica?', '').paginas)
+            self.assertEqual(next(iter(c.paginas)),186)
+            self.assertIn(nome, c.paginas[186])
+        self.assertIn(125, consultar('Quais origens permitem Sem Técnica?', '').paginas)
 
     def test_conversa(self):
         self.assertIsNone(consultar('Bom dia pessoal!', ''))
-        self.assertIn(571, consultar('Me refiro a como pegar expansão nela?', '', 'domada').paginas)
+        self.assertIn(552, consultar('Me refiro a como pegar expansão nela?', '', 'domada').paginas)
         self.assertNotIn('kokusen', consultar('É possível pro Vanguarda?', '', 'kokusen').texto)
-        self.assertIn(460, consultar('No meu caso sou um Receptáculo de Coexistência', '', 'aptidão por refino').paginas)
+        self.assertIn(93, consultar('No meu caso sou um Receptáculo de Coexistência', '', 'aptidão por refino').paginas)
         self.assertIn('60 × 3 m', consultar('tem como aumentar a largura?', '', 'Linha classe 3 com Maior 3 degraus').contas)
 
     def test_servidor(self):
@@ -65,18 +65,18 @@ class ConsultaR80(unittest.TestCase):
 
     def test_citacao(self):
         c = consultar('Como funciona o Eco de Remodelagem?', '')
-        self.assertEqual(finalizar('[[L190|Você troca uma Melhoria]] Você troca uma Melhoria.', c, 'pt-BR'),
-                         'R80 · p. 190 — Você troca uma Melhoria.')
-        for invalida in ('Texto [[190, 999]]', 'Texto [[999]]', '[[L190|fato inventado]] Texto',
-                         '[[L999|Você troca uma Melhoria]] Texto', '[[L190]] Texto'):
+        self.assertEqual(finalizar('[[L186|Você troca uma Melhoria]] Você troca uma Melhoria.', c, 'pt-BR'),
+                         'R81 · p. 186 — Você troca uma Melhoria.')
+        for invalida in ('Texto [[186, 999]]', 'Texto [[999]]', '[[L186|fato inventado]] Texto',
+                         '[[L999|Você troca uma Melhoria]] Texto', '[[L186]] Texto'):
             self.assertIsNone(renderizar(invalida, c))
         self.assertNotIn('BUSCAR', finalizar('[[BUSCAR]]', c, 'pt-BR'))
 
     def test_capitulo_e_indice(self):
-        for q, alvo in [('no capítulo Fundamento, como funciona Formas?', {341,342}),
-                        ('no capítulo Índice, como funciona Índice de assuntos?', {608,609}),
-                        ('no índice do livro onde estão ruptura e sangra?', {608,452,414}),
-                        ('onde acho versado e vida temporária no índice do livro?', {609,147,64})]:
+        for q, alvo in [('no capítulo Fundamento, como funciona Formas?', {328,329}),
+                        ('no capítulo Índice, como funciona Índice de assuntos?', {587,588}),
+                        ('no índice do livro onde estão ruptura e sangra?', {589,437,399}),
+                        ('onde acho versado e vida temporária no índice do livro?', {590,143,62})]:
             with self.subTest(q=q):
                 self.assertLessEqual(alvo, set(consultar(q,'').paginas))
 
@@ -84,31 +84,31 @@ class ConsultaR80(unittest.TestCase):
         c = consultar('como subir de grau pelo livro e pelo Era?', '', era=True)
         self.assertTrue(c.comparar)
         i = next(i for i,t in enumerate(c.era,1) if 'promoção de grau' in t.lower())
-        livro = '[[L310|O mestre ou a guilda comunica a promoção]] A guilda ou o mestre comunica a promoção.'
+        livro = '[[L306|O mestre ou a guilda comunica a promoção]] A guilda ou o mestre comunica a promoção.'
         era = f'[[E{i}]] Normalmente começa com uma recomendação.'
         nota = '[[NOTA]] Não localizei uma via exclusiva nos trechos consultados.'
         s = renderizar('\n'.join([era,livro,nota]),c)
         self.assertTrue(s.startswith('Era · '))
-        self.assertEqual(s.count('p. 310'),1)
-        self.assertIn('R80 · p. 310 — A guilda',s)
+        self.assertEqual(s.count('p. 306'),1)
+        self.assertIn('R81 · p. 306 — A guilda',s)
         self.assertIn('Observação — Não localizei',s)
         recuperada = finalizar(livro+' Não exige indicação de jogador.\n'+era,c,'pt-BR')
-        self.assertIn('“O mestre ou a guilda comunica a promoção e anota o novo Grau e o feito que a motivou.”',recuperada)
+        self.assertIn('“O mestre ou a guilda comunica a promoção e anota o novo Grau junto com o feito que a motivou.”',recuperada)
         self.assertNotIn('indicação de jogador',recuperada)
         for errado in (livro,era, livro+' No Era é obrigatório.\n'+era,
                        livro+' Exige indicação de outro jogador.\n'+era,
-                       livro+f'\n[[E{i}]] Exige recomendação.',livro+'\n'+era+' (p. 310)',
-                       livro+'\n[[E999]] Errado.',livro+'\n'+era+' [[310]]'):
+                       livro+f'\n[[E{i}]] Exige recomendação.',livro+'\n'+era+' (p. 306)',
+                       livro+'\n[[E999]] Errado.',livro+'\n'+era+' [[306]]'):
             self.assertIsNone(renderizar(errado,c))
 
     def test_proveniencia_fora_de_patentes(self):
         c = consultar('xp pro nv 11 pelo livro e pelo era?', '', era=True)
         self.assertTrue(c.comparar)
         i = next(i for i,t in enumerate(c.era.values(),1) if '700' in t)
-        s = renderizar(f'[[L300|8–10 700]] São 700 XP.\n[[E{i}]] São 700 XP.',c)
-        self.assertIn('R80 · p. 300 — São 700 XP.\n\nEra · ',s)
-        self.assertNotIn('p. 300',s.split('Era · ')[1])
-        self.assertIsNone(renderizar(f'[[L300|8–10 700]] Ganha XP enquanto aguarda promoção.\n[[E{i}]] São 700 XP.',c))
+        s = renderizar(f'[[L296|8 a 10 | 700]] São 700 XP.\n[[E{i}]] São 700 XP.',c)
+        self.assertIn('R81 · p. 296 — São 700 XP.\n\nEra · ',s)
+        self.assertNotIn('p. 296',s.split('Era · ')[1])
+        self.assertIsNone(renderizar(f'[[L296|8 a 10 | 700]] Ganha XP enquanto aguarda promoção.\n[[E{i}]] São 700 XP.',c))
         self.assertFalse(consultar('xp pro nv 11 pelo livro?', '', era=True).era)
         self.assertFalse(consultar('xp pro nv 11 pelo era?', '', era=False).era)
         self.assertEqual(limpar_contexto('[Fontes da Era da Revolução: x]\n800\n[Mensagem]800'),
@@ -124,16 +124,16 @@ class Conversa(unittest.IsolatedAsyncioTestCase):
     async def test_segunda_busca(self):
         q = 'Como funciona o Eco de Remodelagem?'
         resposta = await self.perguntar(q, ['O livro não traz essa regra.',
-            '[[L190|Você só deixa de pagar os PE adicionais de Remodelar]] Só dispensa os PE adicionais.'])
-        self.assertIn('p. 190', resposta)
+            '[[L186|só deixa de pagar os PE adicionais de Remodelar]] Só dispensa os PE adicionais.'])
+        self.assertIn('p. 186', resposta)
         self.assertEqual(self.modelo.responder.await_count, 2)
         self.assertIn('Segunda conferência', self.pedido[-1]['content'])
         self.assertNotIn('não existe', await self.perguntar(q, ['[[BUSCAR]]','Essa regra não existe no livro.']))
 
     async def test_imagem_nao_reenviada(self):
         foto = [{'inlineData':{'mimeType':'image/jpeg','data':'bytes'}}]
-        fala = await self.perguntar('Quanto vou gastar?', ['4 pilhas de reserva\n1 mochila', '[[L276|Pilhas de reserva]] ¥7.000'], foto)
-        self.assertIn('p. 276',fala)
+        fala = await self.perguntar('Quanto vou gastar?', ['4 pilhas de reserva\n1 mochila', '[[L274|Pilhas de reserva]] ¥7.000'], foto)
+        self.assertIn('p. 274',fala)
         self.assertIn('¥7.000', self.pedido[-1]['content'])
         self.assertNotIn('midias',self.pedido[-1])
         self.assertTrue(all(c.kwargs['so_pagos'] for c in self.modelo.responder.await_args_list))

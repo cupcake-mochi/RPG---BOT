@@ -47,8 +47,8 @@ class ConsultaCotidiana(unittest.TestCase):
 
     def test_precos_de_tabelas_curtas_e_nomes_curtos(self):
         for item, fonte in (("Bō", "equip--eqa-impacto"), ("Pé de cabra", "equip--eqi-itens"),
-                            ("Telefone", "equip--eqi-itens"), ("Traje 2", "equip--eqc-precos"),
-                            ("Escudo Médio", "equip--eqc-precos")):
+                            ("Telefone", "equip--eqi-itens"), ("Traje 2", "equip--eqp-protecao"),
+                            ("Escudo Médio", "equip--eqp-protecao")):
             for prefixo in ("", "Meu computador travou. "):
                 with self.subTest(item=item, prefixo=prefixo):
                     _, fontes = self.montar(prefixo + f"Quanto custa {item} no livro?")

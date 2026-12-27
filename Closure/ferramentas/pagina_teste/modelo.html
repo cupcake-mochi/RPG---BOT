@@ -341,8 +341,10 @@ function textoDeConsulta(texto) {
 // Recomendações precisam enxergar as alternativas. O panorama contém recortes
 // literais do livro e suas âncoras; não é um catálogo de regras escrito à mão.
 const RAIZES_CAMINHOS = D.livro.filter(b => CAMINHOS.includes(b.ancora.split("--")[0]) && /^#### Características$/m.test(b.texto));
+// A abertura do capítulo liga cada Trilha ao trecho que a apresenta. As rotas do Batedor são contadas à parte.
+const ENTRADA_TRILHAS = new Set([...((D.livro.find(b => /^### Caminhos e Trilhas$/m.test(b.texto)) || {texto: ""}).texto.matchAll(/^- \*\*\[[^\]]+\]\(#([\w-]+)\)\*\*$/gm))].map(m => m[1]));
 const TRILHAS_LIVRO = D.livro.filter(b => CAMINHOS.includes(b.ancora.split("--")[0]) &&
-  (/^### [^\n]+[\s\S]*?^#### Progressão da Trilha$/m.test(b.texto) || /^### Batedor(?:\n|:)/.test(b.texto)));
+  (ENTRADA_TRILHAS.has(b.ancora) || /^### [^\n]+[\s\S]*?^#### Progressão da Trilha$/m.test(b.texto) || /^### Batedor(?:\n|:)/.test(b.texto)));
 function assuntoDeOpcoes(texto, anteriores = []) {
   texto = textoDeConsulta(texto);
   if (contestaRegra(texto) || retomaDetalhe(texto)) {
@@ -368,7 +370,7 @@ function panoramaCaminhos(texto, completos = []) {
   // Uma proposta narrativa não diz, por si, quem recebe treino com armas ou
   // cura. Acrescentar a seção pertinente inteira preserva nível e condições.
   const palavras = new Set(tok(texto).filter(w => !PARADA.has(w) && !CONVERSA.has(w) &&
-    !/^(caminh|trilha|recome|suger|sugest|compar|melhor|opcoes|quais|lista|indivi|person)/.test(w)));
+    !/^(caminh|trilha|recome|suger|sugest|compar|melhor|opcoes|quais|lista|indivi|person|luta|varia|difere)/.test(w)));
   const detalhes = [];
   const jaCompletos = new Set(completos.map(b => b.ancora));
   for (const r of recortes.filter(r => trilhas.includes(r.b) && !jaCompletos.has(r.b.ancora))) {
@@ -393,8 +395,16 @@ function fontesDeOpcoes(texto, qPal, familia) {
   if (!pedidoDeOpcoes(texto)) return [];
   const candidatos = new Set((/\btrilhas?\b/.test(nrm(texto)) ? TRILHAS_LIVRO : RAIZES_CAMINHOS).map(b => b.ancora));
   const fontes = [], grupos = new Set();
-  for (const [s,b] of buscar(qPal, familia, false, [], texto)) {
-    if (s < 4 || !candidatos.has(b.ancora)) continue;
+  // "Trilha", "recomende", "várias" e "lutar" (todo Caminho luta) estão no pedido, não no gosto de quem pergunta: não desempatam as opções.
+  const gosto = new Map([...qPal].filter(([w]) => !/^(trilha|caminh|recome|suger|sugest|indiqu|melhor|quais|lista|opcoes|varia|difere|indivi|pessoa|alguem|luta|person)/.test(w)));
+  // Só o corpo do trecho conta: "Arma de Fogo" no título não responde a quem quer lutar com várias armas.
+  // A contagem é proporcional ao tamanho do trecho: um texto longo não ganha só por citar tudo de passagem.
+  const opcoes = D.livro.filter(b => candidatos.has(b.ancora)), medio = opcoes.reduce((n, b) => n + b.texto.length, 0) / opcoes.length;
+  const peso = (n, b) => n * 2.2 / (n + 1.2 * (0.25 + 0.75 * b.texto.length / medio));
+  const notas = D.livro.map((b, i) => [candidatos.has(b.ancora) && (!familia.size || familia.has(FAM[i])) ?
+    [...gosto.keys()].reduce((n, w) => n + (BTOK[i].has(w) ? Math.log(1 + NB / DF.get(w)) * peso(BTOK[i].get(w), b) : 0), 0) : -1, b]);
+  for (const [s,b] of notas.filter(x => x[0] >= 0).sort((a, b) => b[0] - a[0])) {
+    if (s < 1.5 && !familia.size) continue;
     // Rotas da mesma Trilha (Batedor: Besta/Fogo) não ocupam as três vagas
     // numa comparação em que outras Trilhas também precisam aparecer.
     const grupo = b.ancora.split("--")[0] + ":" + b.titulo.split(":")[0];
@@ -444,7 +454,7 @@ function fontesPorNomeDeMesa(texto) {
     fontes.push("guia--guia-obras-maiores");
   if (arquiteto && obra && /\b(?:aumentar|ampliar)\b/.test(t))
     fontes.push("guia--guia-obra-uso", "guia--guia-obras-maiores");
-  if ((/\britual\b/.test(t) && /\bparcelas?\b/.test(t)) || (livro && /\bparcelas? adicionais?\b/.test(t)))
+  if ((/\britual\b/.test(t) && /\b(?:parcelas?|partes adicionais)\b/.test(t)) || (livro && /\bparcelas? adicionais?\b/.test(t)))
     fontes.push("ritual--rit-parcelas");
   if (/\bfuncoes e saldo\b/.test(t)) fontes.push("fundamento--funcoes");
   if (/\bsaldo e limites\b/.test(t) && (livro || /\b(?:invoc\w*|entidade\w*|shikigami\w*)\b/.test(t)))
@@ -473,6 +483,9 @@ function fontesDeUso(texto) {
   if (/\b(talentos?|caracteristicas? proprias?)\b/.test(t) && /\b(invoc\w*|domadas?|entidades?|shikigami\w*)\b/.test(t) &&
       /\b(cria\w*|exemplos?|sugest\w*|propri[oa]s?|opcoes)\b/.test(t))
     return ["construcao--entidades-passivas", "construcao--entidades-passiva-propria", "construcao--entidades-passivas-avancadas"];
+  if (/\batributo d[ae] (?:minha |sua )?tecnica\b/.test(t)) return ["fundamento--atributo-e-tipo-de-dano"];
+  // Carcaça Grande diz o que muda para quem é Grande. As medidas estão em Espaço e tamanho.
+  if (/\btamanho (?:e )?grande\b/.test(t)) return ["origens--corpo-ninhada-gemeos", "geral--espacos"];
   if (/\bacao combinada\b/.test(t) && /\bevocado(?:r|ra)\b/.test(t)) return ["evocador--ev-combinada"];
   // A recarga de todas as Liberações é a do invocador, inclusive ao trocar de domada.
   const ruptura = /\brupturas?\b/.test(t) && /\b(?:recarga|rodadas?|essencia|kata|tecnica marcial|vezes)\b/.test(t);
@@ -522,8 +535,8 @@ function fontesDaMontagem(texto, permitirProposta = true) {
   const feitico = /\b(feitic\w*|manejo\w*|forma|formas)\b/.test(t);
   const proposta = permitirProposta && propostaDeFeitico(texto);
   if ((!feitico && !especial && !/\btecnica maxima\b/.test(t)) || (!conta && !proposta && !(amparo && /\bformas?\b/.test(t)))) return [];
-  if (/\btecnica maxima\b/.test(t)) return ["fundamento--maxima"];
-  if (especial) return ["construcao--entidades-especiais", "construcao--entidades-saldo"];
+  if (/\btecnica maxima\b/.test(t)) return [...(/\b(?:reforco|controle)\b/.test(t) ? ["fundamento--controle"] : /\b(?:melhorias?|pecas?)\b/.test(t) ? ["fundamento--melhorias-maxima"] : []), "fundamento--maxima"];
+  if (especial) return ["construcao--entidades-especiais", "construcao--entidades-saldo", ...(amparo ? ["construcao--amparo"] : [])];
   if (/\bclasse classe0\b/.test(t)) return ["fundamento--classezero", ...(amparo ? ["fundamento--funcoes"] : [])];
   if (amparo) return ["fundamento--pontos", "fundamento--funcoes", "fundamento--formas"];
   // Uma descrição criativa pode pedir uma montagem sem citar custo ou pontos.
@@ -724,7 +737,7 @@ function blocosLivro(texto, termos, anteriores = [], fundo = 0) {
   if (pergunta && !aptidoes.length && /\baptidoes\b/.test(t) && /\b(quais|lista\w*|catalogo|todas|disponiveis)\b/.test(t)) fontes.push("aptidoes--apt-catalogo", "aptidoes--apt-refino");
   const definidas = pergunta || detalhe ? definicoesNa(assunto, familia) : [];
   const opcoes = pergunta || detalhe ? fontesDeOpcoes(assunto, qPal, familia) : [];
-  for (const i of definidas) if (!opcoes.length || !RAIZES_CAMINHOS.includes(D.livro[i])) fontes.push(D.livro[i].ancora);
+  for (const i of definidas) if (!opcoes.length || !(RAIZES_CAMINHOS.includes(D.livro[i]) || FAM[i] === "progressao")) fontes.push(D.livro[i].ancora);
   fontes.push(...opcoes);
   if (opcoes.length) for (const i of definidas) if (RAIZES_CAMINHOS.includes(D.livro[i])) fontes.push(D.livro[i].ancora);
   // A tabela da escolha padrão não anula a permissão de personalização escrita
@@ -747,7 +760,10 @@ function blocosLivro(texto, termos, anteriores = [], fundo = 0) {
   if (fontes[0] === "geral--turnos" && /^(?:como funciona|o que e|explique) (?:a |uma )?acao padrao[?!. ]*$/.test(t))
     return fontes.slice(0, 2).map(a => D.livro[POS.get(a)]);
   for (const a of fontes) { const i = POS.get(a); if (i !== undefined && !out.includes(D.livro[i])) out.push(D.livro[i]); }
-  const consultaNomeada = definidas.some(i => nomePlano(assunto).includes(nomePlano(D.livro[i].titulo))) &&
+  // Nome de capítulo inteiro ("Catálogo de criação") também é entrada exata: abre o primeiro trecho dele.
+  const capitulo = pergunta && !definidas.length && !fontes.length && D.livro.find(b => tok(b.capitulo_titulo || "").length > 1 && nomePlano(assunto).includes(nomePlano(b.capitulo_titulo)));
+  if (capitulo) { out.push(capitulo); }
+  const consultaNomeada = (capitulo || definidas.some(i => nomePlano(assunto).includes(nomePlano(D.livro[i].titulo)))) &&
     /\bcomo funciona\w*\b|\bo que (?:e|faz)\b|\bexplique\b/.test(t) && !comparacao(assunto);
   const familiasFontes = new Set(out.map(b => b.ancora.split("--")[0]));
   for (const b of [...achados.slice(0, 1), ...ancoras.slice(0, 1), ...achados.slice(1), ...ancoras.slice(1)]) {

@@ -36,14 +36,19 @@ ABAS = (
     ("Complete as outras abas", "Na **Ficha Pessoal**, escolha as capacidades de Origem em **C60, C84 e C106** "
      "conforme sua rota. Anote os itens, indique o que está em uso e confira a carga.\n\n"
      "Na **Ficha de Habilidades**, abra o + do nível para ler suas habilidades. "
-     "Na **Ficha Amaldiçoada**, descreva a técnica e preencha seus feitiços. Tem invocações? "
-     "Abra **Fichas de Invocações** e preencha cada uma. Use **Configurações** para opções próprias aprovadas pelo mestre. "
+     "Na **Ficha Amaldiçoada**, descreva a técnica e preencha seus feitiços. "
+     "As aptidões de Refino aparecem automaticamente. Use a lista ao lado do número para uma escolha extra. "
+     "Em **Invocações**, abra o quarteto desejado com o sinal **+**. Em cópias anteriores, procure "
+     "**A3 · Talentos ao lado** ou **Fichas de Invocações** se faltar uma dessas guias. "
+     "Use **Configurações** para opções próprias aprovadas pelo mestre. "
      "Volte à Principal e confira vida, energia, Integridade e Defesa."),
     ("Fill in the other tabs", "In **Ficha Pessoal**, choose your Origin abilities at **C60, C84 and C106** "
      "as required by your route. Record your gear, select what’s equipped and check your load.\n\n"
      "In **Ficha de Habilidades**, click the + by your level to read your abilities. "
-     "In **Ficha Amaldiçoada**, describe your technique and fill in your spells. For summons, "
-     "open **Fichas de Invocações** and fill in each one. Use **Configurações** for GM-approved custom options. "
+     "Describe your technique and spells in **Ficha Amaldiçoada**. Refinement abilities appear automatically. "
+     "Use the dropdown beside the number for additional abilities. In **Invocações**, expand a group with **+**. "
+     "If a tab is missing in an older copy, look for **A3 · Talentos ao lado** or **Fichas de Invocações**. "
+     "Use **Configurações** for GM-approved custom options. "
      "Return to the main tab and check health, energy, Integrity and Defense."))
 ANALISE = (
     ("Peça a análise", "Para manter a planilha privada, use `/personagem cadastrar`, selecione sua cópia no Google "
