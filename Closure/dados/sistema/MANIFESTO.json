@@ -1,32 +1,32 @@
 {
   "sistema": "Ciclo Maldito",
   "versao_sistema": "v0.379",
-  "edicao_livro": "R80",
+  "edicao_livro": "R81",
   "commit": null,
   "data_commit": null,
-  "texto_sha256": "ae34bef585fbe30026260dcd8ffbf33e85259916a3914505049f7803fe836b54",
-  "sincronizado_em": "2026-12-21T16:06:10-03:00",
-  "blocos": 577,
+  "texto_sha256": "a2c2dd1b04550c6e03afb741fa1dbc9158e34970da888f94512a6cfeaa9ad8d2",
+  "sincronizado_em": "2026-12-26T22:45:47-03:00",
+  "blocos": 617,
   "capitulos": [
     {
       "numero": 1,
       "titulo": "Ciclo Maldito",
-      "blocos": 4
+      "blocos": 5
     },
     {
       "numero": 2,
       "titulo": "Regras gerais",
-      "blocos": 40
+      "blocos": 45
     },
     {
       "numero": 3,
       "titulo": "Dano e recuperação",
-      "blocos": 20
+      "blocos": 21
     },
     {
       "numero": 4,
       "titulo": "Criar um personagem",
-      "blocos": 9
+      "blocos": 12
     },
     {
       "numero": 5,
@@ -51,17 +51,17 @@
     {
       "numero": 9,
       "titulo": "Progressão",
-      "blocos": 13
+      "blocos": 19
     },
     {
       "numero": 10,
       "titulo": "Fundamento",
-      "blocos": 30
+      "blocos": 46
     },
     {
       "numero": 11,
       "titulo": "Catálogo de criação",
-      "blocos": 95
+      "blocos": 92
     },
     {
       "numero": 12,
@@ -71,22 +71,22 @@
     {
       "numero": 13,
       "titulo": "Rotas de criação",
-      "blocos": 23
+      "blocos": 25
     },
     {
       "numero": 14,
       "titulo": "Poderes avançados",
-      "blocos": 15
+      "blocos": 16
     },
     {
       "numero": 15,
       "titulo": "Ritual e Pactos",
-      "blocos": 14
+      "blocos": 18
     },
     {
       "numero": 16,
       "titulo": "Construir invocações",
-      "blocos": 30
+      "blocos": 34
     },
     {
       "numero": 17,
@@ -115,7 +115,7 @@
     }
   ],
   "arquivos": {
-    "livro.jsonl": "livro-diagramado-r80/LIVRO-COMPLETO.md",
+    "livro.jsonl": "livro-diagramado-r81/LIVRO-COMPLETO.md",
     "catalogos.json": "sistema/05-material/gerador-ficha/dados.js"
   },
   "compatibilidade": {
@@ -124,15 +124,14 @@
     "sha256": "aae5f32e6879ba9f401915b8f3446a0fc8cbdf88eca5c4c500f778828faa5094",
     "uso": "contas históricas dos formatos anteriores ao R53; fora da busca do livro atual"
   },
-  "commit_catalogos": "30f9cc831ac52214b93edc5376cd5a97de629352",
-  "data_commit_catalogos": "2026-11-14T15:02:02-03:00",
+  "commit_catalogos": "c128da7a8a06ce73d41db79afb1a54ae67927444",
+  "data_commit_catalogos": "2026-11-21T11:16:31-03:00",
   "commit_livro": null,
   "fonte_livro": {
     "tipo": "entrega_local_aprovada",
-    "pasta": "livro-diagramado-r80",
-    "edicao": "R80",
-    "texto_sha256": "ae34bef585fbe30026260dcd8ffbf33e85259916a3914505049f7803fe836b54",
-    "pdf_sha256": "e423296f18df2076608b136650615aaa1ae2c338e2716c6872fba9fcc9c3969b",
-    "commit_pdf": "7c63f31e5489bc59266032763e047e1d13647d93"
+    "pasta": "livro-diagramado-r81",
+    "edicao": "R81",
+    "texto_sha256": "a2c2dd1b04550c6e03afb741fa1dbc9158e34970da888f94512a6cfeaa9ad8d2",
+    "pdf_sha256": "2ee0c9e9698e07d3aad3645c5b11fb4944f25fcf1d376bc02b9c9c062d8eb826"
   }
 }

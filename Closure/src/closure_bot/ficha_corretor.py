@@ -108,7 +108,7 @@ TREINO_EXTRA = {  # treinos além dos 9 ou 10 da criação: quantos a ficha pode
 }
 ESPECIALIZACAO_EXTRA = {"Especialidade Antiga": (10, "origens--encarnado-beneficios", "mesmo que não escolha a opção Corpo")}
 PE_EXTRA = {  # a ficha não soma no PE máximo: o jogador põe no Buff de energia, e o bot confere se pôs o valor certo
-    "Núcleo Dependente": ("origens--corpo-inteiro-manutencao", "**Essência** aos PE máximos e, nos níveis **6, 10, 14, 18, 22, 26 e 30**, soma também **metade da Essência, arredondada para baixo**, por Marco alcançado"),
+    "Núcleo Dependente": ("origens--corpo-inteiro-manutencao", "**Essência** aos PE máximos. Nos níveis **6, 10, 14, 18, 22, 26 e 30**, soma também **metade da Essência, arredondada para baixo**, por Marco alcançado"),
     "Reserva Excedente": ("origens--restricao-menores-corporais", "PE máximos em 2 × Essência"),
 }
 SEM_INTEGRIDADE = {"Núcleo Dependente": ("origens--corpo-inteiro-manutencao", "não tem barra de Integridade")}
@@ -167,11 +167,11 @@ class Referencias:
         aceitam_sem_tecnica = tuple(re.split(r", | e ", aceitam.group(1))) if aceitam else ()
         texto_marcos = bloco("aptidoes--apt-marcos")
         niveis = re.search(r"nos níveis \*\*([\d, e]+)\*\*", texto_marcos)
-        teto = re.search(r"até o máximo de (\d+)", texto_marcos)
-        uniformes = {f"Traje {d}": p for d, p in _tabela_de_pecas(bloco("equip--eqp-traje")).items()}
-        escudo = bloco("equip--eqp-escudo")
-        revestimentos, _, escudos = escudo.partition("#### Escudos")
-        uniformes.update({f"Revestimento {d}": p for d, p in _tabela_de_pecas(revestimentos).items()})
+        teto = re.search(r"até o máximo de \**(\d+)", texto_marcos)
+        # Desde a R81, Trajes, Revestimentos e escudos ficam em uma tabela só.
+        pecas = _tabela_de_pecas(bloco("equip--eqp-protecao"))
+        uniformes = {n: p for n, p in pecas.items() if n.startswith(("Traje ", "Revestimento "))}
+        escudos = {n.removeprefix("Escudo "): p for n, p in pecas.items() if n not in uniformes}
         duas_maos = set()
         for ancora, texto in livro.items():
             if ancora.startswith("equip--eqa-"):
@@ -179,12 +179,12 @@ class Referencias:
                     duas_maos.update({nome.strip(), re.sub(r"\s*\(.*\)$", "", nome.strip())})  # "Kanabō (clava pesada)"
         conferir_texto = {**TREINO_EXTRA, **ESPECIALIZACAO_EXTRA, **{k: (0, *v) for k, v in PE_EXTRA.items()},
                           **{k: (0, a, "Defesa 0. Você não pode Bloquear.") for k, a in DEFESA_ZERO.items()},
-                          **{k: (0, a, "O total é dividido por dois e arredondado para baixo, com mínimo de 1.") for k, a in VIDA_METADE.items()}}
+                          **{k: (0, a, "divide o total por dois e arredonda para baixo, com mínimo de 1.") for k, a in VIDA_METADE.items()}}
         validacoes = list(conferir_texto.items()) + [(nome, (0, *v)) for nome, v in SEM_INTEGRIDADE.items()]
         for nome, (*_, ancora, trecho) in validacoes:
             texto = bloco(ancora)
             if nome == "Especialidade Antiga":
-                # A regra da R80 também vale se Corpo estiver em negrito.
+                # A regra também vale se Corpo estiver em negrito.
                 # Aceita só esse destaque, mantendo a frase, a âncora e as demais guardas.
                 texto = texto.replace("**Corpo**", "Corpo")
             if trecho not in texto or nome not in texto:
@@ -206,7 +206,7 @@ class Referencias:
             caminhos={c["nome"]: c for c in catalogo["CAMINHOS"]}, origens=origens, ramos_restricao=ramos,
             aceitam_sem_tecnica=aceitam_sem_tecnica,
             marcos=tuple(int(n) for n in re.findall(r"\d+", niveis.group(1))) if niveis else (),
-            refino_maximo=int(teto.group(1)) if teto else 0, uniformes=uniformes, escudos=_tabela_de_pecas(escudos),
+            refino_maximo=int(teto.group(1)) if teto else 0, uniformes=uniformes, escudos=escudos,
             duas_maos=frozenset(duas_maos), magia=magia, equipamento=equipamento, entidades=entidades, testes=testes)
         if len(origens) != 7 or len(ramos) != 2 or not referencias.marcos or len(uniformes) != 6 or len(referencias.escudos) != 3 \
                 or not duas_maos:
@@ -215,7 +215,7 @@ class Referencias:
 
 
 def _tabela_de_pecas(texto: str) -> dict[str, Peca]:
-    """Linhas "| 1 | +1 | Sem teto | ..." ou "| Broquel | +1 | 5 | ..." -> {"1": Peca(1, None), "Broquel": Peca(1, 5)}."""
+    """Linhas "| Traje 1 | +1 | Sem teto | ..." ou "| Broquel | +1 | 5 | ..." -> {"Traje 1": Peca(1, None), "Broquel": Peca(1, 5)}."""
     pecas = {}
     for nome, protecao, teto in re.findall(r"^\| ([^|]+?) \| \+(\d+) \| ([^|]+?) \|", texto, re.M):
         pecas[nome.strip()] = Peca(int(protecao), None if not teto.strip().isdigit() else int(teto))

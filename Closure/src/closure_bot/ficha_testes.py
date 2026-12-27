@@ -49,9 +49,9 @@ class RegrasTestes:
         pericias = {chave(n): (n, chave(a)) for a, nomes in catalogo["PERICIAS"] for n in nomes}
         oficios = {chave(n): (n, chave(a)) for n, a in re.findall(
             r"^\| ([^|]+) \| (Força|Destreza|Constituição|Inteligência|Essência) \|", livro["pericias--oficios"], re.M)}
-        bases = re.search(r"são \*\*(\w+) perícias e (\w+) Ofícios\*\* ou \*\*(\w+) perícias e nenhum Ofício", livro["ab--ab-origem"])
+        bases = re.search(r"\*\*(\w+) perícias e (\w+) Ofícios\*\* ou com \*\*(\w+) perícias e nenhum Ofício", livro["ab--ab-origem"])
         palavras = {"nove": 9, "dois": 2, "dez": 10}
-        guardas = {"ab--ab-origem": "Escolha treinos diferentes", "geral--pericias": "metade da maestria",
+        guardas = {"ab--ab-origem": "Os treinos precisam ser diferentes entre si", "geral--pericias": "metade da Maestria",
                    "progressao--prog-marcos": "A partir do nível 10",
                    "origens--restricao-beneficios": "uma perícia ou dois Ofícios"}
         treinos_entidade = (

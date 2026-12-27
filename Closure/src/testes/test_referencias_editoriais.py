@@ -73,7 +73,7 @@ class GuardasEditoriais(unittest.TestCase):
     def test_demais_guardas_conservam_comparacao_literal(self):
         guardas = {**TREINO_EXTRA, **{k: (0, *v) for k, v in PE_EXTRA.items()},
                    **{k: (0, a, 'Defesa 0. Você não pode Bloquear.') for k, a in DEFESA_ZERO.items()},
-                   **{k: (0, a, 'O total é dividido por dois e arredondado para baixo, com mínimo de 1.') for k, a in VIDA_METADE.items()},
+                   **{k: (0, a, 'divide o total por dois e arredonda para baixo, com mínimo de 1.') for k, a in VIDA_METADE.items()},
                    **{k: (0, *v) for k, v in SEM_INTEGRIDADE.items()}}
         self.assertNotIn('Especialidade Antiga', guardas)
         for nome, (_, ancora, trecho) in guardas.items():

@@ -138,7 +138,7 @@ class ConsultaNatural(unittest.TestCase):
 
     def test_duvida_especifica_nao_vira_regra_geral(self):
         for msg, esperada, proibida in (
-            ("Como escolho o atributo da técnica?", "fundamento--tecnica", "campo--inv-entrada"),
+            ("Como escolho o atributo da técnica?", "fundamento--atributo-e-tipo-de-dano", "campo--inv-entrada"),
             ("Quanto cura a especial da minha invocação de classe 5?", "construcao--entidades-especiais", "campo--inv-entrada"),
             ("Qual a vida e defesa de uma invocação nível 6 com Constituição 2?", "construcao--entidades-vida-defesa", "campo--inv-entrada"),
             ("Qual o preço em PE para retornar uma entidade caída?", "campo--inv-retorno", "campo--inv-entrada"),

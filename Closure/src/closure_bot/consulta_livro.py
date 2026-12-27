@@ -12,7 +12,7 @@ from .fontes_resposta import FORMATO, PEDIDO_ERA, fontes_era, limpar_contexto, o
 log = logging.getLogger(__name__)
 ERA = 1361766037405564988
 LIVRO = re.compile(r'\b(?:livro|regra\w*|feitic\w*|refino|maestria|manejos?|liberac\w+|kokusen|tecnica|'
-                    r'aptid\w*|invocac\w*|domada\w*|classe|vanguarda|r80|dano|essencia|trilha|kat[aá]s?|'
+                    r'aptid\w*|invocac\w*|domada\w*|classe|vanguarda|r8[01]|dano|essencia|trilha|kat[aá]s?|'
                     r'melhoria|restric\w*|talento\w*|broquel|origens?|caminhos?|uniforme|capitulo|indice|xp|pag(?:ina)? \d+)\b')
 COMPRA = re.compile(r'\b(?:compr\w+|preco\w*|itens|gast\w*|cust\w+|iene\w*|inventario|quant\w* da|valor total)\b')
 CITACAO = re.compile(r'\[\[([0-9, ]{1,32})\]\]')
@@ -52,43 +52,48 @@ def dominio(q, era, painel):
         return ('Aviso sem painel citado. Peça a linha exata ou um recorte do aviso e a seção da ficha. '
                 'Não assuma o tipo de orçamento nem use compras ou valores de exemplos anteriores.')
     if re.search(r'\bficha\b', q) and re.search(r'\b(?:pdf|comando|gc|corretor|planilha)\b', q):
-        return 'Responda pelos comandos e guias do bot. Não trate uma operação do bot como regra da R80.'
+        return 'Responda pelos comandos e guias do bot. Não trate uma operação do bot como regra do livro.'
     return ''
+
+
+def paginas_de(*ancoras):
+    """Primeira página de cada trecho. O número muda a cada edição, a âncora não."""
+    return list(dict.fromkeys(indice().mapa[a][0] for a in ancoras))
 
 
 def complementos(q):
     if 'domad' in q and ('dominio' in q or 'expansao' in q):
-        return [571,569]
+        return paginas_de('campo--inv-dominio', 'campo--inv-liberacao')
     if 'invocac' in q and ('talent' in q or 'caracteristic' in q):
-        return [536,534,535]
+        return paginas_de('construcao--entidades-passiva-propria', 'construcao--entidades-passivas', 'construcao--entidades-passivas-avancadas')
     if 'sem tecnica' in q and 'orige' in q:
-        return [129,460]
+        return paginas_de('origens--origem-sem-tecnica', 'rotas--rota-sem-tecnica')
     if 'coexistencia' in q and 'aptid' in q:
-        return [98,99,427,460]
+        return paginas_de('origens--origem-receptaculo', 'origens--receptaculo-excecoes', 'aptidoes--apt-refino', 'rotas--rota-sem-tecnica')
     if 'aptid' in q and 'refino' in q:
-        return [427,460]
+        return paginas_de('aptidoes--apt-marcos', 'rotas--rota-sem-tecnica')
     if 'sem energia' in q and 'arma' in q:
-        return [259,455]
+        return paginas_de('equip--eq-manipular', 'rotas--rota-passivas-marciais')
     if 'feitic' in q and 'crit' in q:
-        return [25,26]
+        return paginas_de('geral--ataques', 'geral--critico')
     if 'amplia' in q and 'feitic' in q:
-        return [362,363]
+        return indice().mapa['fundamento--ampliar'][:2]
     if 'dinheiro' in q and 'inicial' in q:
-        return [84,258,310]
+        return paginas_de('ab--ab-equipamento', 'equip--eqc-inicial', 'progressao--prog-patentes')
     if 'restric' in q and ('medi' in q or 'leve' in q):
-        return [346]
+        return paginas_de('fundamento--restricoes')
     if 'regra propria' in q:
-        return [424,327]
+        return paginas_de('catalogo--cat-regra-propria', 'fundamento--proprio')
     if re.search(r'\b(?:grau|patente|promocao)\b', q) and not re.search(r'ferramenta|arma de grau', q):
-        return [310]
+        return paginas_de('progressao--prog-patentes')
     if 'xp' in q and re.search(r'\b(?:nv|lvl|nivel|upar|subir)\b', q):
-        return [300,302]
+        return paginas_de('progressao--prog-xp', 'progressao--prog-limiar')
     if 'xp' in q and 'miss' in q:
-        return [300,301]
+        return paginas_de('progressao--prog-inicio', 'progressao--prog-xp', 'progressao--prog-semana')
     if 'uniforme' in q and COMPRA.search(q):
-        return [284]
+        return paginas_de('equip--eqp-protecao')
     if 'broquel' in q and 'forca' in q:
-        return [265]
+        return paginas_de('equip--eqp-protecao', 'equip--eqp-escudo')
     return []
 
 
@@ -101,7 +106,7 @@ def consultar(texto, contexto, anterior='', era=False, painel=False, lido=''):
         q += ' ' + normal(lido)
     nota = dominio(q, era, painel)
     local = nota.startswith(('Servidor Era.', 'No Era da Revolução,'))
-    livro_explicito = bool(re.search(r'\b(?:livro|r80|manual|regra base)\b', q))
+    livro_explicito = bool(re.search(r'\b(?:livro|r8[01]|manual|regra base)\b', q))
     if nota and not (local and livro_explicito):
         return Consulta(q, (), {}, '', nota, fontes_era(q,'',era,nota) if local else {})
     campanha = fontes_era(q, contexto, era, nota if local else '')
@@ -118,7 +123,7 @@ def consultar(texto, contexto, anterior='', era=False, painel=False, lido=''):
     prioridade, calculo = calcular(q)
     prioridade.extend(complementos(q))
     if local and livro_explicito and 'aparencia' not in q:
-        prioridade.insert(0,299)
+        prioridade[:0] = paginas_de('progressao--prog-inicio')
     if re.search(r'\b(?:grau|patente|promocao)\b',q):
         nota += ' Diferencie o procedimento de promoção geral de requisitos exclusivos. Não deduza que existe uma via especial, nem uma garantia de aprovação.'
     if 'talento' in q and 'invocac' in q:
@@ -143,9 +148,9 @@ def preparar(entrada, consulta, novas=None):
         return
     partes = [consulta.orientacao]
     if consulta.contas:
-        partes.append('Cálculo local conferido com a R80. Respeite os resultados e as condições.\n'+consulta.contas)
+        partes.append('Cálculo local conferido com a R81. Respeite os resultados e as condições.\n'+consulta.contas)
     for n,t in (novas if novas is not None else consulta.paginas).items():
-        partes.append(f'[Livro R80, página {n}]\n{t.strip()}')
+        partes.append(f'[Livro R81, página {n}]\n{t.strip()}')
     if novas is None:
         entrada[-1]['content'] = limpar_contexto(entrada[-1]['content'])
         partes.extend(orientar(consulta))

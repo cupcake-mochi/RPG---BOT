@@ -43,6 +43,13 @@ def conferir_nova(leitura: Leitura, ref: Referencias, regras: RegrasDaCampanha =
             r.pendencias.append(Problema("registro", p.campo, "", f"{p.encontrado} é cadastro próprio: só vale com o ok do mestre"))
         else:
             r.problemas.append(p)
+    # Sem a lista de Trilhas do Caminho escolhido, o verificador comum não
+    # consegue testar a combinação. Não a anuncie como conferida.
+    if v("caminho") not in ref.caminhos and v("trilha"):
+        r.conferidos[:] = [item for item in r.conferidos if item != f"Trilha {v('trilha')}"]
+        if ("caminho", v("caminho")) in proprios:
+            r.pendencias.append(Problema("registro", "trilha", "",
+                                        "O mestre precisa confirmar a Trilha escolhida para este Caminho próprio."))
     bonus = conferir_bonus(leitura, r)
     rolada = conferir_regras(leitura, regras, r)
     nivel = v("nivel")
@@ -67,10 +74,82 @@ def conferir_nova(leitura: Leitura, ref: Referencias, regras: RegrasDaCampanha =
         if re.search(r"\.ajuste$|^(?:aumento|reducao)\.", chave) and campo.valor not in ("", 0):
             r.notas.append(Problema("buff", chave, "", str(campo.valor)))
     _avisos_da_ficha(f, r)
+    _escolhas_extras(f, r)
+    _extras_da_campanha(f, r)
     r.nao_conferido += FALTA_LER
     if r.problemas:
         r.veredito = "reprovada"
     return r
+
+
+def _escolhas_extras(f, r):
+    """Valida o destino de cada seletor sem somar escolhas ao total calculado."""
+    def nome(chave):
+        campo = f.get(chave)
+        return " ".join(str(campo.valor).split()).casefold() if campo else ""
+
+    chaves = [f"aptidao.{i}.nome" for i in range(1, 13)]
+    if not all(k in f for k in chaves):
+        return  # os blocos recusados já constam no resultado
+    efetivas = {}
+    for i, k in enumerate(chaves, 1):
+        if not (carta := nome(k)):
+            continue
+        if carta in efetivas:
+            r.pendencias.append(Problema("registro", f"Aptidão {i:02}", "",
+                                        f"{str(f[k].valor)[:60]} também aparece na carta {efetivas[carta]:02}."))
+        efetivas.setdefault(carta, i)
+    # A ficha atual compõe a lista efetiva com os marcos, a semente e os
+    # seletores extras. O nome pode mudar de posição quando uma vaga se abre.
+    nivel = f.get("nivel")
+    if nivel and isinstance(nivel.valor, int) and 1 <= nivel.valor <= 30 and "talento_gratis.contagem" in f:
+        for nv in range(6, nivel.valor + 1, 4):
+            base = f"marco_nivel.{nv}."
+            if nome(base + "escolha") != "refino":
+                continue
+            escolhido = nome(base + "detalhe")
+            if escolhido and escolhido not in efetivas:
+                rotulo = str(f[base + "detalhe"].valor)[:60]
+                r.pendencias.append(Problema("registro", f"Refino do nível {nv}", "",
+                                            f"{rotulo} não apareceu na Ficha Amaldiçoada. Confira a rota e os requisitos."))
+    escolhas = {}
+    for n in range(1, 13):
+        extra = nome(f"selecao_aptidao.{n}.extra")
+        if not extra:
+            continue
+        if extra in escolhas:
+            r.pendencias.append(Problema("registro", f"Escolha extra {n:02}", "",
+                                        f"A mesma aptidão já foi selecionada na carta {escolhas[extra]:02}."))
+        elif extra not in efetivas:
+            r.pendencias.append(Problema("registro", f"Escolha extra {n:02}", "",
+                                        "A seleção não apareceu entre as aptidões da técnica. Confira a rota e a lista permitida."))
+        escolhas.setdefault(extra, n)
+
+
+def _extras_da_campanha(f, r):
+    """As concessões de campanha não consomem vagas normais de talento ou ação."""
+    registros = {}
+    for k, valor in f.items():
+        if not k.startswith("campanha.extra."):
+            continue
+        _, _, n, campo = k.split(".", 3)
+        registros.setdefault(int(n), {})[campo] = valor.valor
+    registrados = 0
+    for n, dados in registros.items():
+        registrado = dados.get("invocacao")
+        faltam = [rotulo for k, rotulo in (("tipo", "concessão"), ("nome", "nome"), ("origem", "origem ou autorização"),
+                                          ("efeito", "efeito")) if not dados.get(k)]
+        nome = f.get(f"invocacao.{registrado}.nome")
+        if not nome or not nome.valor:
+            faltam.append("invocação preenchida")
+        if faltam:
+            r.pendencias.append(Problema("registro", f"Extra de campanha {n:02}", "",
+                                        "Confira " + ", ".join(faltam)))
+        else:
+            registrados += 1
+    if registrados:
+        quantidade = "1 concessão de campanha registrada" if registrados == 1 else f"{registrados} concessões de campanha registradas"
+        r.nao_conferido.append(f"{quantidade} fora da progressão. O mestre valida a autorização.")
 
 
 def _contas(leitura, ref, regras, r, bonus) -> None:
@@ -97,7 +176,7 @@ def _contas(leitura, ref, regras, r, bonus) -> None:
     contas, pulou = conferir_contas(normal, ref, regras, certos, r.pendencias)
     r.nao_conferido += pulou
     erros = {p.campo: p for p in contas}
-    r.conferidos += _com_bonus(f, erros, certos, bonus, r, ref.marcos)
+    r.conferidos += _com_bonus(f, erros, certos, bonus, r, ref.marcos, ref.magia)
     for p in erros.values():
         r.pendencias.append(Problema(p.regra, p.campo, p.esperado + " pela conta do livro com os bônus ligados", p.encontrado, p.ancora))
 
@@ -110,7 +189,7 @@ def _casco(f):
             and any(v(f"aptidao.{n}.nome") == "Casco" for n in range(1, 13)))
 
 
-def _com_bonus(f, erros, certos, bonus, r, marcos) -> list[str]:
+def _com_bonus(f, erros, certos, bonus, r, marcos, magia=None) -> list[str]:
     """Refaz com o bônus as caixas que têm um. O bônus de Proteção também anda a Defesa, que soma a Proteção."""
     v = _valor(f)
     origem = origem_efetiva(f).base
@@ -124,6 +203,16 @@ def _com_bonus(f, erros, certos, bonus, r, marcos) -> list[str]:
         extras["energia_max"] = essencia + sum(n <= nivel for n in marcos) * (essencia // 2)
     elif origem == CORPORAL and "Reserva Excedente" in menores:
         extras["energia_max"] = 2 * essencia
+    # A edição com saldo de talentos aplica Reserva Profunda (CE 3, nível
+    # 13) uma única vez. Uma vaga grátis só é válida se o total couber.
+    saldo = re.match(r"TALENTOS GRÁTIS · (\d+) de (\d+) usados\b", str(v("talento_gratis.contagem")))
+    if saldo and magia and nivel >= 13:
+        def reserva(grupo, total):
+            return any(str(v(f"{grupo}.{i}.nome")).strip().casefold() == "reserva profunda"
+                       for i in range(1, total + 1))
+        if reserva("talento", 5) or (int(saldo[1]) <= int(saldo[2]) and reserva("talento_gratis", 9)):
+            acrescimo = 3 * magia.classe_maxima(nivel) - bonus.reserva_identificada
+            extras["energia_max"] = extras.get("energia_max", 0) + acrescimo
     if _casco(f):
         extras["vida_max"] = nivel // 2
     da_protecao = 0
@@ -253,6 +342,7 @@ LIMPO = "Dentro das regras que a ficha confere"
 # O orçamento da oficial de 30/11 erra em dois casos conhecidos (Múltiplas Invocações e Coexistência): nada daqui reprova.
 CARTAS = re.compile(r"(?:bas|esp|ext)\.\d+")
 TITULOS = {"feitico": "Feitiço", "liberacao": "Liberação Máxima", "talento": "Talento", "aptidao": "Aptidão", "invocacao": "Invocação",
+           "talento_gratis": "Talento grátis", "refino": "Refino",
            "familia": "Famílias", "orcamento": "Espaços livres", "classe0": "Classe 0", "pacto": "Pactos", "tecnica": "Regra própria",
            "tecnica_maxima": "Técnica Máxima", "dominio": "Domínio"}
 PARTES = {"bas": "Básica", "esp": "Especial", "ext": "Escolha da trilha", "lib": "Liberação Máxima", "tm": "Técnica Máxima", "dom": "Domínio",
@@ -264,8 +354,9 @@ def _titulo(chave, v) -> str:
     grupo, *resto = chave.split(".")
     if not resto or not resto[0].isdigit():
         return TITULOS[grupo]
-    texto, nome = f"{TITULOS[grupo]} {int(resto[0]):02}", v(f"{grupo}.{resto[0]}.nome")
-    if nome and grupo not in ("talento", "aptidao"):
+    rotulo = "Classe 0 · carta" if grupo == "classe0" else TITULOS[grupo]
+    texto, nome = f"{rotulo} {int(resto[0]):02}", v(f"{grupo}.{resto[0]}.nome")
+    if nome and grupo not in ("talento", "talento_gratis", "aptidao"):
         texto += f" ({str(nome)[:40]})"
     if len(resto) > 1 and resto[1] in PARTES:
         texto += " · " + PARTES[resto[1]] + (f" {resto[2]}" if len(resto) > 2 and resto[2].isdigit() else "")
@@ -288,11 +379,28 @@ def _avisos_da_ficha(f, r) -> None:
             if not v(base + ".nome"):
                 if situacao:  # "Dê um nome": tem peça escrita num cartão sem nome
                     diz(base + ".nome", situacao, True)
+                elif v(base + ".ampliacoes"):
+                    diz(base + ".nome", "Há uma ampliação escrita, mas falta o nome do feitiço.", True)
                 continue
             if f"{base}.avisos" not in f:
                 r.nao_conferido.append(f"{base}: não consegui ler o aviso da ficha")
             elif v(base + ".avisos") != LIMPO:
                 diz(base, v(base + ".avisos") or "sem aviso calculado: abra a ficha e espere recalcular", "⚠" in str(v(base + ".avisos")) or not v(base + ".avisos"))
+            elif "⚠" in str(situacao):
+                diz(base, f"{situacao} · o resumo e os detalhes divergem. Aguarde o recálculo e confira novamente.", True)
+            elif grupo == "feitico":
+                classe, teto = v(base + ".classe"), v("orcamento.maior_classe")
+                if isinstance(classe, int) and isinstance(teto, int) and not 1 <= classe <= teto:
+                    diz(base, f"Classe {classe}. A ficha mostra o limite de Classe {teto}. Confira com o mestre.", True)
+    for n in range(1, 8):
+        base = f"classe0.{n}"
+        if base + ".nome" in f and not v(base + ".nome") and v(base + ".descricao"):
+            diz(base, "Há uma descrição escrita, mas falta o nome do feitiço.", True)
+    saldo = str(v("refino.cartas"))
+    if re.search(r"Sem espaço|Revise extras|Repetição|Falta semente|Faltam \d+|⚠", saldo):
+        diz("refino", saldo, True)
+    if "⚠" in str(v("talento_gratis.contagem")):
+        diz("talento_gratis", v("talento_gratis.contagem"), True)
     for chave in ("familia.contagem", "orcamento.livres", "classe0.contagem", "pacto.vagas", "tecnica.regra_propria.espacos"):
         texto = str(v(chave))
         if "⚠" in texto or "Revisar" in texto or "excedido" in texto or "exigem" in texto:
@@ -301,9 +409,16 @@ def _avisos_da_ficha(f, r) -> None:
         diz("tecnica_maxima", v("tecnica_maxima.montagem"), True)
     if v("dominio.degrau") and "⚠" in str(v("dominio.requisito")):
         diz("dominio", v("dominio.requisito"), True)
+    por_invocacao = {}
     for chave, campo in f.items():
-        if re.fullmatch(r"talento\.\d+\.custo", chave) and campo.valor == "Revisar":
+        if chave.startswith("invocacao."):
+            _, numero, resto = chave.split(".", 2)
+            por_invocacao.setdefault(numero, {})[resto] = campo.valor
+            continue
+        if re.fullmatch(r"talento(?:_gratis)?\.\d+\.custo", chave) and campo.valor == "Revisar":
             diz(chave[:-6], f"“{v(chave[:-6] + '.nome')}” não está na lista de talentos", True)
+        elif re.fullmatch(r"talento_gratis\.\d+\.mecanica", chave) and str(campo.valor).startswith("Revise o talento") and v(chave[:-9]+".custo") != "Revisar":
+            diz(chave[:-9], campo.valor, True)
         elif re.fullmatch(r"aptidao\.\d+\.requisito", chave) and v(chave[:-10] + ".nome") and str(campo.valor).startswith(("⚠", "Confira o cadastro")):
             diz(chave[:-10], f"{v(chave[:-10] + '.nome')}: {campo.valor}", True)
     invocacoes = 0
@@ -311,8 +426,11 @@ def _avisos_da_ficha(f, r) -> None:
         base = f"invocacao.{n}."
         if base + "nome" not in f:
             continue
+        dados = por_invocacao[str(n)]
         if not v(base + "nome"):
-            escrita = [k for k in ("tipo", "aquisicao", "bas.1.nome", "esp.1.nome", "talento.1") if v(base + k)]
+            escrita = v(base + "tipo") or v(base + "aquisicao") or any(
+                valor and (k.endswith(".nome") or re.fullmatch(r"talento\.(?:trilha\.)?\d+", k))
+                for k, valor in dados.items())
             if escrita:
                 diz(base + "nome", "invocação preenchida sem nome", True)
             continue
@@ -321,16 +439,16 @@ def _avisos_da_ficha(f, r) -> None:
             texto = str(v(base + chave))
             if "⚠" in texto or "fora da" in texto or "★" in texto:
                 diz(base + chave, texto, "⚠" in texto)
-        for chave, campo in f.items():
-            if not chave.startswith(base):
-                continue
-            resto = chave[len(base):]
-            if resto.endswith(".limite") and CARTAS.fullmatch(resto[:-7]) and v(chave[:-7] + ".nome"):
-                partes = str(campo.valor).split(" · ", 2)
-                if len(partes) > 2:
-                    diz(chave[:-7], f"{v(chave[:-7] + '.nome')}: {partes[2]}", "⚠" in partes[2])
-            elif resto.endswith(".situacao") and "⚠" in str(campo.valor):
-                diz(chave[:-9], campo.valor, True)
+        for resto, valor in dados.items():
+            chave = base + resto
+            if resto.endswith(".limite") and CARTAS.fullmatch(resto[:-7]):
+                partes = str(valor).split(" · ", 2)
+                nome = v(chave[:-7] + ".nome")
+                if "⚠" in str(valor) or (nome and len(partes) > 2):
+                    aviso = partes[2] if len(partes) > 2 and "⚠" not in "".join(partes[:2]) else str(valor)
+                    diz(chave[:-7], f"{nome}: {aviso}" if nome else aviso, "⚠" in aviso)
+            elif resto.endswith(".situacao") and "⚠" in str(valor):
+                diz(chave[:-9], valor, True)
         for chave in ("treinadas", "pontos", "volume"):
             m = re.fullmatch(r"(-?\d+(?:,\d+)?) / (-?\d+(?:,\d+)?)", str(v(base + chave)))
             if m and float(m[1].replace(",", ".")) > float(m[2].replace(",", ".")):

@@ -57,23 +57,22 @@ class CatalogoEquipamento:
                     if alias in pecas and pecas[alias] != e:
                         raise ValueError("o livro tem nomes ambíguos de equipamento")
                     pecas[alias] = e
-        for a, prefixo in (("equip--eqp-traje", "Traje "), ("equip--eqp-escudo", "Revestimento ")):
-            for linha in livro[a].splitlines():
-                p = [s.strip() for s in linha.strip("|").split("|")]
-                if len(p) not in (5, 6) or not re.fullmatch(r"\+\d+", p[1]):
-                    continue
-                nome, _, _, forca, vol = p[:5]
-                pecas[prefixo + nome if nome.isdigit() else nome] = Equipamento(
-                    int(forca) if forca.isdigit() else 0, Decimal(vol.replace(",", ".")),
-                    1 if nome in ("Broquel", "Médio", "Torre") else 0,
-                    tipo="escudo" if nome in ("Broquel", "Médio", "Torre") else "uniforme")
+        for linha in livro["equip--eqp-protecao"].splitlines():
+            p = [s.strip() for s in linha.strip("|").split("|")]
+            if len(p) != 6 or not re.fullmatch(r"\+\d+", p[1]):
+                continue
+            nome, _, _, forca, vol = p[:5]
+            nome = nome.removeprefix("Escudo ")
+            escudo = nome in ("Broquel", "Médio", "Torre")
+            pecas[nome] = Equipamento(int(forca) if forca.isdigit() else 0, Decimal(vol.replace(",", ".")),
+                                      1 if escudo else 0, tipo="escudo" if escudo else "uniforme")
         patentes = {n: int(g) for n, g in re.findall(r"^\| ([^|]+) \| Grau (\d+) ou superior", livro["equip--eqc-dinheiro"], re.M)}
         # A ficha usa a grafia anterior à R80 como chave de carga.
         nomes_ficha = {"Ferramentas de Ofício": "Ferramentas de ofício"}
         itens = {nomes_ficha.get(nome, nome): Decimal(volume.replace(",", ".")) for nome, volume in re.findall(
             r"^\| ([^|]+) \| [^|]+ \| [^|]+ \| (\d+(?:,\d+)?) \|$", livro["equip--eqi-itens"], re.M)}
-        guardas = {"geral--carga": "5 + Força", "equip--eq-equipamento": "Sem a Força exigida",
-                   "equip--eqp-protecao": "Ela mantém a proteção, os benefícios",
+        guardas = {"geral--carga": "5 + Força", "equip--eqa-armas": "##### Força exigida",
+                   "equip--eqp-protecao": "seu deslocamento cai pela metade",
                    "equip--eqc-dinheiro": "Revestimento 3", "campo--inv-carga": "5 + Força"}
         if len(patentes) != 3 or len(itens) != 13 or not all(n in pecas for n in ("Katana", "Besta", "Pistola", "Traje 3", "Revestimento 3", "Torre")) or any(
                 t not in livro[a] for a, t in guardas.items()):
@@ -122,7 +121,7 @@ def conferir_uso(ficha, catalogo, r, *, base="", atributos=None):
             if aviso is None or aviso.parte != "aviso" or aviso.valor != f"Falta Força: {forca:g} de {e.forca}":
                 r.pendencias.append(Problema("equipamento", k,
                     f"Força {e.forca} para usar {n} sem penalidade; deslocamento pela metade",
-                    f"Força {forca:g}", "equip--eq-equipamento" if e.maos and n not in ("Broquel", "Médio", "Torre") else "equip--eqp-protecao"))
+                    f"Força {forca:g}", "equip--eqa-armas" if e.maos and n not in ("Broquel", "Médio", "Torre") else "equip--eqp-protecao"))
         if not entidade and (n in ("Revestimento 2", "Revestimento 3") or e.fogo):
             grau = str(valor(ficha, "grau"))
             ordem = {"Grau 4": 4, "Grau 3": 3, "Grau 2": 2, "Grau 1": 1, "Especial": 0, "Grau Especial": 0}.get(grau)

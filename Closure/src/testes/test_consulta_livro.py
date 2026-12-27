@@ -22,8 +22,8 @@ class ConsultaDoLivro(unittest.TestCase):
             ("Qual o dano do soco de um Pugilista nível 16?", ["incursor--inc-corpo"], "| 2 | 10 a 17 | 1d8 |"),
             ("Como mudar de arma gastando menos ações com Sem Energia?",
              ["equip--eq-manipular", "rotas--rota-passivas-marciais"], "Maldição do Inventário"),
-            ("Quanto custa um uniforme 3?", ["equip--eqc-precos"], "| Traje 3 | 270.000 |"),
-            ("Feitiço crita?", ["geral--critico", "geral--ataques"], "Feitiços de Teste de Resistência ou Automáticos não causam crítico."),
+            ("Quanto custa um uniforme 3?", ["equip--eqp-protecao"], "| Traje 3 | +3 | Sem teto | 3 | 2 | 270.000 |"),
+            ("Feitiço crita?", ["geral--critico", "geral--ataques"], "Feitiços de Teste de Resistência e Automáticos não causam crítico."),
             ("Qual a diferença de pontos do fetiiço pra habilidade especial de invocação?",
              ["construcao--entidades-especiais", "fundamento--pontos"], "| 5 | 11 | 15 | 4 |"),
             ("Posso criar talentos próprios de invocação?",
@@ -59,9 +59,9 @@ class ConsultaDoLivro(unittest.TestCase):
         ):
             with self.subTest(pergunta=pergunta):
                 texto, _ = self.fontes(pergunta, ["fundamento--liberacao", *outras])
-                self.assertIn("**5 rodadas completas**, menos **1 a cada 2 pontos de Essência**", texto)
+                self.assertIn("**5 rodadas completas, menos 1 a cada 2 pontos de Essência**", texto)
                 self.assertIn("A rodada do uso não conta", texto)
-                self.assertIn("você e suas domadas não podem usar nenhuma Liberação", texto)
+                self.assertIn("o personagem e as domadas dele não podem usar nenhuma Liberação", texto)
                 self.assertIn("esperam as rodadas 2, 3 e 4", texto)
 
     def test_criacao_traz_o_link_da_ficha_do_pdf_r80(self):
@@ -104,9 +104,9 @@ class ConsultaDoLivro(unittest.TestCase):
                                           estado={'nova_terra': nova_terra})
                     texto = p['input'][-1]['content']
                     self.assertIn(self.livro['fundamento--conjurar']['texto'], texto)
-                    self.assertIn('**Fora do seu turno**, conjurar como Reação não entra nessa conta', texto)
-                    self.assertIn('**no máximo uma** pode ser de Classe 1 ou maior', texto)
-                    self.assertIn('cumprir o gatilho e os demais requisitos da ficha e pagar os custos', texto)
+                    self.assertIn('Uma Reação fora do próprio turno não entra nessa conta', texto)
+                    self.assertIn('No máximo uma delas pode ser de Classe 1 ou maior', texto)
+                    self.assertIn('cumprir o gatilho e os requisitos da ficha e pagar os custos', texto)
 
     def test_especialidade_antiga_traz_texto_editorial_r80_completo(self):
         texto, _ = self.fontes('No livro, como funciona Especialidade Antiga?',
@@ -126,7 +126,7 @@ class ConsultaDoLivro(unittest.TestCase):
                     self.assertIn(f"[Livro, âncora {ancora}]", texto)
                     self.assertIn(self.livro[ancora]["texto"], texto)
                     self.assertIn("A Reação continua disponível", texto)
-                    self.assertIn("o defensor perde o que já pagou para usá-la, como PE.", texto)
+                    self.assertIn("ele perde o que já pagou para usá-la, como PE.", texto)
 
     def test_nomes_antigos_recuperam_as_fontes_r63(self):
         casos = [
@@ -152,17 +152,17 @@ class ConsultaDoLivro(unittest.TestCase):
     def test_regras_r80_chegam_com_o_texto_atual(self):
         casos = [
             ("Na Técnica Máxima a Forma sai dos dados-base ou dos pontos de montagem?",
-             "fundamento--maxima", "Os **pontos de montagem** servem só para comprar Melhorias"),
+             "fundamento--maxima", "a Forma e a função são pagas com dados e os pontos servem só para as Melhorias"),
             ("A Técnica Máxima pode dar vida temporária?",
-             "fundamento--maxima", "| Vida temporária individual | Leve | 3 de vida temporária. Exige Amparo. |"),
+             "fundamento--maxima", "| Vida temporária individual | Leve | 3 de vida temporária. Exige Amparo |"),
             ("A Técnica Máxima sem dano recebe o reforço de Controle?",
-             "fundamento--controle", "[Técnica Máxima](#fundamento--maxima), só a aplicação sem dano pode recebê-los"),
+             "fundamento--controle", "na Técnica Máxima, só a aplicação sem dano pode recebê-los"),
             ("Quantos dados sobram na Técnica Máxima da domada com Explosão?",
              "campo--inv-maxima", "ou 14d8 com Explosão, que custa 5 dados."),
             ("A Ação Combinada do Evocador é uma vez por cena ou por combate?",
              "evocador--ev-combinada", "Uma vez por cena · Participantes a até 18 m."),
             ("Posso manter concentração com Guarda Aberta?",
-             "geral--concentracao", "você pode manter a concentração mesmo com essa condição"),
+             "geral--concentracao", "não impede o personagem de se manter concentrado"),
         ]
         for persona in ("kal", "clo"):
             for msg, ancora, trecho in casos:
@@ -220,10 +220,10 @@ class ConsultaDoLivro(unittest.TestCase):
     def test_pergunta_real_cura_classe_cinco_tem_orcamento_e_limite(self):
         texto, ancoras = self.fontes("Qual é o máximo que um feitiço de classe 5 pode fornecer de cura?",
                                     ["fundamento--pontos", "fundamento--funcoes"])
-        self.assertIn("| 5 | 17 | 15 | 15 | 3 | 5 | 8 |", texto)
+        self.assertIn("| 5 | 17 | 15 | 15 | 3 | 5 | 8 | Até 4 |", texto)
         self.assertIn("2 × Classe em d8", texto)
-        self.assertIn("| 5 | 10 | 7 |", texto)
-        self.assertIn("cada ponto vale para uma só função", texto)
+        self.assertIn("| 5 | 10d8 | 7 pontos |", texto)
+        self.assertIn("Cada ponto serve a uma só função", texto)
         self.assertNotIn("rotas--rota-cura", ancoras)
         self.assertFalse(any(a.startswith("aptidoes--") for a in ancoras))
 
@@ -267,13 +267,13 @@ class ConsultaDoLivro(unittest.TestCase):
         texto, _ = self.fontes("qual a cura máxima da Técnica Máxima?",
                               ["fundamento--maxima"])
         # R67: a Forma e a base da função saem dos dados-base; os pontos pagam só as Melhorias.
-        self.assertIn("**dados-base**, dos quais sai 1d8 por ponto pago pela Forma e pela base da função", texto)
-        self.assertIn("Os limites de cura individual e coletiva dos feitiços comuns não se aplicam à Máxima", texto)
+        self.assertIn("Cada ponto do custo da Forma e da base da função retira 1d8 dos dados-base.", texto)
+        self.assertIn("Os limites de cura dos feitiços comuns não se aplicam à Máxima.", texto)
 
     def test_classe_zero_tem_proibicao_de_cura(self):
         texto, _ = self.fontes("pode usar Forma Cura num feitiço de classe 0?",
                               ["fundamento--classezero", "fundamento--funcoes"])
-        self.assertIn("Cura e aplicação coletiva de benefícios não estão disponíveis", texto)
+        self.assertIn("Um feitiço de Classe 0 não pode curar, conceder vida temporária nem beneficiar um grupo.", texto)
 
     def test_explicacoes_de_aptidoes_tem_complemento(self):
         for msg, esperadas in [
@@ -297,8 +297,8 @@ class ConsultaDoLivro(unittest.TestCase):
     def test_valores_e_definicoes_de_outros_capitulos(self):
         casos = [
             ("quanto custa uma katana?", ["equip--eqa-laminas"]),
-            ("qual a proteção e o preço de um revestimento 3?", ["equip--eqp-escudo", "equip--eqc-precos"]),
-            ("quanto custa um traje de proteção 2?", ["equip--eqc-precos"]),
+            ("qual a proteção e o preço de um revestimento 3?", ["equip--eqp-protecao", "equip--eqp-escudo"]),
+            ("quanto custa um traje de proteção 2?", ["equip--eqp-protecao"]),
             ("tenho 10 PE máximos e 1 atual, quanto recupero no descanso curto?", ["dano--descansos"]),
             ("quanto consigo saltar com Força 3?", ["geral--saltos"]),
             ("qual a carga que posso carregar com Força 3?", ["geral--carga"]),

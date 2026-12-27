@@ -16,7 +16,7 @@ from pathlib import Path
 from ..ficha_configuracao import PADRAO
 from ..ficha_corretor import Problema, Resultado
 from ..ficha_equipamento import conferir_uso
-from .leitor import Leitura, SEM_ENERGIA, origem_efetiva
+from .leitor import Leitura, SEM_ENERGIA, converter, origem_efetiva
 
 REGRA = "registro"
 TETO_DE_LINHAS = 8
@@ -122,10 +122,20 @@ def conferir_missoes(leitura: Leitura, r) -> None:
         r.nao_conferido.append("Missões: não refiz a soma, porque parte do caderno não foi lida")
         return
     avisos, xps = _Avisos(r, "Missões"), []
+    reinicio = _inteiro(v("xp.reinicio.nivel"))
+    corte = _inteiro(v("xp.reinicio.linha")) if reinicio is not None else 0
+    if corte is None:
+        r.nao_conferido.append("Missões: faltou a linha da última missão anterior ao reinício")
+        return
+    historico = 0
     for b in range(1, 21):
         for i in range(1, 26):
             nome, tipo, adicional, desconto, xp = (v(f"missoes.{b}.{i}.{k}") for k in ("nome", "tipo", "adicional", "desconto", "xp"))
             if not any((nome, tipo, adicional, desconto, xp != "")):
+                continue
+            # S3 guarda uma linha da aba, e há um cabeçalho entre os blocos de 25.
+            if 8 + (b - 1) * 26 + i <= corte:
+                historico += 1
                 continue
             campo = f"Missão {(b - 1) * 25 + i:03}" + (f" ({nome[:40]})" if nome else "")
             if xp != "":
@@ -141,8 +151,16 @@ def conferir_missoes(leitura: Leitura, r) -> None:
             elif xp != esperado:
                 avisos.diz(campo, f"está com {xp if xp != '' else 'XP vazio'}, a conta dá {esperado}")
     anterior, total = v("xp.anterior") or 0, v("xp.total")
+    if reinicio is not None:
+        anterior = 0
+        resumo = "1 missão anterior" if historico == 1 else f"{historico} missões anteriores"
+        avisos.diz("Reinício de nível", f"Começou no nível {reinicio}. Histórico até a linha {corte} com {resumo}. "
+                   "Só as missões posteriores entram no XP atual.", nota=True)
     if total != anterior + sum(xps):
-        avisos.diz("XP total", f"está {total}, a soma das missões com o XP anterior dá {anterior + sum(xps)}")
+        if reinicio is not None:
+            avisos.diz("XP total", f"está {total}, a soma das missões depois do reinício dá {sum(xps)}")
+        else:
+            avisos.diz("XP total", f"está {total}, a soma das missões com o XP anterior dá {anterior + sum(xps)}")
     elif xps or anterior:
         r.conferidos.append(f"XP {total}: {len(xps)} missão(ões) somada(s)" + (f" e {anterior} de antes" if anterior else ""))
     if anterior:
@@ -152,7 +170,7 @@ def conferir_missoes(leitura: Leitura, r) -> None:
         avisos.diz("Limiar", "o feito está marcado, mas a ficha não anotou em que missão foi")
     elif feito:
         avisos.diz("Limiar", f"feito marcado na missão {marco}: quem confirma é o mestre", nota=True)
-    piso = _inteiro(v("regra.nivel_inicial"))
+    piso = reinicio if reinicio is not None else _inteiro(v("regra.nivel_inicial"))
     custos = {n: _inteiro(v(f"regra.xp.{n}")) for n in range(1, 30)}
     if piso is None or not 1 <= piso <= 30 or any(custos[n] is None or custos[n] <= 0 for n in range(piso, 30)):
         r.nao_conferido.append("Nível pelas missões: o nível inicial ou a tabela de XP da campanha está incompleta")
@@ -301,6 +319,7 @@ class Bonus:
     """Bônus ligados e completos. aplicar devolve None quando duas trocas brigam pela mesma caixa."""
     def __init__(self):
         self.somas, self.trocas = {}, {}
+        self.reserva_identificada = Decimal(0)
 
     def __contains__(self, caixa):
         return caixa in self.somas or caixa in self.trocas
@@ -345,11 +364,17 @@ def conferir_bonus(leitura: Leitura, r) -> Bonus:
                 avisos.diz(campo, "Especialização extra exige nível 10 e treino.")
                 continue
         (bonus.somas if como == "somar" else bonus.trocas).setdefault(caixa, []).append(valor)
+        # B74 de Listas da Ficha Amaldiçoada desconta as somas antigas com
+        # essa procedência quando a Reserva Profunda automática está ativa.
+        if caixa == "PE máximo" and como == "somar" and "reserva profunda" in fonte.casefold():
+            bonus.reserva_identificada += _num(valor)
         texto = f"{como} {_pt(valor)} · {tipo}: {fonte}. O mestre confirma"
         if caixa not in alvos:
             texto += "; essa caixa não é da lista que eu conheço"
-        elif caixa in SEM_EFEITO:
+        elif caixa in SEM_EFEITO and "talento_gratis.contagem" not in f:
             texto += "; a conta da ficha pode não usar essa caixa"
+        elif caixa == "Invocações · famílias da trilha":
+            texto += ". Este bônus ajusta o limite de famílias abertas entre 0 e 9."
         if linha in vistos:
             texto += "; linha igual a outra ligada, pode estar contando duas vezes"
         vistos.add(linha)
@@ -389,15 +414,24 @@ def conferir_regras(leitura: Leitura, regras, r) -> bool:
         if not _igual(v(base + ".livro"), padrao):
             mudou = True
             avisos.diz(rotulo, f"a coluna do livro foi mexida: está {mostra(chave, v(base + '.livro')) or 'vazia'}, era {mostra(chave, padrao) or 'vazia'}")
-        if chave.startswith("xp.") and v(base) != em_uso and _inteiro(v(base)) != em_uso:
+        # O valor em uso é texto mesmo para as colunas de número e porcentagem.
+        # Uma substituição na fórmula dessa coluna não muda a escolha da mesa.
+        tipo = "porcento" if isinstance(padrao, float) else "numero" if isinstance(padrao, int) else "texto"
+        try:
+            exibido = converter(str(v(base)), tipo)
+        except ValueError:
+            exibido = None
+        if "Revisar" in str(v(base)) or v(base + ".motivo") in ("Revisar limites", "Confira o total"):
             mudou = True
-            avisos.diz(rotulo, f"confira o custo em uso ({v(base) or 'vazio'}) e o valor escolhido ({em_uso})")
+            avisos.diz(rotulo, "a própria ficha pede revisão desse valor")
+        elif not _igual(exibido, em_uso):
+            mudou = True
+            termo = "custo" if chave.startswith("xp.") else "valor"
+            avisos.diz(rotulo, f"confira o {termo} em uso ({v(base) if v(base) != '' else 'vazio'}) e o valor escolhido ({mostra(chave, em_uso)})")
         if not _igual(em_uso, certo):
             mudou = True
             motivo = v(base + ".motivo")
             avisos.diz(rotulo, f"a ficha usa {mostra(chave, em_uso) or 'vazio'}, a referência é {mostra(chave, certo) or 'vazio'}" + (f" (motivo: {motivo[:80]})" if motivo else ""))
-        if "Revisar" in str(v(base)) or v(base + ".motivo") in ("Revisar limites", "Confira o total"):
-            avisos.diz(rotulo, "a própria ficha pede revisão desse valor")
     avisos.fecha()
     if not mudou and not any(b in leitura.recusados for b in ("regras de campanha", "XP por nível", "famílias de invocações", "limites de famílias da técnica")):
         r.conferidos.append(f"Regras da campanha iguais às de referência ({regras.nome})")
