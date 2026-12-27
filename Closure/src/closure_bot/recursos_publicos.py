@@ -46,8 +46,11 @@ def resposta(texto,config,persona,idioma='pt-BR',usuario=None,servidor=None):
                      r'pages?|index|chapters?|sections?)\b|\b(?:onde|where)\b.{0,45}\b(?:no livro|in the rulebook)\b',norm):
             return None
         resource='book'
-    elif re.fullmatch(r'(?:(?:qual (?:e )?o|manda o|me passa o) link da ficha digital(?: do ciclo maldito)?|'
-                      r'what is the link to the digital character sheet)[?!.\s]*', norm.strip()):
+    elif re.fullmatch(r"(?:(?:oi|ei|hey|hi)[,\s]+)?(?:(?:closure|kal'?tsit|kal)[,:!\s]+)?"
+                      r'(?:(?:qual (?:e )?o|(?:me )?(?:manda|passa) o|pode (?:me )?(?:mandar|passar) o|cade o) '
+                      r'link da ficha digital(?: do ciclo maldito)?|'
+                      r'(?:what is|send me|can you send me) the link to the digital character sheet)'
+                      r"(?:[,\s]+(?:por favor|pfvr|pfv|please))?(?:[,\s]+(?:closure|kal'?tsit|kal))?[?!.\s]*", norm.strip()):
         resource='character_template'
     elif re.search(r'\b(?:ficha|fichas|sheet|sheets|spreadsheet)\b',norm) and re.search(r'\b(?:oficial|oficiais|official|modelo|modelos|template|templates)\b',norm):
         resource='character_template'
