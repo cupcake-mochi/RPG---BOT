@@ -91,6 +91,21 @@ class Comandos(unittest.IsolatedAsyncioTestCase):
                 self.assertIn(modelo, view.paginas[0].description)
                 view.stop()
 
+    def test_link_da_ficha_digital_com_o_nome_delas(self):
+        """No Discord quase todo pedido começa pelo nome; antes ele ia para o modelo, que respondia sem o link."""
+        def pede(texto, idioma="pt-BR"):
+            return links.resposta(texto, self.bot.config, "closure", idioma, 1)
+        for texto in ("Closure, manda o link da ficha digital?", "Kal'tsit, qual é o link da ficha digital?",
+                      "kaltsit me passa o link da ficha digital pfvr", "Oi Closure, pode me mandar o link da ficha digital?",
+                      "cadê o link da ficha digital, Closure?", "manda o link da ficha digital do Ciclo Maldito"):
+            with self.subTest(texto=texto):
+                self.assertIn(links.FICHA_CICLO_MALDITO_2026, pede(texto) or "")
+        self.assertIn(links.FICHA_CICLO_MALDITO_2026, pede("Closure, can you send me the link to the digital character sheet?", "en") or "")
+        for texto in ("Closure, manda o link da ficha digital da Ana", "Closure, não manda o link da ficha digital",
+                      "Closure, o link da ficha digital quebrou", "Ana, manda o link da ficha digital"):
+            with self.subTest(texto=texto):
+                self.assertIsNone(pede(texto))
+
     async def test_guia_e_links_do_usuario(self):
         for idioma in ("pt-BR", "en"):
             with usar(idioma):
@@ -99,7 +114,7 @@ class Comandos(unittest.IsolatedAsyncioTestCase):
                     self.assertIn(modelo, texto)
                     self.assertIn(modelo, links.resposta("Qual é o link da ficha digital?", self.bot.config, "closure", idioma, uid))
                     self.assertIsNone(links.resposta("Qual é o link da ficha digital da Ana?", self.bot.config, "closure", idioma, uid))
-                    self.assertIn(links.FICHA_ERA_REVOLUCAO, texto)
+                    self.assertNotIn(links.FICHA_ERA_REVOLUCAO, texto)
                     envio = AsyncMock()
                     await self.bot.get_cog("Guias").enviar(envio, "criar", uid)
                     view = envio.call_args.kwargs["view"]
