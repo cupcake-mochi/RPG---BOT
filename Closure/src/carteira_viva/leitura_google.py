@@ -1,30 +1,45 @@
 """Adapta a grade autenticada ao leitor tipado existente, sem interpretar regras."""
 from closure_bot.ficha_leitor import FichaIlegivel, de_linhas
-from closure_bot.ficha_nova.leitor import de_abas, mapa, posicao
+from closure_bot.ficha_nova.leitor import (CALCULO_TECNICA, GUIAS, de_abas, manifesto, mapa,
+                                          posicao, titulos_leitura)
 
 # Arquitetura da edição 2026. Os CSVs públicos e o lote OAuth usam os mesmos
 # valores formatados e passam pelo mesmo leitor de rótulos e provas cruzadas.
 LIMITES_NOVA = {"principal": "CB65", "pessoal": "AU106", "missoes": "S529", "amaldicoada": "AJ398",
                 "invocacoes": "DK851", "configuracoes": "O1540"}
+LIMITES_EXTRAS = {"inv_v2": "FE1443", "a3_v2": "AM458"}
 
 
-def faixas_nova():
-    return {k: f"'{aba['titulo']}'!A1:{LIMITES_NOVA[k]}" for k, aba in mapa()["abas"].items()}
+def faixas_nova(paineis=None):
+    titulos = titulos_leitura("amaldicoada" in (paineis or {}))
+    faixas = {k: f"'{titulos[k]}'!A1:{LIMITES_NOVA[k]}" for k in mapa()["abas"]}
+    for k in GUIAS:
+        if k in (paineis or {}):
+            faixas[k] = f"'{titulos[k]}'!A1:{LIMITES_EXTRAS[k]}"
+    return faixas
 
 
-def formato_novo(meta, arquivo):
+def formato_novo(meta, arquivo, paineis=None):
     if not isinstance(meta, dict) or meta.get("spreadsheetId") != arquivo:
         raise FichaIlegivel("o Google não retornou a ficha solicitada")
     titulos = {s["properties"]["title"]: s["properties"]["sheetId"] for s in meta["sheets"]}
     if "ANALISE" in titulos and "Ficha Principal" not in titulos:
         return False
-    if any(titulos.get(aba["titulo"]) != aba["gid"] for aba in mapa()["abas"].values()):
+    renomeada = CALCULO_TECNICA in titulos
+    nomes = titulos_leitura(renomeada)
+    if any(titulos.get(nomes[k]) != aba["gid"] for k, aba in mapa()["abas"].items()):
         raise FichaIlegivel("as abas da ficha nova estão fora do formato")
+    if renomeada and (nomes["a3_v2"] not in titulos or GUIAS["a3_v2"][2] in titulos):
+        raise FichaIlegivel("confira o nome da guia Ficha Amaldiçoada")
+    if paineis is not None:
+        paineis.update({k: titulos[nomes[k]] for k in GUIAS if nomes[k] in titulos})
+        if renomeada:
+            paineis["amaldicoada"] = titulos[CALCULO_TECNICA]
     return True
 
 
-def do_lote_novo(obj, arquivo):
-    faixas = faixas_nova()
+def do_lote_novo(obj, arquivo, paineis=None):
+    faixas = faixas_nova(paineis)
     if (not isinstance(obj, dict) or obj.get("spreadsheetId") != arquivo or
             not isinstance(obj.get("valueRanges"), list) or len(obj["valueRanges"]) != len(faixas)):
         raise FichaIlegivel("o Google não retornou todas as abas da ficha")
@@ -34,7 +49,7 @@ def do_lote_novo(obj, arquivo):
                 dados.get("majorDimension", "ROWS") != "ROWS"):
             raise FichaIlegivel("o Google retornou uma faixa diferente da solicitada")
         linhas = dados.get("values", [])
-        y, x = posicao(LIMITES_NOVA[nome])
+        y, x = posicao((LIMITES_EXTRAS if nome in GUIAS else LIMITES_NOVA)[nome])
         if not isinstance(linhas, list) or len(linhas) > y + 1:
             raise FichaIlegivel("a aba excede o limite de linhas")
         abas[nome] = []
@@ -43,7 +58,14 @@ def do_lote_novo(obj, arquivo):
                     any(type(v) not in (str, int, float, bool) for v in linha)):
                 raise FichaIlegivel("linha fora do formato")
             abas[nome].append([str(v) for v in linha])
-    return de_abas(abas)
+    renomeada = "amaldicoada" in (paineis or {})
+    ids = manifesto(abas)
+    if renomeada and "a3_v2" not in ids:
+        raise FichaIlegivel("a Ficha Amaldiçoada não tem identificador em Fichas de Invocações!A2")
+    for chave, gid in ids.items():
+        if gid != (paineis or {}).get(chave):
+            raise FichaIlegivel(f"Identificador de {titulos_leitura(renomeada)[chave]} diferente do modelo da ficha")
+    return de_abas(abas, renomeada=renomeada)
 
 
 def da_grade(obj, arquivo):

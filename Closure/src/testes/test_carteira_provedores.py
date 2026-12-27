@@ -55,6 +55,8 @@ class ProvedoresTeste(unittest.IsolatedAsyncioTestCase):
         self.req.append(request)
         if request.url.path.endswith("/token"):
             return httpx.Response(self.http_status, json=self.resposta_token)
+        if request.url.path.endswith("/users/@me/guilds"):
+            return httpx.Response(200, json=[{"id": "111"}])
         if request.url.path.endswith("/users/@me"):
             return httpx.Response(200, json={"id": "222"})
         if "/members/" in request.url.path:

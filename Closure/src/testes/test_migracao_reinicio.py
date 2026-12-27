@@ -17,6 +17,12 @@ class ReinicioProgressao(TestCase):
         foto["progresso_com_reinicio"] = mg.resumo(atual[missoes].valor("F5"))
         with patch.object(mg, "FOTO", foto):
             self.assertEqual(mg.edicao(anterior), mg.COM_HERANCA)
+            # Só o reinício: é a edição de 19/12, não a mais nova.
+            self.assertEqual(mg.edicao(atual), mg.COM_REINICIO)
+            # Com o guia por categoria e os vínculos, passa a ser a atual.
+            aba, celula = mg.MARCADOR_APTIDOES
+            foto["guia_treino_por_categoria"] = mg.resumo(atual["Guia da Ficha"].valor("F25"))
+            foto["vinculos"] = mg.resumo(atual[aba].valor(celula))
             self.assertEqual(mg.edicao(atual), mg.ATUAL)
             preenchida = deepcopy(atual)
             por(preenchida, missoes, "S2", numberValue=12)

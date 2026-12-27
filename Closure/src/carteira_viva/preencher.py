@@ -30,6 +30,11 @@ DESATUALIZADA = "Bot: desatualizada · marque ao lado"
 SHEETS = "https://sheets.googleapis.com/v4/spreadsheets/"
 IDS_OFICIAIS = frozenset(re.search(r"/d/([A-Za-z0-9_-]+)", x["url"]).group(1) for x in OFICIAIS) | {ID_CICLO_2026}
 PRAZO, ESPERA, ENVIO = 150, 200, 60
+ASSENTAR = (3, 6, 12)
+# Listas que a planilha só monta depois do passo: (grupo, campos) por passo.
+DEPENDEM = {"origem": ("capacidades", ("origem.marcante", "origem.menor_1", "origem.menor_2")),
+            "caminho": ("caminho", ("trilha",))}
+LISTA = (3, 5)
 RELER = 3  # segundos antes de reler quando o Google não respondeu à escrita
 
 
@@ -196,6 +201,10 @@ def marcar_exportacao(ficha, plano):
         plano.escritas.append(Escrita("CARTEIRA", "AH4", DESATUALIZADA))
 
 
+class VersaoSubiu(Exception):
+    """A planilha recalculou entre a leitura e a escrita; interno, antes de qualquer envio."""
+
+
 class Preencher:
     def __init__(self, consultas, provedores):
         self.c, self.p = consultas, provedores
@@ -223,19 +232,26 @@ class Preencher:
         await self.p.observar_arquivo(token.acesso, ref.arquivo)
         return ref, cred, token.acesso
 
-    async def _ler(self, cred, acesso, arquivo, usuario=None):
+    async def _ler(self, cred, acesso, arquivo, usuario=None, servidor=None):
         # Três leituras por vez, dentro do limite por conta do Google (a escrita tem cota própria).
         await self.c.cotas.esperar(digest(cred.conta))
         meta = await self.p._json(SHEETS + arquivo + "?" + urlencode({
             "fields": "spreadsheetId,sheets(properties(sheetId,title,gridProperties(rowCount)))"}), acesso)
         folhas = [s["properties"] for s in meta.get("sheets", [])]
         linhas = {p["title"]: p.get("gridProperties", {}).get("rowCount") for p in folhas}
-        if "Ficha Principal" in linhas and self.p.cfg.pode_ficha_nova(usuario):
+        if "Ficha Principal" in linhas and self.p.cfg.pode_ficha_nova(usuario, servidor):
             from closure_bot.ficha_leitor import FichaIlegivel
-            try:
-                return await preencher_nova.ler(self.p, acesso, arquivo)
-            except FichaIlegivel:
-                raise ErroProvedor("formato") from None
+            # Depois de copiar ou salvar, a planilha recalcula e a versão sobe sem ninguém editar.
+            for espera in (*ASSENTAR, None):
+                try:
+                    return await preencher_nova.ler(self.p, acesso, arquivo)
+                except FichaIlegivel:
+                    raise ErroProvedor("formato") from None
+                except ErroProvedor as exc:
+                    if espera is None or exc.codigo != "alterada":
+                        raise
+                    await asyncio.sleep(espera)
+                    await self.c.cotas.esperar(digest(cred.conta))
         if meta.get("spreadsheetId") != arquivo or not set(ABAS) <= set(linhas) or type(linhas["ANALISE"]) is not int:
             raise ErroProvedor("formato")
         return await self._valores(cred, acesso, arquivo, folhas, linhas["ANALISE"])
@@ -256,6 +272,22 @@ class Preencher:
         ficha = Ficha(folhas, valores, formulas, fim)
         ficha.conferir()
         return ficha
+
+    async def _ler_com_listas(self, passo, antes, plano, ref, cred, acesso):
+        """Depois de Origem ou Caminho, espera um pouco pela lista nova em vez de devolver a anterior."""
+        listas = {}
+        if passo in DEPENDEM:
+            grupo, chaves = DEPENDEM[passo]
+            escolha = antes.grupos[passo][passo]
+            # Salvar só a Trilha não refaz lista nenhuma.
+            if any((e.aba, e.celula) == (escolha["aba"], escolha["celula"]) for e in plano.escritas):
+                listas = {k: antes.grupos[grupo][k].get("menu") for k in chaves}
+        for espera in (*LISTA, None):
+            ficha = await self._ler(cred, acesso, ref.arquivo, ref.ator, ref.servidor)
+            if (not listas or espera is None or not isinstance(ficha, preencher_nova.Nova) or
+                    any(ficha.grupos[grupo][k].get("menu") != v for k, v in listas.items())):
+                return ficha
+            await asyncio.sleep(espera)
 
     async def _enviar(self, acesso, arquivo, corpo):
         """Um POST, sem repetir. Devolve None ou o código do que deu errado; quem confirma é a releitura."""
@@ -288,7 +320,7 @@ class Preencher:
     async def estado(self, servidor, usuario, pid):
         async def ler():
             ref, cred, acesso = await self._abrir(servidor, usuario, pid)
-            ficha = await self._ler(cred, acesso, ref.arquivo, usuario)
+            ficha = await self._ler(cred, acesso, ref.arquivo, usuario, servidor)
             await self.c._banco("conferir_preencher", await self.c._membro(servidor, usuario), ref)
             return descrever(ficha, ref.arquivo)
         return await self.c.fila.executar(("preencher", servidor, usuario, pid), (servidor, usuario), ler)
@@ -315,7 +347,17 @@ class Preencher:
                                           gravar, prazo=PRAZO, espera=ESPERA)
 
     async def _gravar(self, ref, cred, acesso, passo, dados, base, confirmados):
-        ficha = await self._ler(cred, acesso, ref.arquivo, ref.ator)
+        for espera in (*ASSENTAR, None):
+            try:
+                return await self._gravar_uma(ref, cred, acesso, passo, dados, base, confirmados)
+            except VersaoSubiu:
+                # Nada foi enviado. Relê e confere os valores de novo antes de tentar.
+                if espera is None:
+                    raise ErroProvedor("alterada") from None
+                await asyncio.sleep(espera)
+
+    async def _gravar_uma(self, ref, cred, acesso, passo, dados, base, confirmados):
+        ficha = await self._ler(cred, acesso, ref.arquivo, ref.ator, ref.servidor)
         nova = isinstance(ficha, preencher_nova.Nova)
         if base != (ficha.bases[passo] if nova else base_do_passo(passo, ficha.lido)):
             # Repetição de um pedido que já entrou não é conflito.
@@ -338,12 +380,12 @@ class Preencher:
             await self.c._banco("marcar_preenchimento", membro, ref, passo)
             try:
                 if nova and await self.p.versao_arquivo(acesso, ref.arquivo) != ficha.versao:
-                    raise ErroProvedor("alterada")
+                    raise VersaoSubiu()
                 erro = await self._enviar(acesso, ref.arquivo, cp.pedido(plano, ficha.abas))
                 if erro == "escrita_incerta":
                     await asyncio.sleep(RELER)
                 if nova:
-                    ficha = await self._ler(cred, acesso, ref.arquivo, ref.ator)
+                    ficha = await self._ler_com_listas(passo, ficha, plano, ref, cred, acesso)
                     if not isinstance(ficha, preencher_nova.Nova) or any(
                         ficha.valores.get((e.aba, e.celula)) != e.valor for e in plano.escritas
                     ):

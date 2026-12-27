@@ -1,5 +1,7 @@
 """Fluxo HTTP do comando, sem chamar o Discord nem o Google."""
 import asyncio
+from html import unescape
+import re
 from dataclasses import replace
 from unittest import IsolatedAsyncioTestCase
 from unittest.mock import AsyncMock, patch
@@ -32,8 +34,14 @@ class TesteAtualizarGC(WebFixture, IsolatedAsyncioTestCase):
         return await self.client.get(self.uri, allow_redirects=False)
 
     async def seguir(self, r, provedor, arquivo=None):
-        self.assertEqual(r.status, 302, await r.text())
-        params = parse_qs(urlsplit(r.headers["Location"]).query)
+        url = r.headers.get("Location", "")
+        if url.startswith("/atualizar/"):  # a página que explica a segunda ida ao Google
+            r = await self.client.get(url, allow_redirects=False)
+            url = ""
+        if not url:
+            self.assertEqual(r.status, 200, await r.text())
+            url = unescape(re.search(r'class="botao" href="([^"]+)"', await r.text())[1])
+        params = parse_qs(urlsplit(url).query)
         self.assertIn("code_challenge", params)
         if provedor == "google":
             self.assertEqual(params["file_ids"], [arquivo])
@@ -62,6 +70,7 @@ class TesteAtualizarGC(WebFixture, IsolatedAsyncioTestCase):
                                                         revisar=[], alertas=[])) as mock:
             r = await self.seguir(r, "google", gc.MODELO)
             self.assertEqual(r.status, 200)
+            self.assertIn("Tudo autorizado", await r.text())
             res = await self.resultado()
             self.assertEqual(res["estado"], "conferida")
             self.assertIn(F2, res["url"])

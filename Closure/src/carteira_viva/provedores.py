@@ -34,6 +34,8 @@ AUTORIZAR = {"discord": "https://discord.com/oauth2/authorize",
              "google": "https://accounts.google.com/o/oauth2/v2/auth"}
 ARQUIVO = re.compile(r"[A-Za-z0-9_-]{20,200}\Z")
 SNOWFLAKE = re.compile(r"[0-9]{1,22}\Z")
+SERVIDORES_VALEM = 600  # segundos com a mesma lista de servidores do bot
+SERVIDORES_RELER = 30  # intervalo mínimo para reler por causa de um servidor desconhecido
 
 
 class ErroProvedor(ErroCarteira):
@@ -91,6 +93,8 @@ TENTATIVAS_429 = 3
 class Provedores:
     def __init__(self, cfg: ConfigWeb, *, transporte=None, agora=time.time):
         self.cfg, self.transporte, self.agora = cfg, transporte, agora
+        self._servidores_bot, self._servidores_em = frozenset(), -math.inf
+        self._trava_servidores = asyncio.Lock()
         self._http = None  # (loop, transporte, cliente): conexão reaproveitada, nunca resposta
 
     def _cliente_http(self):
@@ -292,10 +296,37 @@ class Provedores:
             raise ErroProvedor("identidade")
         return await self._observar_membro(servidor, usuario, confirmar_basico)
 
+    async def _servidor_do_bot(self, servidor):
+        """O bot está neste servidor? A lista vem do próprio Discord e fica guardada por alguns minutos.
+
+        Substitui a lista fixa de servidores. Um ID qualquer digitado no endereço para aqui, sem virar uma
+        consulta recusada no Discord. Isto não dá permissão a ninguém: cargos e dono são lidos por servidor.
+        """
+        if servidor in self.cfg.servidores:
+            return True
+        agora = time.monotonic()
+        async with self._trava_servidores:
+            idade = agora - self._servidores_em
+            if idade >= SERVIDORES_VALEM or (servidor not in self._servidores_bot and idade >= SERVIDORES_RELER):
+                vistos, depois = set(), "0"
+                for _ in range(20):
+                    pagina = await self._json(f"{DISCORD}/users/@me/guilds?limit=200&after={depois}",
+                                              self.cfg.discord_bot_token, bot=True)
+                    if (not isinstance(pagina, list) or
+                            any(not isinstance(g, dict) or not isinstance(g.get("id"), str) for g in pagina)):
+                        raise ErroProvedor("identidade")
+                    vistos.update(g["id"] for g in pagina)
+                    if len(pagina) < 200:
+                        break
+                    depois = max((g["id"] for g in pagina), key=int)
+                self._servidores_bot, self._servidores_em = frozenset(vistos), agora
+            return servidor in self._servidores_bot
+
     async def _observar_membro(self, servidor, usuario, confirmar_basico=None):
-        if (servidor not in self.cfg.servidores or not SNOWFLAKE.fullmatch(servidor) or
-                not SNOWFLAKE.fullmatch(usuario)):
-            raise AcessoNegado("Servidor ou usuário não permitido neste piloto.")
+        if (not isinstance(servidor, str) or not SNOWFLAKE.fullmatch(servidor) or
+                not isinstance(usuario, str) or not SNOWFLAKE.fullmatch(usuario) or
+                not await self._servidor_do_bot(servidor)):
+            raise AcessoNegado("Servidor ou usuário indisponível.")
         token = self.cfg.discord_bot_token
         url_membro = f"{DISCORD}/guilds/{servidor}/members/{usuario}"
         if confirmar_basico is None:
@@ -366,21 +397,22 @@ class Provedores:
             raise ErroProvedor("escopo")
         return self.token_google(token)
 
-    async def _layout_novo(self, acesso, arquivo):
+    async def _layout_novo(self, acesso, arquivo, paineis=None):
         from .leitura_google import formato_novo
         url = "https://sheets.googleapis.com/v4/spreadsheets/" + arquivo
         meta = await self._json(url + "?" + urlencode({"fields": "spreadsheetId,sheets(properties(sheetId,title))"}), acesso)
-        return formato_novo(meta, arquivo)
+        return formato_novo(meta, arquivo, paineis)
 
     async def ler_nova(self, acesso, arquivo):
         from .leitura_google import do_lote_novo, faixas_nova
         antes = await self.versao_arquivo(acesso, arquivo)
-        if not await self._layout_novo(acesso, arquivo):
+        paineis = {}
+        if not await self._layout_novo(acesso, arquivo, paineis):
             raise ErroProvedor("formato")
-        query = urlencode([("ranges", f) for f in faixas_nova().values()] + [("valueRenderOption", "FORMATTED_VALUE")])
+        query = urlencode([("ranges", f) for f in faixas_nova(paineis).values()] + [("valueRenderOption", "FORMATTED_VALUE")])
         obj = await self._json("https://sheets.googleapis.com/v4/spreadsheets/" + arquivo + "/values:batchGet?" + query,
                                acesso, limite=16 * 1024 * 1024)
-        leitura = await asyncio.to_thread(do_lote_novo, obj, arquivo)
+        leitura = await asyncio.to_thread(do_lote_novo, obj, arquivo, paineis)
         if antes != await self.versao_arquivo(acesso, arquivo):
             raise ErroProvedor("alterada")
         return leitura, antes

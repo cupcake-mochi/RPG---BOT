@@ -63,7 +63,7 @@ class Modelos:
         revisao, d = self._modelo(membro.servidor)
         # O arquivo e o nome privado do modelo personalizado não saem para membros.
         oficiais = [dict(x) for x in OFICIAIS]
-        if self.pode_ficha_nova(membro.usuario):
+        if self.pode_ficha_nova(membro.usuario, membro.servidor):
             oficiais[1]["url"] = FICHA_CICLO_MALDITO_2026
         return {"revisao": revisao, "escolha": d["escolha"], "oficiais": oficiais,
                 "personalizado": d["escolha"] == "servidor", "criacao_disponivel": False,

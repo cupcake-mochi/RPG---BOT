@@ -12,6 +12,12 @@ IDENTIDADE = dict(zip(
     ("Idade", "Altura", "Gênero", "Olhos", "Cabelo", "Pele", "Traço", "Aparência", "Cicatrizes",
      "Personalidade", "Laços", "História", "Legados")))
 GRADES = {"principal": "A1:BF50", "pessoal": "A1:T106"}
+ORIGEM_ATUAL = "'Acervo pessoal'!FS2:FS39"
+ATRIBUTOS_ATUAL = "'Listas de Configurações'!IL2:IL245"
+# Perícias que o Caminho já treina (uma linha por perícia, na ordem de M10:M32) e o recado da própria ficha
+# sobre as escolhas da criação. Só leitura, e só para mostrar: quem decide continua sendo a planilha.
+FIXAS = "'Listas de Configurações'!S19:S42"
+RECADO = "'Ficha Principal'!C34"
 FONTES = {"caminho": "'Listas de Configurações'!AT2:AT8",
           "trilha": "'Ficha Principal'!K78:K98",
           "atributos": "'Listas de Configurações'!IL2:IL31",
@@ -38,20 +44,25 @@ def grupo(c):
         return "treinos"
 
 
+def _aponta_para(cond, fonte):
+    itens = cond.get("values", [])
+    return bool(fonte and cond.get("type") == "ONE_OF_RANGE" and len(itens) == 1
+                and str(itens[0].get("userEnteredValue", "")).removeprefix("=").replace("$", "") == fonte)
+
+
 def _menu(cond, k, g, listas):
     itens = [v.get("userEnteredValue") for v in cond.get("values", [])]
     if cond.get("type") == "ONE_OF_LIST" and all(type(v) is str for v in itens):
         return itens
-    fonte = FONTES.get(k, FONTES.get(g))
-    if fonte and cond.get("type") == "ONE_OF_RANGE" and len(itens) == 1:
-        if str(itens[0]).removeprefix("=").replace("$", "") == fonte:
-            return listas[fonte]
-    return []
+    fontes = [ORIGEM_ATUAL] if k == "origem" else [FONTES.get(k, FONTES.get(g))]
+    if g == "atributos":
+        fontes.append(ATRIBUTOS_ATUAL)
+    return next((listas.get(f, []) for f in fontes if _aponta_para(cond, f)), [])
 
 
 class Nova:
-    def __init__(self, leitura, versao, grades, listas):
-        self.versao = versao
+    def __init__(self, leitura, versao, grades, listas, fixas=frozenset(), recado=""):
+        self.versao, self.recado = versao, recado
         self.abas = {a["titulo"]: a["gid"] for a in mapa()["abas"].values()}
         self.grupos, self.valores = {}, {}
         for c in mapa()["campos"]:
@@ -80,14 +91,18 @@ class Nova:
             if g == "treinos":
                 if cond.get("type") != "BOOLEAN":
                     raise ErroProvedor("formato")
+                if a == "principal" and cel in fixas:
+                    campo["fixa"] = True
             elif g != "identidade" or k == "grau":
                 campo["menu"] = _menu(cond, k, g, listas)
             self.grupos.setdefault(g, {})[k] = campo
-        self.bases = {g: hashlib.sha256(json_bytes([versao, campos])).hexdigest()[:32]
+        # Só os valores do passo. A versão do arquivo sobe sozinha quando a planilha recalcula, e as listas
+        # também se refazem depois de um passo; nada disso é alguém mexendo na ficha.
+        self.bases = {g: hashlib.sha256(json_bytes([[k, c["valor"]] for k, c in campos.items()])).hexdigest()[:32]
                       for g, campos in self.grupos.items()}
 
     def descrever(self, arquivo):
-        return {"nova": self.grupos, "bases": self.bases,
+        return {"nova": self.grupos, "bases": self.bases, "recado_treinos": self.recado,
                 "arquivo": f"https://docs.google.com/spreadsheets/d/{arquivo}/edit"}
 
     def planejar(self, passo, dados, confirmados):
@@ -119,6 +134,19 @@ class Nova:
         return plano
 
 
+def _fixas(linhas):
+    """Células de Treinado das perícias do Caminho. Outra edição da ficha, sem este título, não marca nenhuma."""
+    coluna = [str(r[0]).strip() if r else "" for r in linhas]
+    if not coluna or coluna[0] != "Perícia do Caminho":
+        return frozenset()
+    return frozenset(f"M{n}" for n, v in enumerate(coluna[1:], 10) if v.upper() in ("TRUE", "VERDADEIRO"))
+
+
+def _recado(linhas):
+    texto = str(linhas[0][0]).strip() if linhas and linhas[0] else ""
+    return texto if 5 <= len(texto) <= 400 and not texto.startswith("#") else ""
+
+
 async def ler(p, acesso, arquivo):
     leitura, versao = await p.ler_nova(acesso, arquivo)
     url = "https://sheets.googleapis.com/v4/spreadsheets/" + arquivo
@@ -135,16 +163,33 @@ async def ler(p, acesso, arquivo):
             raise ErroProvedor("formato")
         grades[props["title"]] = dados[0].get("rowData", [])
     fontes = list(dict.fromkeys(FONTES.values()))
+    # Na edição anterior a Origem era uma lista literal e a lista dos atributos era
+    # menor. Só consultar o intervalo fixo da nova edição se a validação da ficha apontar para ele.
+    principal = grades.get(mapa()["abas"]["principal"]["titulo"], [])
+    for campo in mapa()["campos"]:
+        fonte = ORIGEM_ATUAL if campo["chave"] == "origem" else ATRIBUTOS_ATUAL if grupo(campo) == "atributos" else None
+        if fonte is None or fonte in fontes:
+            continue
+        y, x = posicao(campo["celula"])
+        linha = principal[y].get("values", []) if len(principal) > y else []
+        cond = linha[x].get("dataValidation", {}).get("condition", {}) if len(linha) > x else {}
+        if _aponta_para(cond, fonte):
+            fontes.append(fonte)
+    fontes += [FIXAS, RECADO]
     query = urlencode([("ranges", f) for f in fontes])
     obj = await p._json(url + "/values:batchGet?" + query, acesso)
     if (obj.get("spreadsheetId") != arquivo or bruto.get("spreadsheetId") != arquivo
             or set(grades) != set(ids) or len(obj.get("valueRanges", [])) != len(fontes)):
         raise ErroProvedor("formato")
-    listas = {}
+    listas, extras = {}, {}
     for f, lista in zip(fontes, obj["valueRanges"]):
         if lista.get("range") != f or lista.get("majorDimension", "ROWS") != "ROWS":
             raise ErroProvedor("formato")
-        listas[f] = [str(r[0]) for r in lista.get("values", []) if r and str(r[0]) and not str(r[0]).startswith("#")]
+        if f in (FIXAS, RECADO):
+            extras[f] = lista.get("values", [])
+            continue
+        listas[f] = list(dict.fromkeys(str(r[0]) for r in lista.get("values", [])
+                                      if r and str(r[0]).strip() and not str(r[0]).startswith("#")))
     if versao != await p.versao_arquivo(acesso, arquivo):
         raise ErroProvedor("alterada")
-    return Nova(leitura, versao, grades, listas)
+    return Nova(leitura, versao, grades, listas, _fixas(extras[FIXAS]), _recado(extras[RECADO]))

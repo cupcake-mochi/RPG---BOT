@@ -450,7 +450,9 @@ class Rotas(Base):
         self.assertEqual(r.status, 400)
 
     async def test_pagina_de_outro_servidor_ou_id_torto(self):
-        self.assertEqual((await self.client.get(f"/carteira/999/{self.pid}/preencher")).status, 404)
+        self.assertEqual((await self.client.get(f"/carteira/x99/{self.pid}/preencher")).status, 404)
+        r = await self.client.get(f"/api/carteira/999/personagens/{self.pid}")
+        self.assertIn(r.status, (401, 403))
         self.assertEqual((await self.client.get("/carteira/111/abc/preencher")).status, 404)
 
 
