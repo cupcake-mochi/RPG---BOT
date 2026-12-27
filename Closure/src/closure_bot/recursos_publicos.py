@@ -16,13 +16,13 @@ MODELOS_FICHA = {
     'character_template_ciclo_maldito': (FICHA_CICLO_MALDITO, 'Ciclo Maldito', 'Ciclo Maldito'),
 }
 
-def links(config, usuario=None):
+def links(config, usuario=None, servidor=None):
     candidatos={
         'book':getattr(config,'livro_url',''), 'dark_book':getattr(config,'livro_noturno_url',''),
         **{k:v[0] for k,v in MODELOS_FICHA.items()}, 'privacy':getattr(config,'politica_url',''),
         'terms':getattr(config,'termos_url',''),
     }
-    if getattr(config, "le_ficha_nova", lambda _: False)(usuario) is True:
+    if getattr(config, "le_ficha_nova", lambda *_: False)(usuario, servidor) is True:
         candidatos["character_template_ciclo_maldito"] = FICHA_CICLO_MALDITO_2026
     def valido(url):
         if not isinstance(url,str) or len(url)>1000 or re.search(r'[\s<>\[\]()]',url):return False
@@ -32,7 +32,7 @@ def links(config, usuario=None):
         except ValueError:return False
     return {key:url for key,url in candidatos.items() if valido(url)}
 
-def resposta(texto,config,persona,idioma='pt-BR',usuario=None):
+def resposta(texto,config,persona,idioma='pt-BR',usuario=None,servidor=None):
     norm=''.join(c for c in unicodedata.normalize('NFD',texto.lower()) if unicodedata.category(c)!='Mn')
     if len(norm)>350 or re.search(r'https?://|```',norm):return None
     if re.search(r'\b(?:nao|do not|don.t)\s+(?:me\s+)?(?:mand|envi|send|share)',norm):return None
@@ -53,7 +53,7 @@ def resposta(texto,config,persona,idioma='pt-BR',usuario=None):
         resource='character_template'
     elif re.search(r'\b(?:privacidade|privacy)\b',norm):resource='privacy'
     elif re.search(r'\b(?:termos|terms)\b',norm):resource='terms'
-    urls=links(config,usuario)
+    urls=links(config,usuario,servidor)
     if resource=='character_template':
         # "era" sozinho é verbo comum; só o nome do mundo escolhe um modelo.
         era=bool(re.search(r'\brevolu(?:cao|tion)\b',norm));ciclo='ciclo maldito' in norm

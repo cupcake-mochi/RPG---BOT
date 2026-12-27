@@ -69,13 +69,14 @@ class Guias(commands.Cog):
     def __init__(self, bot: commands.Bot):
         self.bot = bot
 
-    async def enviar(self, enviar, tema: str | None = None, usuario=None):
+    async def enviar(self, enviar, tema: str | None = None, usuario=None, servidor=None):
         tema = guias.assunto(tema)
         if tema is None:
             await enviar(tr('Não achei esse assunto. Use `GC:guia` ou `/guia` para escolher no menu.'))
             return
-        liberado = getattr(getattr(self.bot, "config", None), "le_ficha_nova", lambda _: False)
-        view = GuiaNavegavel(tema, nova=type(usuario) is int and liberado(usuario) is True)
+        liberado = getattr(getattr(self.bot, "config", None), "le_ficha_nova", lambda *_: False)
+        # A ficha nova pode estar liberada para a pessoa ou para o servidor inteiro, como na análise.
+        view = GuiaNavegavel(tema, nova=type(usuario) is int and liberado(usuario, servidor) is True)
         view.mensagem = await enviar(embed=view.paginas[0], view=view)
 
     async def pela_barra(self, interacao: discord.Interaction, tema: str | None = None):
@@ -83,7 +84,7 @@ class Guias(commands.Cog):
             await interacao.response.send_message(texto, **extras, ephemeral=True,
                                                   allowed_mentions=discord.AllowedMentions.none())
             return await interacao.original_response()
-        await self.enviar(enviar, tema, getattr(getattr(interacao, "user", None), "id", None))
+        await self.enviar(enviar, tema, getattr(getattr(interacao, "user", None), "id", None), getattr(interacao, "guild_id", None))
 
     @app_commands.command(name="guia", description="Como criar sua ficha, conhecer a planilha e usar o bot.")
     @app_commands.describe(assunto="Escolha o assunto ou deixe em branco para começar.")

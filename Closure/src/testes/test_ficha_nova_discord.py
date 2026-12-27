@@ -66,6 +66,31 @@ class Comandos(unittest.IsolatedAsyncioTestCase):
             nova.assert_awaited_once_with(url)
             self.assertEqual(legado.await_count, 2)
 
+    async def test_guia_e_links_seguem_o_servidor_liberado(self):
+        """A análise lia a ficha nova no servidor liberado, mas o /guia e os links ainda ensinavam a antiga."""
+        from closure_bot.cogs.atalho import Atalho
+        from closure_bot.config import carregar
+        era, outro = 1361766037405564988, 999
+        self.bot.config = carregar(RAIZ / "nao-existe-teste.env", {"FICHA_NOVA_SERVIDORES": str(era)})
+        cog = self.bot.get_cog("Guias")
+        for servidor, modelo in ((era, links.FICHA_CICLO_MALDITO_2026), (outro, links.FICHA_CICLO_MALDITO)):
+            with self.subTest(servidor=servidor):
+                texto = links.resposta("manda o link das fichas oficiais", self.bot.config, "closure", "pt-BR", 987, servidor)
+                self.assertIn(modelo, texto)
+                self.assertEqual(links.links(self.bot.config, 987, servidor)["character_template_ciclo_maldito"], modelo)
+                resposta = NS(send_message=AsyncMock())
+                interacao = NS(user=NS(id=987), guild_id=servidor, response=resposta, original_response=AsyncMock())
+                await cog.pela_barra(interacao, "criar")
+                view = resposta.send_message.call_args.kwargs["view"]
+                self.assertIn(modelo, view.paginas[0].description)
+                view.stop()
+                envio = AsyncMock()
+                msg = NS(author=NS(id=987), guild=NS(id=servidor), channel=NS(send=envio))
+                await Atalho._atender(NS(bot=self.bot), msg, "guia", "criar")
+                view = envio.call_args.kwargs["view"]
+                self.assertIn(modelo, view.paginas[0].description)
+                view.stop()
+
     async def test_guia_e_links_do_usuario(self):
         for idioma in ("pt-BR", "en"):
             with usar(idioma):
