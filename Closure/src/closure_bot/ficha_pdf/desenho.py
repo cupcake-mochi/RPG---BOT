@@ -1,15 +1,4 @@
-"""Desenho da ficha do Ciclo Maldito em PDF preenchível, na paleta da planilha (protótipo aprovado em 11/12/2026).
-
-Entrada: `dados` (chave -> valor, as chaves do leitor do bot, ficha_nova.leitor) e `extras`
-(jogador, paleta, kanji e as habilidades da Ficha de Habilidades). Saída: bytes do PDF.
-
-O desenho segue o PDF de referência (Mizuki Escuro, R53): faixa no topo, painéis com aba inclinada e
-sombra na cor de acento, hexágonos nos atributos e raios no fundo. As cores saem das três cores da
-paleta (papel, texto e acento); claro e escuro se resolvem sozinhos.
-
-Os campos são de formulário (AcroForm) e continuam editáveis. O texto longo é quebrado aqui, porque o
-gerador de aparência do reportlab não quebra linha sozinho, e a fonte encolhe até um mínimo.
-"""
+"""Ficha preenchível em A4 com páginas dimensionadas pelo conteúdo da planilha."""
 from __future__ import annotations
 
 import io
@@ -91,9 +80,9 @@ class Tema:
         self.texto = T
         self.acento = A
         self.painel = _mix(P, T, 0.055)
-        self.linha = _mix(T, P, 0.12)                       # contorno dos painéis
+        self.linha = _mix(T, P, 0.34)                       # contorno dos painéis
         self.campo = _mix(P, preto, 0.35) if self.escuro else _mix(P, branco, 0.78)
-        self.campo_borda = _mix(A, P, 0.25 if self.escuro else 0.1)
+        self.campo_borda = _mix(A, P, 0.36 if self.escuro else 0.43)
         self.rotulo = _mix(T, P, 0.28)
         self.valor = T
         self.raio = _mix(P, A, 0.10 if self.escuro else 0.16)
@@ -143,6 +132,7 @@ class Folha:
         self.t = tema
         self.buf = io.BytesIO()
         self.c = rl_canvas.Canvas(self.buf, pagesize=(W, H))
+        self.estilos={}
         self.nomes: set[str] = set()
         self.anexo: list[tuple[str, str]] = []   # (título, texto inteiro) do que não coube
         self.centrar: set[str] = set()           # campos de valor curto, centralizados depois
@@ -161,59 +151,89 @@ class Folha:
         return nome
 
     # ── fundo, faixa e rodapé ──
-    def fundo(self, titulo: str, subtitulo: str, kanji_sub: str, kanji_nome: str, n: int, total: int):
+    def fundo(self, titulo, subtitulo, kanji_sub, kanji_nome, n, total):
         c, t = self.c, self.t
+        c.bookmarkPage("folha_%d" % n)
+        indice=titulo.title() if titulo not in ("HABILIDADES","REPERTÓRIO","ARTES AVANÇADAS") else titulo.title()+"   /   "+subtitulo.title()
+        c.addOutlineEntry(f"{n:02d}   {indice}", "folha_%d" % n, level=0)
         c.setFillColor(_col(t.fundo))
         c.rect(0, 0, W, H, fill=1, stroke=0)
-        # raios saindo de um ponto acima da página
-        ox, oy = W * 0.78, H + 40
-        c.setFillColor(_col(t.raio))
-        for i, ang in enumerate(range(200, 345, 9)):
-            a1 = math.radians(ang)
-            a2 = math.radians(ang + (2.2 if i % 3 else 3.6))
-            r = 1400
-            p = c.beginPath()
-            p.moveTo(ox, oy)
-            p.lineTo(ox + r * math.cos(a1), oy + r * math.sin(a1))
-            p.lineTo(ox + r * math.cos(a2), oy + r * math.sin(a2))
-            p.close()
-            c.drawPath(p, fill=1, stroke=0)
-        # pontilhado nos cantos
-        c.setFillColor(_col(t.pontilhado))
-        for j in range(7):
-            for i in range(22 - j * 3):
-                c.circle(M + 4 + i * 6.2, 14 + j * 6.2, 1.05 - j * 0.12, fill=1, stroke=0)
-        for j in range(5):
-            for i in range(14 - j * 3):
-                c.circle(W - M - 4 - i * 6.2, H - 98 - j * 6.2, 0.95 - j * 0.15, fill=1, stroke=0)
-        # faixa
-        c.setFillColor(_col(t.faixa))
+        # Faixa de ondas seigaiha gravada no papel.
+        def ondas(x0, x1, y0, linhas, passo, cor, traco):
+            c.setLineWidth(traco)
+            c.setStrokeColor(_col(cor))
+            for r in range(linhas):
+                y = y0 - r * passo * .48
+                x = x0 - (r % 2) * passo
+                while x <= x1:
+                    for pct in (1, .78, .56, .34):
+                        a = passo * pct
+                        c.arc(x-a, y-a, x+a, y+a, 0, 180)
+                    x += passo * 2
+        c.saveState()
         p = c.beginPath()
-        p.moveTo(0, H)
-        p.lineTo(W, H)
-        p.lineTo(W, H - 62)
-        p.lineTo(0, H - 74)
+        p.rect(0, 22, W, H-94)
+        c.clipPath(p, stroke=0)
+        ondas(-4, W+22, H-114, 26, 58, _mix(t.fundo, t.acento, .080), .55)
+        c.restoreState()
+
+        # Tinta, selo circular e título. Mantém as três cores do jogador.
+        fundo = _mix(t.aba, t.acento, .24) if not t.escuro else _mix(t.fundo, t.acento, .23)
+        claro = (1, .984, .94)
+        if _contraste(fundo, claro) < 5:
+            fundo = _mix(fundo, (0,0,0), .5)
+        cobre = (.906, .722, .456)
+        c.setFillColor(_col(fundo))
+        c.rect(0, H-72, W, 72, stroke=0, fill=1)
+        c.saveState()
+        p = c.beginPath()
+        p.moveTo(W*.43,H+1)
+        p.lineTo(W,H+1)
+        p.lineTo(W,H-72)
+        p.lineTo(W*.55,H-72)
         p.close()
-        c.drawPath(p, fill=1, stroke=0)
-        c.setStrokeColor(_col(t.texto))
-        c.setLineWidth(1.6)
-        c.line(0, H - 78, W, H - 66)
-        c.setFillColor(_col(t.faixa_texto))
-        c.setFont("Osw", 31)
-        c.drawString(26, H - 44, titulo)
-        c.setFont("OswM", 7.2)
-        c.drawString(27, H - 60, subtitulo)
-        largura = pdfmetrics.stringWidth(subtitulo, "OswM", 7.2)
-        c.setFont("Yuji", 7.5)
-        c.drawString(31 + largura, H - 60, f"·  {kanji_sub}")
+        c.clipPath(p, stroke=0)
+        c.setFillColor(_col(_mix(fundo,t.acento,.36)))
+        c.rect(0,H-72,W,72,stroke=0,fill=1)
+        ondas(W*.4,W+28,H-22,8,22,_mix(fundo,t.acento,.67),.52)
+        c.restoreState()
+        c.setFillColor(_col(t.acento))
+        c.rect(0,H-74,W,2,stroke=0,fill=1)
+        cx, cy = M+23, H-36
+        c.setLineCap(1)
+        c.setStrokeColor(_col(cobre))
+        c.setLineWidth(1.25)
+        c.arc(cx-22,cy-22,cx+22,cy+22,18,318)
+        c.setLineWidth(.6)
+        c.arc(cx-19.7,cy-19.7,cx+19.7,cy+19.7,71,303)
+        for a in (0,120,240):
+            ang=math.radians(a)
+            self.losango(cx+22*math.cos(ang)-1.6,36-22*math.sin(ang)-1.6,3.2,cobre)
+        self.texto(cx,43,"呪",22,"Yuji",claro,centro=True)
+        self.texto(M+58,18,"C I C L O   M A L D I T O" if n!=1 else "F I C H A   D E   P E R S O N A G E M",7.2,"OswM",cobre)
+        self.texto(M+57,44,titulo,22 if len(titulo)>14 else 24,"OswSB",claro)
+        self.texto(M+58,59,subtitulo,8.2,"Osw",claro)
+        nome = self.titular or "Ciclo Maldito"
+        y = 33 if kanji_nome else 40
+        tam = min(19, 197*19/max(1,pdfmetrics.stringWidth(nome,"OswM",19)))
+        self.texto(W-M,y,nome,tam,"OswM",claro,direita=True)
         if kanji_nome:
-            c.setFont("Yuji", 24)
-            c.setFillColor(_col(t.faixa_texto, 0.55))
-            c.drawRightString(W - 28, H - 44, kanji_nome)
-        # rodapé
-        c.setFillColor(_col(t.rotulo))
-        c.setFont("OswM", 6.2)
-        c.drawCentredString(W / 2, 12, f"CICLO MALDITO  ·  {VERSAO_MOLDE.upper()}  ·  {n}/{total}")
+            tam = min(12,196*12/max(1,pdfmetrics.stringWidth(kanji_nome,"Yuji",12)))
+            self.texto(W-M,53,kanji_nome,tam,"Yuji",cobre,direita=True)
+        # Rodapé com navegação interna, inclusive nos leitores sem painel de marcadores.
+        links = self.indice
+        x=M
+        for rotulo, pagina in links:
+            w = pdfmetrics.stringWidth(rotulo,"OswM",7.3)
+            realce = pagina <= n < min((j for _, j in links if j>pagina),default=total+1)
+            self.texto(x,832,rotulo,7.3,"OswM",t.acento if realce else t.rotulo)
+            if realce:
+                c.setFillColor(_col(t.acento))
+                c.rect(x,6,w,1.2,stroke=0,fill=1)
+            c.linkRect("", "folha_%d" % pagina,(x-2,4,x+w+3,19),relative=0,thickness=0)
+            x+=w+16
+        self.texto(W-M,832,f"{n:02d} / {total:02d}",8.1,"OswSB",t.texto,direita=True)
+
 
     # ── painel com aba inclinada, sombra e canto cortado ──
     def painel(self, x, top, w, h, titulo: str, direita: str = ""):
@@ -231,14 +251,14 @@ class Folha:
             p.close()
             return p
         c.setFillColor(_col(t.acento))
-        c.drawPath(forma(3.5, -3.5), fill=1, stroke=0)
+        c.drawPath(forma(2.1, -2.1), fill=1, stroke=0)
         c.setFillColor(_col(t.painel))
         c.setStrokeColor(_col(t.linha))
-        c.setLineWidth(1.1)
+        c.setLineWidth(.74)
         c.drawPath(forma(), fill=1, stroke=1)
         # aba
-        c.setFont("OswM", 8.3)
-        lw = pdfmetrics.stringWidth(titulo, "OswM", 8.3) + 20
+        c.setFont("OswM", 9.1)
+        lw = pdfmetrics.stringWidth(titulo, "OswM", 9.1) + 20
         ax, ay = x + 7, self.y(top) - 5.5
         p = c.beginPath()
         p.moveTo(ax, ay)
@@ -251,11 +271,11 @@ class Folha:
         c.setFillColor(_col(t.aba_texto))
         c.drawString(ax + 5, ay + 3, titulo)
         if direita:
-            c.setFont("OswM", 5.8)
+            c.setFont("OswM", 6.8)
             c.setFillColor(_col(t.rotulo))
             c.drawRightString(x + w - 8, self.y(top) - 9, direita)
 
-    def rotulo(self, x, top, texto, tam=5.6, cor=None, fonte="OswM"):
+    def rotulo(self, x, top, texto, tam=6.4, cor=None, fonte="OswM"):
         self.c.setFont(fonte, tam)
         self.c.setFillColor(_col(cor or self.t.rotulo))
         self.c.drawString(x, self.y(top), texto)
@@ -295,7 +315,17 @@ class Folha:
         cor_txt = t.destaque_texto if destaque else t.valor
         self._caixa(x, top, w, h, fundo, t.campo_borda, corte=min(4.0, h / 3))
         texto = limpa(valor)
-        tam_f, texto_f, cortou = self._ajusta(texto, w, h, multi, tam, minimo)
+        if nome in self.estilos:
+            tam_f,texto_f,cortou=tam,texto,False
+        else:
+            tam_f, texto_f, cortou = self._ajusta(texto, w, h, multi, tam, minimo)
+        if multi and not texto and h>48:
+            self.c.saveState()
+            self.c.setStrokeColor(_col(_mix(t.campo,t.campo_borda,.39)))
+            self.c.setLineWidth(.35)
+            for linha in range(17,int(h)-5,17):
+                self.c.line(x+5,self.y(top+linha),x+w-6,self.y(top+linha))
+            self.c.restoreState()
         if cortou:
             self.anexo.append((anexo or (rotulo or nome).capitalize(), texto))
         nome = self._nome(nome)
@@ -307,31 +337,53 @@ class Folha:
             borderWidth=0, fieldFlags="multiline" if multi else "", annotationFlags="print",
             maxlen=None, **({"forceBorder": False}))
 
+    @staticmethod
+    def linhas(texto, largura, tam):
+        # Não deixar links ou palavras sem espaços ultrapassarem o campo.
+        ret=[]
+        for p in texto.split("\n"):
+            for linha in simpleSplit(p,"Helvetica",tam,largura) or [""]:
+                if len(linha)*tam > largura and pdfmetrics.stringWidth(linha,"Helvetica",tam)>largura:
+                    pedaco, px = [], 0
+                    for ch in linha:
+                        novo=pdfmetrics.stringWidth(ch,"Helvetica",tam)
+                        if px+novo>largura and pedaco:
+                            ret.append("".join(pedaco))
+                            pedaco,px=[],0
+                        pedaco.append(ch)
+                        px+=novo
+                    linha="".join(pedaco)
+                ret.append(linha)
+        return ret
+
     def _ajusta(self, texto, w, h, multi, tam, minimo):
-        largura = w - 5
+        largura=max(1,w-7)
         if not texto:
-            return tam, "", False
+            return tam,"",False
         if not multi:
-            texto = texto.replace("\n", " · ")
-            minimo = minimo or 5.0
-            t_ = tam
-            while t_ > minimo and pdfmetrics.stringWidth(texto, "Helvetica", t_) > largura:
-                t_ -= 0.25
-            t_ = min(t_, max(5.0, h - 5))
-            return t_, texto, False
-        minimo = minimo or 5.2
-        t_ = tam
+            texto=texto.replace("\n"," · ")
+            minimo = min(minimo or 5.2, h-4)
+            t_=min(tam,max(5.5,h-4))
+            while t_>minimo and pdfmetrics.stringWidth(texto,"Helvetica",t_)>largura:
+                t_=max(minimo,t_-.25)
+            if pdfmetrics.stringWidth(texto,"Helvetica",t_)>largura:
+                linhas=self.linhas(texto,max(2,largura-2*t_),t_)
+                return t_,linhas[0].rstrip()+"...",True
+            return t_,texto,False
+        t_=tam
+        minimo=min(minimo or 6.0,t_)
         while True:
-            linhas = []
-            for par in texto.split("\n"):
-                linhas += simpleSplit(par, "Helvetica", t_, largura) or [""]
-            cabe = int((h - 3) / (t_ * 1.2))
-            if len(linhas) <= cabe:
-                return t_, "\n".join(linhas), False
-            if t_ <= minimo:
-                fica = linhas[:max(cabe - 1, 0)] + ["(continua no anexo)"]
-                return t_, "\n".join(fica), True
-            t_ -= 0.25
+            linhas=self.linhas(texto,largura,t_)
+            cabe=max(1, int((h-6)/(1.22*t_)))
+            if len(linhas)<=cabe:
+                return t_, "\n".join(linhas),False
+            if t_<=minimo:
+                aviso="(continua no anexo)"
+                if pdfmetrics.stringWidth(aviso,"Helvetica",t_)>largura:
+                    aviso="(anexo)"
+                return t_,"\n".join(linhas[:cabe-1]+[aviso]),True
+            t_=max(minimo,t_-.25)
+
 
     def caixa_marcar(self, nome, x, top, marcado, tam=8.0):
         t = self.t
@@ -412,7 +464,7 @@ class Dados:
         return v in (1, True, "1", "TRUE")
 
     def cheio(self, *chaves):
-        return any(self(k).strip() not in ("", "—") for k in chaves)
+        return any(self(k).strip() not in ("", "—","-","–") for k in chaves)
 
 
 PERICIAS = [("atletismo", "Atletismo"), ("acrobacia", "Acrobacia"), ("furtividade", "Furtividade"), ("pontaria", "Pontaria"),
@@ -544,7 +596,7 @@ def pag_principal(f: Folha, d: Dados):
         f.campo(chave + ".detalhe", xs[0] + 86, eu + 12 + k * 24, colw - 90, 13, d(chave + ".detalhe"), tam=6.6)
 
 
-def pag_habilidades(f: Folha, d: Dados):
+def _marcos(f: Folha, d: Dados):
     # MARCOS
     f.painel(M, 92, CW, 74, "MARCOS DE PROGRESSÃO", "ATRIBUTO DE CORPO, LEQUE OU APTIDÃO")
     niveis = [6, 10, 14, 18, 22, 26, 30]
@@ -557,46 +609,98 @@ def pag_habilidades(f: Folha, d: Dados):
     f.rotulo(M + 10, 92 + 66, f"REFINO {d('marco.refino')}   ·   CORPO {d('marco.corpo')}   ·   LEQUE {d('marco.leque')}",
              6.2, f.t.rotulo)
 
-    # CAMINHO e TRILHA
-    hab = d.e.get("habilidades", {})
-    wl = (CW - 12) / 2
-    for k, (lado, nome) in enumerate([("caminho", d("caminho")), ("trilha", d("trilha"))]):
-        x = M + k * (wl + 12)
-        rotulo = f"{'CAMINHO' if lado == 'caminho' else 'TRILHA'}  ·  {nome.upper()}" if nome else lado.upper()
-        f.painel(x, 178, wl, 326, rotulo)
-        entradas = hab.get(lado, [])
-        for i in range(4):
-            e = entradas[i] if i < len(entradas) else {}
-            tt = 178 + 18 + i * 77
-            alc = e.get("alcancado")
-            f.losango(x + 10, tt, 7, f.t.acento if alc else f.t.rotulo)
-            f.texto(x + 22, tt + 6.5, (e.get("nivel") or "").upper(), 7.2, "OswSB", f.t.acento if alc else f.t.rotulo)
-            f.campo(f"hab.{lado}.{i + 1}.nome", x + 70, tt - 2, wl - 80, 12, e.get("nome", "") if alc else "", tam=7.6)
-            f.campo(f"hab.{lado}.{i + 1}.texto", x + 10, tt + 14, wl - 20, 56, e.get("texto", "") if alc else "",
-                    multi=True, tam=6.8, minimo=5.6,
-                    anexo=f"{'Caminho' if lado == 'caminho' else 'Trilha'} · {e.get('nivel', '')} · {e.get('nome', '')}")
 
-    # APTIDÕES
-    top = 516
-    f.painel(M, top, CW, 298, "APTIDÕES", f"REFINO {d('refino.valor')}")
-    cw = (CW - 30) / 2
-    for i in range(12):
-        col, row = divmod(i, 6)
-        x, tt = M + 10 + col * (cw + 10), top + 18 + row * 46
-        n = i + 1
-        f.texto(x, tt + 9, f"{n:02d}", 8, "OswSB", f.t.acento)
-        f.campo(f"aptidao.{n}.nome", x + 16, tt, cw - 100, 12, d(f"aptidao.{n}.nome"), tam=7.6)
-        f.campo(f"aptidao.{n}.categoria", x + cw - 80, tt, 80, 12, d(f"aptidao.{n}.categoria"), tam=6.6)
-        efeito = d(f"aptidao.{n}.efeito")
-        txt = d(f"aptidao.{n}.texto")
-        if txt and txt != "—":
-            efeito = (efeito + "\n" + txt).strip()
-        extra = " · ".join(f"{r}: {v}" for r, v in (("Requisito", d(f"aptidao.{n}.requisito")), ("Escala", d(f"aptidao.{n}.escala")))
-                           if v and v != "—")
-        if extra:
-            efeito = (efeito + "\n" + extra).strip()
-        f.campo(f"aptidao.{n}.efeito", x + 16, tt + 15, cw - 16, 26, efeito, multi=True, tam=6.6, minimo=4.6,
-                anexo=f"Aptidão {n:02d} · {d(f'aptidao.{n}.nome')}")
+def _blocos_hab(d):
+    for n in range(1,13):
+        k=f"aptidao.{n}"
+        if not d.cheio(k+".nome", k+".efeito", k+".texto"):
+            continue
+        partes = list(dict.fromkeys(d(k+"."+s) for s in ("efeito","texto") if d.cheio(k+"."+s)))
+        for s, rot in [("requisito","Requisito"),("escala","Escala")]:
+            if d.cheio(k+"."+s):
+                partes.append(rot + ": " + d(k+"."+s))
+        yield (k, f"APTIDÃO  {n:02d}", d(k+".nome"), d(k+".categoria"), "\n".join(partes))
+    for lado in ("caminho", "trilha"):
+        for i,entrada in enumerate(d.e.get("habilidades",{}).get(lado, []), 1):
+            if entrada.get("alcancado") and (entrada.get("nome") or entrada.get("texto")):
+                yield (f"hab.{lado}.{i}",lado.upper()+"   ·   "+str(entrada.get("nivel","")).upper(),
+                       entrada.get("nome",""), d(lado), entrada.get("texto",""))
+
+
+def _paragrafos(conteudo,fonte):
+    """Quebra as linhas com a largura da fonte que será impressa."""
+    linhas=[]
+    for p in limpa(conteudo).split("\n"):
+        titulo=bool(re.fullmatch(r"[a-zA-ZÀ-ÿ][^.,:;·!?]{0,50}",p))
+        prefixo=re.match(r"^([^.:·,]{1,30}\. |[^.·]{2,77} · )",p)
+        inicio=p if titulo else prefixo[0] if prefixo else ""
+        margem=pdfmetrics.stringWidth(inicio,"Helvetica-Bold",fonte)-pdfmetrics.stringWidth(inicio,"Helvetica",fonte)
+        for j,l in enumerate(Folha.linhas(p,CW-36-max(margem,0),fonte)):
+            negrito=(len(inicio) if not j and l.startswith(inicio.rstrip()) else 0)
+            linhas.append((l,negrito,not j,titulo))
+    return linhas
+
+
+def _fluxo(blocos, inicio=92, fonte=9.35):
+    """Mantém as habilidades curtas juntas e evita separar um subtítulo do seu texto."""
+    paginas=[[]]
+    top=inicio
+    for k,rot,nome,cat,conteudo in blocos:
+        linhas=_paragrafos(conteudo,fonte)
+        parte=1
+        while linhas:
+            margem=34 if nome and parte==1 else 14
+            alturas=[0.]
+            for j,(_,_,parag,titulo) in enumerate(linhas):
+                espaco=(5 if titulo else 2.4) if j and parag else 0
+                alturas.append(alturas[-1]+fonte*1.255+espaco)
+            teto=814-top-margem-21
+            qtd=sum(a<=teto for a in alturas[1:])
+            if qtd<min(6,len(linhas)) or (len(linhas)<=22 and len(linhas)>qtd and top>92):
+                paginas.append([])
+                top=92
+                continue
+            if qtd<len(linhas):
+                qtd=min(qtd,len(linhas)-min(5,len(linhas)//3))
+                for j in range(qtd,max(3,qtd-7),-1):
+                    if linhas[j][3]:
+                        qtd=j
+                        break
+                for j in range(qtd,max(3,qtd-9),-1):
+                    if linhas[j][2] and not linhas[j-1][3]:
+                        qtd=j
+                        break
+                while qtd>1 and linhas[qtd-1][3]:
+                    qtd-=1
+            campo=math.ceil(alturas[qtd])+10
+            altura=campo+margem+10
+            paginas[-1].append((k,rot,nome,cat,linhas[:qtd],parte,top,altura,margem,campo,fonte))
+            linhas=linhas[qtd:]
+            top+=altura+16
+            parte+=1
+    return paginas
+
+
+def _desenha_fluxo(f, grupos):
+    for k,rot,nome,cat,conteudo,parte,top,altura,margem,campo,fonte in grupos:
+        titulo=rot if parte==1 else f"{rot}   /   {nome[:53]}   ·   CONTINUAÇÃO"
+        apt=k.startswith("aptidao.")
+        f.painel(M,top,CW,altura,titulo,cat.upper()[:42] if not apt and parte==1 else "")
+        if nome and parte==1:
+            f.campo(k+".nome",M+10,top+12,CW-(119 if apt else 20),16,nome,tam=10)
+            if apt:
+                f.campo(k+".categoria",M+CW-103,top+12,93,16,cat,tam=8.6,centro=True,destaque=True)
+        chave = k + (".efeito" if apt else ".texto")
+        if parte!=1:
+            chave+=f".parte{parte}"
+        f.estilos[chave]=(conteudo,fonte)
+        f.campo(chave,M+10,top+margem,CW-20,campo,"\n".join(l[0] for l in conteudo),multi=True,tam=fonte,minimo=fonte)
+
+
+def pag_habilidades(f,d,i,grupos):
+    if not i:
+        _marcos(f,d)
+    _desenha_fluxo(f,grupos)
 
 
 def pag_tecnica(f: Folha, d: Dados):
@@ -623,7 +727,7 @@ def pag_tecnica(f: Folha, d: Dados):
 
     # FAMÍLIAS · ORÇAMENTO · REFINO
     top = 270
-    f.painel(M, top, CW, 124, "FAMÍLIAS  ·  ORÇAMENTO  ·  REFINO", d("familia.contagem").upper())
+    f.painel(M, top, CW, 105, "FAMÍLIAS  ·  ORÇAMENTO  ·  REFINO", d("familia.contagem").upper())
     cw = (CW - 20 - 8 * 4) / 9
     for i, (slug, rot) in enumerate(FAMILIAS):
         f.campo(f"familia.{slug}", M + 10 + i * (cw + 4), top + 20, cw, 13, d(f"familia.{slug}"), rot.upper(), tam=6.8)
@@ -634,59 +738,149 @@ def pag_tecnica(f: Folha, d: Dados):
     for i, (chave, rot) in enumerate(itens):
         f.campo(chave, M + 10 + i * (cw + 5), top + 52, cw, 14, d(chave), rot, tam=8, destaque=chave == "orcamento.livres")
     x0 = M + 10
-    f.campo("refino.valor", x0, top + 86, 40, 14, d("refino.valor"), "REFINO", tam=8, destaque=True)
-    f.caixa_marcar("refino.voto", x0 + 48, top + 89, d.caixa("refino.voto"), 8)
-    f.rotulo(x0 + 59, top + 95.5, "VOTO DO INICIANTE", 5.8)
+    f.campo("refino.valor", x0, top + 81, 40, 14, d("refino.valor"), "REFINO", tam=8, destaque=True)
+    f.caixa_marcar("refino.voto", x0 + 48, top + 84, d.caixa("refino.voto"), 8)
+    f.rotulo(x0 + 59, top + 90.5, "VOTO DO INICIANTE", 5.8)
     x0 += 120
     for chave, rot, w in [("refino.cartas", "CARTAS USADAS", 60), ("refino.cobrir", "COBRIR-SE", 82),
                           ("refino.canalizar", "CANALIZAR", 120), ("refino.reacao", "REAÇÃO DE COBRIR-SE", 133)]:
-        f.campo(chave, x0, top + 86, w, 14, d(chave), rot, tam=7.2)
+        f.campo(chave, x0, top + 81, w, 14, d(chave), rot, tam=7.2)
         x0 += w + 6
 
-    # TALENTOS
-    top = 406
-    talentos = _talentos(d)
-    if len(talentos) > 8:
-        for t_ in talentos[8:]:
-            f.anexo.append((f"Talento · {t_['nome']} · {t_['custo']}", t_["texto"] or "—"))
-    f.painel(M, top, CW, 230, "TALENTOS", "PAGOS E GRÁTIS")
-    cw = (CW - 30) / 2
-    for i in range(8):
-        t_ = talentos[i] if i < len(talentos) else {}
-        col, row = divmod(i, 4)
-        x, tt = M + 10 + col * (cw + 10), top + 18 + row * 52
-        f.hexagono(x + 7, tt + 7, 7, f.t.acento if t_ else f.t.campo, f.t.campo_borda, 0.6)
-        f.campo(f"talento.slot.{i + 1}.nome", x + 18, tt, cw - 90, 13, t_.get("nome", ""), tam=7.8)
-        f.campo(f"talento.slot.{i + 1}.custo", x + cw - 66, tt, 66, 13, t_.get("custo", ""), tam=6.6)
-        f.campo(f"talento.slot.{i + 1}.texto", x + 18, tt + 16, cw - 18, 30, t_.get("texto", ""), multi=True, tam=6.6,
-                minimo=4.6, anexo=f"Talento · {t_.get('nome', '')}")
+def _paginas_tecnica(d):
+    """Preserva a ordem e os números das cartas, inclusive espaços vazios na ficha."""
+    talentos = [("talento", par) for par in enumerate(_talentos(d), 1)]
+    zeros = [("classe0", n) for n in range(1, 8)
+             if d.cheio(f"classe0.{n}.nome", f"classe0.{n}.descricao")]
 
-    # CLASSE 0
-    top = 648
-    f.painel(M, top, CW, 166, "CLASSE 0", d("classe0.contagem").upper())
-    cols = [("nome", "NOME", 140), ("forma", "FORMA", 82), ("melhoria", "MELHORIA LEVE", 100),
-            ("restricao", "RESTRIÇÃO LEVE", 100), ("dano", "DANO", 42), ("alcance", "ALCANCE", 41)]
-    x0 = M + 10
-    for _, rot, w in cols:
-        f.rotulo(x0, top + 17, rot)
-        x0 += w + 4
-    for n in range(1, 8):
-        x0 = M + 10
-        for slug, _, w in cols:
-            f.campo(f"classe0.{n}.{slug}", x0, top + 20 + (n - 1) * 20, w, 15, d(f"classe0.{n}.{slug}"), tam=7.2)
-            x0 += w + 4
+    def pares(cartas):
+        return [cartas[i:i+2] for i in range(0, len(cartas), 2)]
+
+    # A primeira página também contém o fundamento e o refino.
+    primeira, demais = 3, 5
+    linhas = pares(talentos) + pares(zeros)
+    sobra = len(linhas) - primeira
+    if sobra > 0 and sobra % demais == 1 and len(talentos) % 2 and len(zeros) % 2:
+        # Só misture as categorias se a dupla eliminar uma página.
+        linhas = pares(talentos + zeros)
+    paginas = [linhas[:primeira]]
+    paginas.extend(linhas[j:j+demais] for j in range(primeira, len(linhas), demais))
+    if len(paginas) > 1 and len(paginas[-1]) == 1:
+        # Se ainda faltar espaço, leve também a dupla anterior para a continuação.
+        paginas[-1].insert(0, paginas[-2].pop())
+    return paginas
+
+
+def _metricas_zero(d, n, largura):
+    """Transfere dano e alcance para uma linha própria se o valor não couber."""
+    k = f"classe0.{n}"
+    def medida(campo):
+        valor = limpa(d(k + "." + campo))
+        return pdfmetrics.stringWidth(valor, "Helvetica", 7.6) + 8
+
+    folga = largura - 18
+    dano, alcance = max(36, medida("dano")), max(40, medida("alcance"))
+    # Os rótulos de melhoria e restrição admitem a fonte compacta original.
+    ajuste = max(medida("melhoria"), medida("restricao"))
+    if dano + alcance + 2 * max(62, 8 + (ajuste - 8) * 6.2 / 7.6) <= folga:
+        return False, dano, alcance
+    soma = largura - 6
+    w = max(50, min(soma - 50, soma * dano / (dano + alcance)))
+    return True, w, soma - w
+
+
+def _carta_zero(f, d, n, x, top, w, altura, alinhar=False):
+    k = f"classe0.{n}"
+    iw = w - 20
+    nome = d(k + ".nome")
+    f.painel(x, top, w, altura, f"CLASSE 0   /   {n:02d}")
+    separar, dano, alcance = _metricas_zero(d, n, iw)
+    if alinhar and not separar:
+        separar = True
+        dano = (iw - 6) / 2
+        alcance = iw - 6 - dano
+    meio = (iw - 6 if separar else iw - dano - alcance - 18) / 2
+    ajustes = [("melhoria", "MELHORIA LEVE", meio), ("restricao", "RESTRIÇÃO LEVE", meio)]
+    valores = [("dano", "DANO", dano), ("alcance", "ALCANCE", alcance)]
+    linhas = [(20, [("nome", "NOME", iw - 82), ("forma", "FORMA", 76)])]
+    if separar:
+        linhas.extend([(46, ajustes), (72, valores)])
+    else:
+        linhas.append((48, ajustes + valores))
+    desc = 76
+    for dy, linha in linhas:
+        px = x + 10
+        for slug, rot, largura in linha:
+            chave = k + "." + slug
+            valor = d(chave)
+            multi = separar and linha is valores and pdfmetrics.stringWidth(limpa(valor), "Helvetica", 7.3) > largura - 7
+            h = 24 if multi else 15
+            f.campo(chave, px, top + dy, largura, h, valor, rot, tam=8.6 if slug=="nome" else 7.6,
+                    multi=multi, minimo=6.8 if multi else 6.2, anexo=f"Classe 0 {n:02d} · {rot} · {nome}")
+            desc = max(desc, dy + h + 10)
+            px += largura + 6
+    f.campo(k + ".descricao", x + 10, top + desc, iw, altura - desc - 9, d(k + ".descricao"),
+            "DESCRIÇÃO", multi=True, tam=8.5, minimo=7, anexo=f"Classe 0 {n:02d} · {nome}")
+
+
+def _cartas_tecnica(f,d,linhas,primeira):
+    if primeira:
+        pag_tecnica(f,d)
+    if not linhas:
+        return
+    top=390 if primeira else 92
+    # Reserve mais altura para os efeitos escritos pelo jogador.
+    disponivel=814-top-15*(len(linhas)-1)
+    alturas = []
+    largas = []
+    for linha in linhas:
+        iw = (CW + 14) / len(linha) - 34
+        larga = any(tipo == "classe0" and _metricas_zero(d, elem, iw)[0] for tipo, elem in linha)
+        largas.append(larga)
+        alturas.append(130 if larga else max(108 if tipo == "classe0" else 110 for tipo, _ in linha))
+    for i, linha in enumerate(linhas):
+        if any(tipo == "talento" and len(elem[1]["texto"]) > 330 for tipo, elem in linha):
+            alturas[i]+=min(84,max(0,disponivel-sum(alturas)))
+    extra=max(0,disponivel-sum(alturas))/len(linhas)
+    for idx, elementos in enumerate(linhas):
+        altura=min(230,alturas[idx]+extra)
+        w=(CW+14)/len(elementos)-14
+        for j, (tipo, elem) in enumerate(elementos):
+            x=M+j*(w+14)
+            ix,iw=x+10,w-20
+            if tipo=="talento":
+                n,tal=elem
+                k=f"talento.slot.{n}"
+                f.painel(x,top,w,altura,f"TALENTO  {n:02d}",tal["tipo"])
+                f.campo(k+".nome",ix,top+21,iw-56,16,tal["nome"],"NOME",tam=9.2)
+                f.campo(k+".custo",ix+iw-50,top+21,50,16,tal["custo"],"CUSTO",destaque=True,tam=8.5)
+                f.campo(k+".texto",ix,top+50,iw,altura-60,tal["texto"],"MECÂNICA E ESCOLHAS",multi=True,tam=8.6,
+                        minimo=6.8,anexo=f"Talento {n:02d} · {tal['nome']}")
+            else:
+                _carta_zero(f, d, elem, x, top, w, altura, alinhar=largas[idx])
+        top+=altura+15
 
 
 def _talentos(d: Dados):
     saida = []
     for pref, n in (("talento", 5), ("talento_gratis", 9)):
         for i in range(1, n + 1):
-            if d.cheio(f"{pref}.{i}.nome"):
+            if d.cheio(f"{pref}.{i}.nome", f"{pref}.{i}.texto"):
                 texto = d(f"{pref}.{i}.texto")
                 mec = d(f"{pref}.{i}.mecanica")
-                corpo = "\n".join(x for x in (mec, texto) if x and x != "—")
-                custo = d(f"{pref}.{i}.custo") or ("grátis" if pref == "talento_gratis" else "")
-                saida.append({"nome": d(f"{pref}.{i}.nome"), "custo": custo, "texto": corpo})
+                nome=d(f"{pref}.{i}.nome")
+                nota=d.e.get("notas",{}).get(f"{pref}.{i}.texto","").strip()
+                tipo=""
+                personalizado=d.e.get("titulos_proprios",{}).get(f"{pref}.{i}.texto")
+                if personalizado:
+                    tipo,nome=nome.upper(),personalizado
+                if nota:
+                    texto=re.sub(r"(?im)^\s*(?:veja|ver|vide|ler|leia|olhe)\s+(?:a\s+)?not(?:a|inha)\s*[.!]?\s*$","",texto).strip()
+                    if texto and len(texto)<=64 and "\n" not in texto and "próprio" in nome.casefold():
+                        tipo,nome,texto=nome.upper(),texto,""
+                corpo="\n".join(dict.fromkeys(x for x in (texto,nota,mec) if x and x not in ("—","-")))
+                custo=d(f"{pref}.{i}.custo") or ("grátis" if pref=="talento_gratis" else "")
+                saida.append({"nome":nome,"tipo":tipo,"custo":custo,"texto":corpo})
     return saida
 
 
@@ -718,28 +912,147 @@ def _cartao_feitico(f: Folha, d: Dados, n: int, x, top, w, h):
                 itens.append(f"{nome} ({peso.lower()})" if peso else nome)
         return "\n".join(itens)
     meio = (iw - 6) / 2
-    f.campo(f"{k}.melhorias", ix, top + 99, meio, 34, lista("melhoria", 4), "MELHORIAS", multi=True, tam=6.8, minimo=4.8,
+    f.campo(f"{k}.melhorias", ix, top + 99, meio, 41, lista("melhoria", 4), "MELHORIAS", multi=True, tam=7.6, minimo=6.4,
             anexo=f"Feitiço {n:02d} · melhorias")
-    f.campo(f"{k}.restricoes", ix + meio + 6, top + 99, meio, 34, lista("restricao", 2), "RESTRIÇÕES", multi=True,
-            tam=6.8, minimo=4.8)
-    f.campo(f"{k}.descricao", ix, top + 145, iw, h - 145 - 26, d(f"{k}.descricao"), "COMO É", multi=True, tam=7.2,
-            minimo=4.8, anexo=f"Feitiço {n:02d} · {d(f'{k}.nome')}")
-    f.campo(f"{k}.conta", ix, top + h - 21, iw, 11, d(f"{k}.conta"), tam=6.2)
-    _ = t
+    f.campo(f"{k}.restricoes", ix + meio + 6, top + 99, meio, 41, lista("restricao", 2), "RESTRIÇÕES", multi=True,
+            tam=7.6, minimo=6.4)
+    ampliacoes=d(k+".ampliacoes")
+    desc=d(k+".descricao")
+    disp=h-153-41
+    passo=disp*(.5 if len(ampliacoes)>len(desc)*.65 else .68)
+    f.campo(k+".descricao",ix,top+153,iw,passo,desc,"DESCRIÇÃO",multi=True,tam=8.8,
+            minimo=7.2,anexo=f"Feitiço {n:02d} · {d(k+'.nome')}")
+    f.campo(k+".ampliacoes",ix,top+167+passo,iw,disp-passo,ampliacoes,"AMPLIAÇÕES E VARIAÇÕES",multi=True,
+            tam=8.4,minimo=7,anexo=f"Ampliações · {d(k+'.nome')}")
+    f.campo(k+".conta",ix,top+h-22,iw,13,d(k+".conta"),tam=7.1)
 
 
-def pag_feiticos(f: Folha, d: Dados, primeiro: int):
-    cw = (CW - 12) / 2
-    ch = (842 - 92 - 26 - 2 * 10) / 3
-    for i in range(6):
-        col, row = i % 2, i // 2
-        _cartao_feitico(f, d, primeiro + i, M + col * (cw + 12), 92 + row * (ch + 10), cw, ch)
+def pag_feiticos(f,d,numeros):
+    for i,n in enumerate(numeros):
+        w=(CW-16)/2 if len(numeros)>1 else CW
+        if i==2 and len(numeros)==3:
+            w=CW
+        _cartao_feitico(f,d,n,M+(i%2)*(w+16),92+(i//2)*369,w,353 if len(numeros)>2 else 482)
 
 
-def pag_poderes(f: Folha, d: Dados):
-    # TÉCNICA MÁXIMA
+def _ativos(d,prefixo,n,campos):
+    return [i for i in range(1,n+1) if d.cheio(*(f"{prefixo}.{i}.{s}" for s in campos.split()))]
+
+
+def _partes_liberacao(d, n):
+    k = f"liberacao.{n}"
+    nome, descricao, preco = (d(k + "." + s) for s in ("nome", "descricao", "preco"))
+    # Alguns jogadores também terminam a descrição com o preço escrito na caixa própria.
+    if preco.strip() and preco.strip() in descricao:
+        descricao = descricao.replace(preco.strip(), "", 1).strip()
+    mods = []
+    if d.cheio(k + ".alcance"):
+        mods.append("Alcance: " + d(k + ".alcance"))
+    for tipo, rot, qtd in (("melhoria", "Melhorias", 4), ("restricao", "Restrições", 2)):
+        escolhas = []
+        for j in range(1, qtd + 1):
+            chave = f"{k}.{tipo}.{j}"
+            if d.cheio(chave):
+                peso = d(chave + ".peso").lower()
+                escolhas.append(d(chave) + (f" ({peso})" if peso else ""))
+        if escolhas:
+            mods.append(rot + ": " + ", ".join(escolhas))
+    mods.extend(d(f"{k}.{s}") for s in ("resumo", "conta") if d.cheio(f"{k}.{s}"))
+    for s, rot in (("inescapavel", "Inescapável"), ("certeiro", "Certeiro")):
+        if d.caixa(f"{k}.{s}"):
+            mods.append(rot)
+    corpo = "\n".join(v for v in (descricao, *mods) if v)
+    return nome, corpo, preco
+
+
+def _altura_texto(valor, largura, fonte=8.5):
+    linhas = Folha.linhas(limpa(valor), largura - 7, fonte)
+    return 7 + math.ceil(len(linhas) * fonte * 1.22)
+
+
+def _largura_coluna(nums):
+    return (CW - 20 - 8 * (len(nums) - 1)) / len(nums)
+
+
+def _alturas_liberacao(d, nums):
+    largura = _largura_coluna(nums)
+    partes = [_partes_liberacao(d, n) for n in nums]
+    corpo = max(_altura_texto(texto, largura) for _, texto, _ in partes)
+    custo = max(_altura_texto(preco, largura) for _, _, preco in partes)
+    return max(46, corpo), max(32, custo)
+
+
+def _alturas_pactos(d, nums):
+    largura = _largura_coluna(nums)
+    colunas = len(nums) == 3
+    def medir(campo):
+        w = largura if colunas or campo == "clausula" else (largura - 6) / 2
+        return max(32, max(_altura_texto(d(f"pacto.{n}.{campo}"), w) for n in nums))
+    dou, recebo, clausula = (medir(c) for c in ("dou", "recebo", "clausula"))
+    return [dou, recebo, clausula] if colunas else [max(dou, recebo), clausula]
+
+
+def _avancados(d):
+    blocos = []
+    if (d.cheio("tecnica_maxima.nome", "tecnica_maxima.descricao",
+                *(f"tecnica_maxima.melhoria.{n}" for n in range(1, 5)))
+            or any(d.caixa("tecnica_maxima." + s) for s in ("dano", "cura", "sem_dano", "pv"))):
+        h = 108 + _altura_texto(d("tecnica_maxima.descricao"), CW - 20, 9)
+        blocos.append((_maxima, max(150, h), []))
+    if d.cheio("dominio.degrau", "dominio.nome", "dominio.descricao", "dominio.acerto", "dominio.efeito"):
+        h = 156 + max(_altura_texto(d("dominio." + s), (CW - 32) / 3, 9)
+                      for s in ("acerto", "efeito", "descricao"))
+        blocos.append((_dominio, max(232, h), []))
+    lib = _ativos(d, "liberacao", 3, "nome descricao preco melhoria.1 melhoria.2 melhoria.3 melhoria.4 restricao.1 restricao.2")
+    if lib:
+        blocos.append((_liberacoes, 120 + sum(_alturas_liberacao(d, lib)), lib))
+    pactos = _ativos(d, "pacto", 3, "nome tipo alvo dou recebo clausula")
+    if pactos:
+        alturas = _alturas_pactos(d, pactos)
+        blocos.append((_pactos, 77 + 12*(len(alturas)-1) + sum(alturas), pactos))
+    return blocos
+
+
+def _paginas_avancadas(d):
+    blocos = _avancados(d)
+    if not blocos:
+        return []
+    def altura(lote):
+        return sum(h for _, h, _ in lote) + 14 * (len(lote) - 1)
+    if len(blocos) == 1 or altura(blocos) <= 722:
+        return [blocos]
+    # Preserve a ordem. Com as quatro seções, a máxima e o domínio ficam juntos.
+    corte = 2 if len(blocos) == 4 else min(
+        range(1, len(blocos)), key=lambda i: max(altura(blocos[:i]), altura(blocos[i:])))
+    return [blocos[:corte], blocos[corte:]]
+
+
+def _distribuir(alturas, disponivel, minimos):
+    """Reserva espaço para os campos curtos antes de mandar o excedente ao anexo."""
+    total = sum(alturas)
+    if total <= disponivel:
+        extra = (disponivel - total) / len(alturas)
+        return [h + extra for h in alturas]
+    livre = disponivel - sum(minimos)
+    excesso = total - sum(minimos)
+    return [m + livre * (h - m) / excesso for h, m in zip(alturas, minimos)]
+
+
+def pag_poderes(f, d, blocos):
     top = 92
-    f.painel(M, top, CW, 150, "TÉCNICA MÁXIMA", "AÇÃO COMPLETA  ·  1 POR CENA")
+    bases = {_maxima: 150, _dominio: 232, _liberacoes: 185, _pactos: 180}
+    disponivel = 722 - 14 * (len(blocos) - 1)
+    if len(blocos) == 1:
+        disponivel = min(disponivel, max(blocos[0][1] + 144, 292))
+    alturas = _distribuir([h for _, h, _ in blocos], disponivel,
+                          [min(bases[func], h) for func, h, _ in blocos])
+    for (render, _, nums), altura in zip(blocos, alturas):
+        render(f, d, top, altura, nums)
+        top += altura + 14
+
+
+def _maxima(f,d,top,altura,nums):
+    f.painel(M, top, CW, altura, "TÉCNICA MÁXIMA", "AÇÃO COMPLETA  ·  1 POR CENA")
     x0 = M + 10
     for chave, rot, w in [("tecnica_maxima.nome", "NOME", 200), ("tecnica_maxima.forma", "FORMA", 100),
                           ("tecnica_maxima.pe", "PE", 60), ("tecnica_maxima.montagem", "MONTAGEM", 149)]:
@@ -758,19 +1071,18 @@ def pag_poderes(f: Folha, d: Dados):
     for i in range(4):
         f.campo(f"tecnica_maxima.melhoria.{i + 1}", M + 10 + i * (mw + 6), top + 74, mw, 13,
                 d(f"tecnica_maxima.melhoria.{i + 1}"), "MELHORIAS (ATÉ 4)" if i == 0 else None, tam=7.2)
-    f.campo("tecnica_maxima.descricao", M + 10, top + 100, CW - 20, 42, d("tecnica_maxima.descricao"), "COMO É",
-            multi=True, tam=7.2)
+    f.campo("tecnica_maxima.descricao", M + 10, top + 100, CW - 20, altura-108, d("tecnica_maxima.descricao"), "DESCRIÇÃO",
+            multi=True, tam=9)
 
-    # EXPANSÃO DE DOMÍNIO
-    top = 254
-    f.painel(M, top, CW, 232, "EXPANSÃO DE DOMÍNIO", "ABRIR: AÇÃO COMPLETA E SELO")
+def _dominio(f,d,top,altura,nums):
+    f.painel(M, top, CW, altura, "EXPANSÃO DE DOMÍNIO", "ABRIR: AÇÃO COMPLETA E SELO")
     x0 = M + 10
     for chave, rot, w in [("dominio.degrau", "DEGRAU", 100), ("dominio.nome", "NOME DO DOMÍNIO", 205),
                           ("dominio.refino", "REFINO", 40), ("dominio.custa", "CUSTA", 60), ("dominio.na_corrida", "NA CORRIDA", 96)]:
         f.campo(chave, x0, top + 20, w, 15, d(chave), rot, tam=8)
         x0 += w + 6
     f.campo("dominio.requisito", M + 10, top + 48, CW - 20, 13, d("dominio.requisito"), "REQUISITO", tam=7)
-    cols = [("pe", "PE", 40), ("dura", "DURA", 70), ("raio", "RAIO", 66), ("desconto", "DESCONTO", 60),
+    cols = [("pe", "PE", 40), ("dura", "DURA", 70), ("raio", "RAIO", 66), ("desconto", "REDUÇÃO DE CUSTO", 60),
             ("barreira", "BARREIRA", 100), ("acerto", "ACERTO", 80)]
     x0 = M + 90
     for _, rot, w in cols:
@@ -787,58 +1099,76 @@ def pag_poderes(f: Folha, d: Dados):
     terco = (CW - 20 - 12) / 3
     for i, (chave, rot) in enumerate([("dominio.acerto", "ACERTO"), ("dominio.efeito", "EFEITO"),
                                       ("dominio.descricao", "DESCRIÇÃO DO DOMÍNIO")]):
-        f.campo(chave, M + 10 + i * (terco + 6), tt + 8, terco, 76, d(chave), rot, multi=True, tam=7, minimo=4.8)
+        f.campo(chave, M + 10 + i * (terco + 6), tt + 8, terco, altura-156, d(chave), rot, multi=True, tam=9, minimo=7)
 
-    # LIBERAÇÕES MÁXIMAS
-    top = 498
-    f.painel(M, top, CW, 156, "LIBERAÇÕES MÁXIMAS", "RODADA INTEIRA")
-    terco = (CW - 20 - 16) / 3
-    for i in range(3):
-        n = i + 1
+def _liberacoes(f, d, top, altura, nums):
+    f.painel(M, top, CW, altura, "LIBERAÇÕES MÁXIMAS", "RODADA INTEIRA")
+    largura = _largura_coluna(nums)
+    estimadas = _alturas_liberacao(d, nums)
+    corpo, custo = _distribuir(estimadas, altura - 120, [39, 26])
+    for i, n in enumerate(nums):
         k = f"liberacao.{n}"
-        x = M + 10 + i * (terco + 8)
-        f.campo(f"{k}.nome", x, top + 20, terco - 40, 14, d(f"{k}.nome"), f"LIBERAÇÃO {n}", tam=8)
-        f.campo(f"{k}.classe", x + terco - 34, top + 20, 34, 14, d(f"{k}.classe"), "CLASSE", tam=8, destaque=True)
-        meio = (terco - 6) / 2
+        x = M + 10 + i * (largura + 8)
+        nome, descricao, preco = _partes_liberacao(d, n)
+        tag = f"Liberação {n:02d}"
+        f.campo(k + ".nome", x, top + 20, largura - 40, 14, nome, tag.upper(), tam=8.5, anexo=tag+" · Nome")
+        f.campo(k + ".classe", x + largura - 34, top + 20, 34, 14, d(k + ".classe"), "CLASSE", tam=8, destaque=True)
+        meio = (largura - 6) / 2
         for j, (slug, rot) in enumerate([("forma", "FORMA"), ("acao", "AÇÃO"), ("dano", "DANO"), ("pe", "PE")]):
             col, lin = j % 2, j // 2
-            f.campo(f"{k}.{slug}", x + col * (meio + 6), top + 47 + lin * 25, meio, 13, d(f"{k}.{slug}"), rot, tam=7)
-        mods = [f"Alcance: {d(f'{k}.alcance')}" if d.cheio(f"{k}.alcance") else ""]
-        for tipo, rot, qtd in (("melhoria", "Melhorias", 4), ("restricao", "Restrições", 2)):
-            nomes = [d(f"{k}.{tipo}.{j}") + (f" ({d(f'{k}.{tipo}.{j}.peso').lower()})" if d.cheio(f"{k}.{tipo}.{j}.peso") else "")
-                     for j in range(1, qtd + 1) if d.cheio(f"{k}.{tipo}.{j}")]
-            mods.append(f"{rot}: {', '.join(nomes)}" if nomes else "")
-        como = "\n".join(x for x in [d(f"{k}.descricao"), *mods] if x)
-        f.campo(f"{k}.descricao", x, top + 99, terco, 49, como, "COMO É", multi=True, tam=7, minimo=4.8,
-                anexo=f"Liberação {n} · {d(f'{k}.nome')}")
+            f.campo(f"{k}.{slug}", x + col * (meio + 6), top + 47 + lin * 25, meio, 13,
+                    d(f"{k}.{slug}"), rot, tam=8, anexo=f"{tag} · {rot} · {nome}")
+        f.campo(k + ".descricao", x, top + 99, largura, corpo, descricao, "DESCRIÇÃO", multi=True, tam=8.5,
+                minimo=7.2, anexo=f"{tag} · {nome}")
+        f.campo(k + ".preco", x, top + 112 + corpo, largura, custo, preco,
+                "CUSTO E CONSEQUÊNCIAS", multi=True, tam=8.5, minimo=7.2,
+                anexo=f"{tag} · Custo e consequências · {nome}")
 
-    # PACTOS
-    top = 666
-    f.painel(M, top, CW, 148, "PACTOS", ("VAGAS " + d("pacto.vagas")).upper())
-    terco = (CW - 20 - 16) / 3
-    for i in range(3):
-        n = i + 1
+
+def _pactos(f, d, top, altura, nums):
+    f.painel(M, top, CW, altura, "PACTOS", ("VAGAS " + d("pacto.vagas")).upper())
+    largura = _largura_coluna(nums)
+    estimadas = _alturas_pactos(d, nums)
+    espaco = altura - 77 - 12 * (len(estimadas) - 1)
+    alturas = _distribuir(estimadas, espaco, [24] * len(estimadas))
+    for i, n in enumerate(nums):
         k = f"pacto.{n}"
-        x = M + 10 + i * (terco + 8)
-        f.campo(f"{k}.nome", x, top + 20, terco, 13, d(f"{k}.nome"), f"PACTO {n}", tam=7.8)
-        meio = (terco - 6) / 2
-        f.campo(f"{k}.tipo", x, top + 45, meio, 12, d(f"{k}.tipo"), "TIPO", tam=7)
-        f.campo(f"{k}.alvo", x + meio + 6, top + 45, meio, 12, d(f"{k}.alvo"), "COM QUEM", tam=7)
-        f.campo(f"{k}.dou", x, top + 69, meio, 30, d(f"{k}.dou"), "O QUE EU DOU", multi=True, tam=6.6, minimo=4.6)
-        f.campo(f"{k}.recebo", x + meio + 6, top + 69, meio, 30, d(f"{k}.recebo"), "O QUE EU RECEBO", multi=True, tam=6.6,
-                minimo=4.6)
-        f.campo(f"{k}.clausula", x, top + 110, terco, 30, d(f"{k}.clausula"), "CLÁUSULA", multi=True, tam=6.6, minimo=4.6)
+        x = M + 10 + i * (largura + 8)
+        meio = (largura - 6) / 2
+        tag = f"Pacto {n:02d}"
+        nome = d(k + ".nome")
+        def titulo(rotulo):
+            return " · ".join(v for v in (tag, rotulo, nome) if v)
+        f.campo(k + ".nome", x, top + 20, largura, 13, nome, tag.upper(), tam=8, anexo=tag+" · Nome")
+        f.campo(k + ".tipo", x, top + 45, meio, 12, d(k + ".tipo"), "TIPO", tam=8.4, anexo=titulo("Tipo"))
+        f.campo(k + ".alvo", x + meio + 6, top + 45, meio, 12, d(k + ".alvo"), "O QUE MUDA",
+                tam=8.4, anexo=titulo("O que muda"))
+        for j, (slug, rot) in enumerate([("dou", "O QUE EU DOU"), ("recebo", "O QUE EU RECEBO"), ("clausula", "CLÁUSULA")]):
+            par = len(alturas) == 2 and j < 2
+            linha = j if len(alturas) == 3 else int(j == 2)
+            y = top + 69 + sum(alturas[:linha]) + 12 * linha
+            px = x + (meio + 6 if par and j == 1 else 0)
+            f.campo(f"{k}.{slug}", px, y, meio if par else largura, alturas[linha], d(f"{k}.{slug}"),
+                    rot, multi=True, tam=8.5, minimo=7.2, anexo=titulo(rot))
 
 
 def pag_perfil(f: Folha, d: Dados):
     t = f.t
     top = 92
     f.painel(M, top, CW, 196, "APARÊNCIA")
-    # retrato (a ficha guarda a foto dentro da célula, e ela não sai na leitura: fica o espaço)
     rx, rt, rw, rh = M + 10, top + 16, 122, 170
-    f._caixa(rx, rt, rw, rh, t.campo, t.linha, corte=12)
-    f.texto(rx + rw / 2, rt + rh / 2 - 4, "RETRATO", 8, "OswM", t.rotulo, centro=True)
-    f.texto(rx + rw / 2, rt + rh / 2 + 16, "顔", 18, "Yuji", t.rotulo, centro=True)
+    f._caixa(rx, rt, rw, rh, t.campo, t.campo_borda, corte=4)
+    foto=d.e.get("retrato")
+    if foto:
+        try:
+            from reportlab.lib.utils import ImageReader
+            img=ImageReader(io.BytesIO(foto))
+            f.c.drawImage(img,rx+2, f.y(rt+rh-2),rw-4,rh-4,mask="auto",preserveAspectRatio=True,anchor="c")
+        except (ValueError,OSError,TypeError):
+            foto=None
+    if not foto:
+        f.texto(rx+rw/2,rt+rh/2-4,"顔",23,"Yuji",t.rotulo,centro=True)
+        f.texto(rx+rw/2,rt+rh/2+14,"RETRATO",8,"OswM",t.rotulo,centro=True)
     x0 = rx + rw + 12
     largura = M + CW - 10 - x0
     terco = (largura - 12) / 3
@@ -847,66 +1177,68 @@ def pag_perfil(f: Folha, d: Dados):
         col, row = i % 3, i // 3
         f.campo(chave, x0 + col * (terco + 6), top + 20 + row * 27, terco, 14, d(chave), rot, tam=8)
     f.campo("pessoal.traco", x0, top + 74, largura, 14, d("pessoal.traco"), "TRAÇO", tam=7.6)
-    f.campo("pessoal.aparencia", x0, top + 100, largura, 44, d("pessoal.aparencia"), "APARÊNCIA", multi=True, tam=7)
-    f.campo("pessoal.cicatrizes", x0, top + 156, largura, 30, d("pessoal.cicatrizes"), "CICATRIZES", multi=True, tam=7)
+    f.campo("pessoal.aparencia", x0, top + 100, largura, 44, d("pessoal.aparencia"), "APARÊNCIA", multi=True, tam=8.7)
+    f.campo("pessoal.cicatrizes", x0, top + 156, largura, 30, d("pessoal.cicatrizes"), "CICATRIZES", multi=True, tam=8.7)
 
     # PERSONALIDADE e HISTÓRIA
     top = 300
     wl = (CW - 12) / 2
     f.painel(M, top, wl, 182, "PERSONALIDADE E LAÇOS")
     f.campo("pessoal.personalidade", M + 10, top + 20, wl - 20, 70, d("pessoal.personalidade"), "PERSONALIDADE",
-            multi=True, tam=7)
-    f.campo("pessoal.lacos", M + 10, top + 104, wl - 20, 70, d("pessoal.lacos"), "LAÇOS E ANOTAÇÕES", multi=True, tam=7)
+            multi=True, tam=8.7)
+    f.campo("pessoal.lacos", M + 10, top + 104, wl - 20, 70, d("pessoal.lacos"), "LAÇOS E ANOTAÇÕES", multi=True, tam=8.7)
     f.painel(M + wl + 12, top, wl, 182, "HISTÓRIA")
     f.campo("pessoal.historia", M + wl + 22, top + 20, wl - 20, 154, d("pessoal.historia"), "HISTÓRIA E MOTIVAÇÃO",
-            multi=True, tam=7, minimo=4.6)
+            multi=True, tam=8.7, minimo=6.7)
 
     # ORIGEM
     top = 494
-    f.painel(M, top, CW, 74, "ORIGEM", d("origem.rota").upper()[:90])
+    f.painel(M, top, CW, 128, "ORIGEM", d("origem.rota").upper()[:90])
     x0 = M + 10
     for chave, rot, w in [("origem", "ORIGEM", 96), ("origem.marcante", "MARCANTE", 136), ("origem.menor_1", "MENOR 1", 136),
                           ("origem.menor_2", "MENOR 2", 133)]:
         f.campo(chave, x0, top + 20, w, 14, d(chave), rot, tam=7.8)
         x0 += w + 6
-    meio = (CW - 26) / 2
-    f.campo("pessoal.legados", M + 10, top + 47, meio, 18, d("pessoal.legados"), "LEGADOS DE HISTÓRIA", multi=True, tam=7)
-    f.campo("treino_em_armas", M + 16 + meio, top + 47, meio, 18, _treinos(d), "TREINO EM ARMAS", multi=True, tam=6.8,
-            minimo=4.6)
+    f.campo("pessoal.legados",M+10,top+48,112,69,d("pessoal.legados"),"LEGADOS DE HISTÓRIA",multi=True,tam=8)
+    f.campo("treino_em_armas",M+128,top+48,CW-138,69,_treinos(d),"TREINO EM ARMAS",multi=True,tam=8,minimo=6.7)
 
-    # EQUIPAMENTO
-    top = 580
-    f.painel(M, top, CW, 234, "EQUIPAMENTO", f"CARGA {d('carga')}".upper())
-    cols = [("nome", "EQUIPÁVEL", 120), ("quantidade", "QTD.", 26), ("categoria", "CATEGORIA", 74), ("dado", "DADO", 34),
-            ("propriedades", "PROPRIEDADES", 174), ("volume", "VOL.", 30), ("desgaste", "DESGASTE", 45)]
-    x0 = M + 10
-    for _, rot, w in cols:
-        f.rotulo(x0, top + 17, rot)
-        x0 += w + 4
-    equipaveis = _equipaveis(d, [slug for slug, _, _ in cols])
-    for n in range(1, 9):
-        linha = equipaveis[n - 1] if n <= len(equipaveis) else {}
-        x0 = M + 10
-        for slug, _, w in cols:
-            f.campo(f"equipavel.slot.{n}.{slug}", x0, top + 20 + (n - 1) * 15, w, 12, linha.get(slug, ""), tam=6.8)
-            x0 += w + 4
-    if len(equipaveis) > 8:
-        f.anexo.append(("Equipáveis (continuação)", "\n".join(
-            " · ".join(x for x in (e["nome"], e.get("quantidade") and f"x{e['quantidade']}", e.get("categoria"), e.get("dado"),
-                                   e.get("propriedades")) if x) for e in equipaveis[8:])))
-    tt = top + 20 + 8 * 15 + 12
-    f.texto(M + 10, tt, "ITENS", 7.6, "OswSB")
-    f.campo("ienes.saldo", M + CW - 130, tt - 10, 120, 13, _ienes(d("ienes.saldo")), "IENES", tam=8, destaque=True)
-    itens = _itens(d)
-    cw = (CW - 30) / 2
-    for i in range(10):
-        col, row = divmod(i, 5)
-        it = itens[i] if i < len(itens) else ("", "")
-        x = M + 10 + col * (cw + 10)
-        f.campo(f"item.slot.{i + 1}.nome", x, tt + 6 + row * 15, cw - 40, 12, it[0], tam=6.8)
-        f.campo(f"item.slot.{i + 1}.quantidade", x + cw - 36, tt + 6 + row * 15, 36, 12, it[1], tam=6.8)
-    if len(itens) > 10:
-        f.anexo.append(("Itens (continuação)", "\n".join(f"{nome} · x{qtd}" if qtd else nome for nome, qtd in itens[10:])))
+    top=634
+    f.painel(M,top,CW,180,"EQUIPAMENTO",f"CARGA {d('carga')}".upper())
+    cols=[("nome","EQUIPÁVEL",111),("quantidade","QTD.",26),("categoria","CATEGORIA",82),
+          ("maos","MÃOS",32),("dado","DADO",38),("propriedades","PROPRIEDADES",128),
+          ("volume","VOL.",29),("desgaste","DESGASTE",53)]
+    equips=_equipaveis(d, [s for s,_,_ in cols]+["grau","estigma"])
+    qtd=min(max(len(equips),1),3)
+    for i in range(qtd):
+        linha=equips[i] if i<len(equips) else {}
+        x0=M+10
+        for slug,rot,w in cols:
+            f.campo(f"equipavel.slot.{i+1}.{slug}",x0,top+22+19*i,w,15,linha.get(slug,""),rot if i==0 else None,tam=8.1)
+            x0+=w+4
+    tt=top+22+19*qtd+10
+    detalhes=[]
+    for i,e in enumerate(equips,1):
+        if i<=qtd:
+            partes=[e.get("grau"), e.get("estigma")]
+            if any(partes):
+                detalhes.append(e["nome"]+"   /   "+"  ·  ".join(s for s in partes if s))
+        else:
+            partes=[f"{r.capitalize()} {e[s]}" for s,r,_ in cols[1:] if e.get(s)]+[e.get("grau"),e.get("estigma")]
+            f.anexo.append((f"Equipamento {i:02d}",e["nome"]+"   /   "+"  ·  ".join(s for s in partes if s)))
+    f.campo("equipamentos.detalhes",M+10,tt,CW-159,17,"   /   ".join(detalhes),"GRAU E ESTIGMA",tam=8.6)
+    f.campo("ienes.saldo",M+CW-140,tt,130,17,_ienes(d("ienes.saldo")),"IENES",tam=9,destaque=True)
+    itens=_itens(d)
+    tt+=32
+    cw=(CW-30)/2
+    limite=int((805-tt+3)/18)
+    for i in range(2*limite):
+        col,row=i%2,i//2
+        it=itens[i] if i<len(itens) else ("","")
+        x=M+10+col*(cw+10)
+        f.campo(f"item.slot.{i+1}.nome",x,tt+row*18,cw-44,15,it[0],"ITENS" if not row else None,tam=8)
+        f.campo(f"item.slot.{i+1}.quantidade",x+cw-39,tt+row*18,39,15,it[1],"QTD." if not row else None,tam=8)
+    if len(itens)>2*limite:
+        f.anexo.append(("Itens adicionais","\n".join(f"{nome} · x{qtd}" if qtd else nome for nome,qtd in itens[2*limite:])))
     efeitos = _efeitos(d)
     if efeitos:
         f.anexo.append(("Efeitos na ficha", "\n".join(efeitos)))
@@ -961,110 +1293,116 @@ def _treinos(d: Dados):
 
 # ── montagem ──────────────────────────────────────────────────────────────────────────────────────
 
-def _vazios(dados: dict) -> dict:
-    """A planilha preenche padrão (forma Projétil, classe 1, ação Padrão) em espaço que ninguém usou.
-    No PDF, espaço sem nome fica em branco."""
-    d = dict(dados)
-
-    def cheio(k):
-        v = d.get(k)
-        return v not in (None, "", "—", "-")
-
-    def zera(pref):
-        for k in [k for k in d if k.startswith(pref)]:
-            d[k] = ""
-    for n in range(1, 37):
-        if not (cheio(f"feitico.{n}.nome") or cheio(f"feitico.{n}.descricao")):
-            zera(f"feitico.{n}.")
-    for n in range(1, 8):
-        if not cheio(f"classe0.{n}.nome"):
-            zera(f"classe0.{n}.")
-    for n in range(1, 4):
-        if not cheio(f"liberacao.{n}.nome"):
-            zera(f"liberacao.{n}.")
-        if not cheio(f"pacto.{n}.nome"):
-            zera(f"pacto.{n}.")
-    if not cheio("tecnica_maxima.nome"):
-        zera("tecnica_maxima.")
-    if not (cheio("dominio.nome") or cheio("dominio.degrau")):
-        zera("dominio.")
-    for n in range(1, 13):
-        if not cheio(f"aptidao.{n}.nome"):
-            zera(f"aptidao.{n}.")
-    return d
+def _vazios(dados):
+    # Depois da validação do modelo, descarte o que não pertence à edição PDF.
+    return {k:v for k,v in dados.items() if not k.startswith(("invocacao.","invocador.","missoes.","campanha.extra."))
+            and not re.fullmatch(r"pacto\.\d+\.tamanho",k)}
 
 
-def _feitico_cheio(d: Dados, n):
-    return d.cheio(f"feitico.{n}.nome", f"feitico.{n}.descricao")
-
-
-def pag_anexo(f: Folha, itens: list[tuple[str, str]]):
-    """Uma página de anexo; devolve o que sobrou pra próxima."""
-    top, fim = 92, H - 30
-    largura = CW - 20
-    while itens:
-        titulo, texto = itens[0]
-        linhas = []
-        for par in texto.split("\n"):
-            linhas += simpleSplit(par, "Helvetica", 7.2, largura - 5) or [""]
-        h_campo = len(linhas) * 7.2 * 1.2 + 6
-        h = h_campo + 26
-        if top + h > fim and top > 92:
-            break
-        f.painel(M, top, CW, h, titulo.upper()[:80])
-        f.campo(f"anexo.{titulo}", M + 10, top + 16, largura, h_campo, texto, multi=True, tam=7.2, minimo=7.2)
-        top += h + 16
-        itens.pop(0)
-    return itens
-
-
-def _montar(d: Dados, tema: Tema, kanji: str, link: str, total_anexo: int) -> tuple[bytes, Folha]:
-    f = Folha(tema)
-    paginas = [
-        ("CICLO MALDITO", "FICHA DE PERSONAGEM", "呪術師", lambda: pag_principal(f, d)),
-        ("HABILIDADES", "MARCOS  ·  CAMINHO  ·  TRILHA  ·  APTIDÕES", "技能", lambda: pag_habilidades(f, d)),
-        ("TÉCNICA", "FUNDAMENTO  ·  FAMÍLIAS  ·  TALENTOS  ·  CLASSE 0", "術式", lambda: pag_tecnica(f, d)),
-        ("REPERTÓRIO", "FEITIÇOS 01 A 06", "術式", lambda: pag_feiticos(f, d, 1)),
-        ("REPERTÓRIO", "FEITIÇOS 07 A 12", "術式", lambda: pag_feiticos(f, d, 7)),
-    ]
-    for ini in range(13, 37, 6):  # páginas extras só com feitiço preenchido
-        if any(_feitico_cheio(d, n) for n in range(ini, ini + 6)):
-            paginas.append(("REPERTÓRIO", f"FEITIÇOS {ini:02d} A {ini + 5:02d}", "術式",
-                            (lambda i=ini: pag_feiticos(f, d, i))))
-    paginas += [
-        ("PODERES AVANÇADOS", "TÉCNICA MÁXIMA  ·  EXPANSÃO DE DOMÍNIO  ·  LIBERAÇÃO  ·  PACTOS", "領域展開", lambda: pag_poderes(f, d)),
-        ("PERFIL", "APARÊNCIA  ·  HISTÓRIA  ·  ORIGEM  ·  EQUIPAMENTO", "人物", lambda: pag_perfil(f, d)),
-    ]
-    total = len(paginas) + total_anexo
-    for i, (tit, sub, kj, desenha) in enumerate(paginas, 1):
-        f.fundo(tit, sub, kj, kanji, i, total)
-        desenha()
+def _montar(d,tema,kanji,link,total_anexo):
+    f=Folha(tema)
+    f.titular=d("nome")
+    paginas=[]
+    def incluir(grupo,titulo,sub,desenhar):
+        paginas.append((grupo,titulo,sub,desenhar))
+    incluir("PRINCIPAL","CICLO MALDITO","ATRIBUTOS   /   RECURSOS   /   COMBATE   /   PERÍCIAS",lambda:pag_principal(f,d))
+    incluir("PERFIL","PERFIL","APARÊNCIA   /   HISTÓRIA   /   ORIGEM   /   EQUIPAMENTO",lambda:pag_perfil(f,d))
+    habilidades=_fluxo(_blocos_hab(d),inicio=183)
+    for i,g in enumerate(habilidades):
+        tipos=["PROGRESSÃO"] if i==0 else []
+        for linha in g:
+            tag=linha[1].split()[0]
+            label="APTIDÕES" if tag=="APTIDÃO" else tag
+            if label not in tipos:tipos.append(label)
+        incluir("HABILIDADES","HABILIDADES","   /   ".join(tipos),
+                lambda i=i,g=g:pag_habilidades(f,d,i,g))
+    for i, lote in enumerate(_paginas_tecnica(d)):
+        tipos = {tipo for linha in lote for tipo, _ in linha}
+        sub=[] if i else ["FUNDAMENTO","REFINO"]
+        if "talento" in tipos:sub.append("TALENTOS")
+        if "classe0" in tipos:sub.append("CLASSE 0")
+        incluir("TÉCNICA","TÉCNICA","   /   ".join(sub),lambda i=i,lote=lote:_cartas_tecnica(f,d,lote,i==0))
+    feiticos=_ativos(d,"feitico",36,"nome descricao ampliacoes")
+    for j in range(0,len(feiticos),4):
+        lote=feiticos[j:j+4]
+        incluir("FEITIÇOS","REPERTÓRIO", "FEITIÇOS     "+"   ·   ".join(f"{n:02d}" for n in lote),
+                lambda lote=lote:pag_feiticos(f,d,lote))
+    artes = _paginas_avancadas(d)
+    rotulos = {_maxima:"TÉCNICA MÁXIMA", _dominio:"DOMÍNIO", _liberacoes:"LIBERAÇÕES", _pactos:"PACTOS"}
+    for i, pagina in enumerate(artes, 1):
+        sub = "   /   ".join(rotulos[func] for func, _, _ in pagina)
+        if len(artes) > 1:
+            sub = f"{i} DE {len(artes)}     ·     {sub}"
+        incluir("AVANÇADOS", "ARTES AVANÇADAS", sub, lambda pagina=pagina: pag_poderes(f, d, pagina))
+    f.indice=[]
+    for n,(grupo,*_) in enumerate(paginas,1):
+        if not f.indice or grupo!=f.indice[-1][0]:
+            f.indice.append((grupo,n))
+    if total_anexo:
+        f.indice.append(("ANEXOS",len(paginas)+1))
+    total=len(paginas)+total_anexo
+    for n,(_,titulo,sub,render) in enumerate(paginas,1):
+        f.fundo(titulo,sub,None,kanji,n,total)
+        render()
         f.proxima()
-    # anexo: o texto inteiro do que não coube no lugar dele
-    restante, n, usadas = list(f.anexo), len(paginas), 0
-    while restante:
-        n += 1
-        usadas += 1
-        f.fundo("ANEXO", "TEXTO INTEIRO DO QUE NÃO COUBE NO LUGAR", "付録", kanji, n, max(total, n))
-        restante = pag_anexo(f, restante)
+    extras=[(f"anexo.{i}",rot.upper()[:86],"","",txt) for i,(rot,txt) in enumerate(f.anexo,1)]
+    anexos=_fluxo(extras) if extras else []
+    f.paginas_anexo=len(anexos)
+    for i,lote in enumerate(anexos,1):
+        n=len(paginas)+i
+        f.fundo("ANEXOS","DESCRIÇÕES COMPLETAS   /   DETALHES DA FICHA",None,kanji,n,max(n,total))
+        _desenha_fluxo(f,lote)
         f.proxima()
-    f.paginas_anexo = usadas
     nome = d("nome") or "personagem"
     f.c.setTitle(f"Ficha · {nome}")
     f.c.setAuthor("Guias do Ciclo")
     f.c.setSubject(f"Ciclo Maldito · ficha de personagem · paleta {tema.nome}")
     f.c.setKeywords(f"ciclo-maldito-ficha; planilha={link}" if link else "ciclo-maldito-ficha")
     f.c.setCreator("Guias do Ciclo · ficha em PDF")
+    # Um único dicionário de fontes no formulário, inclusive ao editar em outro leitor.
+    from reportlab.pdfbase.acroform import PDFFromString
+    form=f.c.acroForm
+    fontes=" ".join(f"/{k} {ref}" for k,ref in form.fonts.items())
+    form.extras["DR"]=PDFFromString(f"<< /Encoding << /RLAFencoding {form.encRefStr} >> /Font << {fontes} >> >>")
     f.c.save()
     return f.buf.getvalue(), f
 
 
-def _acabamento(pdf: bytes, centrar: set[str]) -> bytes:
+def _aparencia_texto(st,dado,estilo,larg,alt,fonte,cor):
+    from reportlab.lib.rl_accel import escapePDF
+    if not estilo:
+        # Os campos comuns também precisam de margem interna.
+        return re.sub(r"1 0 0 1 [\d.\-]+ [\d.\-]+ Tm",f"1 0 0 1 2.6 {alt-fonte-2.2:.2f} Tm",dado,count=1)
+    linhas,tam=estilo
+    from pypdf.generic import NameObject
+    fonts=st["/Resources"]["/Font"]
+    fonts[NameObject("/HeBo")]=cor[2]
+    y=alt-4-tam
+    ops=[]
+    for j,(linha,negrito,parag,titulo) in enumerate(linhas):
+        if j and parag:
+            y-=5 if titulo else 2.4
+        ops.append(f"1 0 0 1 5 {y:.2f} Tm")
+        if negrito:
+            ops.append(f"{cor[0]} rg /HeBo {tam} Tf ({escapePDF(linha[:negrito])}) Tj")
+        if linha[negrito:]:
+            ops.append(f"{cor[1]} rg /Helv {tam} Tf ({escapePDF(linha[negrito:])}) Tj")
+        y-=tam*1.255
+    return re.sub(r"\bBT\b.*?\bET\b",lambda m:"BT\n"+"\n".join(ops)+"\nET",dado,flags=re.S,count=1)
+
+
+def _acabamento(pdf: bytes, f: Folha) -> bytes:
     """Ajusta a aparência dos campos de uma linha: texto no meio da altura e, nos curtos, no meio da largura.
     Também grava o tamanho de fonte exato no /DA (o reportlab arredonda pra inteiro) e o /Q de alinhamento."""
     from pypdf import PdfReader, PdfWriter
     from pypdf.generic import NameObject, NumberObject, TextStringObject
     w = PdfWriter(clone_from=PdfReader(io.BytesIO(pdf)))
+    centrar=f.centrar
+    def rgb(c):
+        return " ".join(f"{v:.5f}" for v in c)
+    fontes=w._root_object["/AcroForm"]["/DR"]["/Font"]
+    tinta=f.t.acento if _contraste(f.t.acento,f.t.campo)>4.5 else _mix(f.t.texto,f.t.acento,.22)
+    cores=rgb(tinta),rgb(f.t.texto),fontes.raw_get("/HeBo")
     feitos = set()
     for pagina in w.pages:
         for ref in pagina.get("/Annots") or []:
@@ -1081,6 +1419,10 @@ def _acabamento(pdf: bytes, centrar: set[str]) -> bytes:
             if m:
                 fs = float(m.group(2))
                 a[NameObject("/DA")] = TextStringObject(re.sub(r"/(\w+) \d+ Tf", f"/\\1 {fs:g} Tf", str(a.get("/DA", ""))))
+            if multi and valor and m:
+                left,bottom,right,top=map(float,a["/Rect"])
+                novo=_aparencia_texto(st,dado,f.estilos.get(nome),right-left,top-bottom,fs,cores)
+                st.set_data(novo.encode("latin-1"))
             if multi or not valor or not m:
                 continue
             x0, y0, x1, y1 = (float(v) for v in a["/Rect"])
@@ -1108,4 +1450,4 @@ def gerar(dados: dict, extras: dict, link: str = "", paleta: str | None = None) 
     pdf, f = _montar(d, tema, kanji, link, 0)
     if f.paginas_anexo:  # segunda passada, agora com o total de páginas certo no rodapé
         pdf, f = _montar(d, tema, kanji, link, f.paginas_anexo)
-    return _acabamento(pdf, f.centrar)
+    return _acabamento(pdf, f)

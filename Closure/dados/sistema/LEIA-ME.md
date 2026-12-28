@@ -12,14 +12,14 @@ A próxima sincronização substitui os arquivos gerados.
 | `MANIFESTO.json` | Versão do sistema, edição do livro, commit, data e contagem de blocos por capítulo | o próprio sincronizador |
 | `legado-r52.jsonl` | Regras históricas para conferir fichas anteriores à R53, fora da busca atual | Cópia preservada da R52 com SHA-256 no manifesto |
 
-## Fontes da R81
+## Fontes da R82
 
 São 617 trechos em 21 capítulos. As âncoras que o bot usa continuam no texto, e os
 trechos longos foram divididos. O bot e a conferência de fichas encontram as
 páginas por âncora, por isso nenhum número de página fica escrito no código.
 
-Use a entrega aprovada `livro-diagramado-r81` com `LIVRO-COMPLETO.md`,
-`PAGINAS.json`, `LEIA-ME-R81.md` e `output/pdf/Ciclo-Maldito-R81.pdf`. Confira
+Use a entrega aprovada `livro-diagramado-r82` com `LIVRO-COMPLETO.md`,
+`PAGINAS.json`, `LEIA-ME-R82.md` e `output/pdf/Ciclo-Maldito-R82.pdf`. Confira
 os hashes em `fonte_livro` no manifesto. O texto é local e `commit_livro` fica
 vazio. Para os catálogos, use o commit indicado em `commit_catalogos`.
 
@@ -27,8 +27,8 @@ vazio. Para os catálogos, use o commit indicado em `commit_catalogos`.
 
 ```bash
 cd Closure
-python ferramentas/sincronizar.py --repo CAMINHO_DO_CLONE_DO_JJK---Project --entrega-livro CAMINHO/livro-diagramado-r81
-python ferramentas/indexar_pdf.py CAMINHO/livro-diagramado-r81/output/pdf/Ciclo-Maldito-R81.pdf
+python ferramentas/sincronizar.py --repo CAMINHO_DO_CLONE_DO_JJK---Project --entrega-livro CAMINHO/livro-diagramado-r82
+python ferramentas/indexar_pdf.py CAMINHO/livro-diagramado-r82/output/pdf/Ciclo-Maldito-R82.pdf
 python ferramentas/prompt_do_site/site_prompt.py --atualizar
 cd src
 python -m unittest discover -s testes

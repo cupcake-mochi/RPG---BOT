@@ -3,7 +3,7 @@ from functools import lru_cache
 import json
 import re
 
-from .indice_livro import DADOS, normal, termos
+from .indice_livro import DADOS, indice, normal, termos
 
 
 @lru_cache(maxsize=1)
@@ -172,7 +172,7 @@ def renderizar(fala, c, idioma='pt-BR', *, extrair=False):
                 frase = sentenca(c.paginas[n], prova) if extrair else None
                 if not frase:
                     return None
-            rotulo = f'R81 · p. {n}'
+            rotulo = f'{indice().edicao} · p. {n}'
         elif tag.startswith('E'):
             i = int(tag[1:])
             if not 1 <= i <= len(c.era):

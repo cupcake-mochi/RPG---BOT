@@ -65,10 +65,10 @@ class ConsultaR81(unittest.TestCase):
 
     def test_citacao(self):
         c = consultar('Como funciona o Eco de Remodelagem?', '')
-        self.assertEqual(finalizar('[[L186|Você troca uma Melhoria]] Você troca uma Melhoria.', c, 'pt-BR'),
-                         'R81 · p. 186 — Você troca uma Melhoria.')
+        self.assertEqual(finalizar('[[L186|Cada novo Eco substitui o anterior]] Cada novo Eco substitui o anterior.', c, 'pt-BR'),
+                         'R82 · p. 186 — Cada novo Eco substitui o anterior.')
         for invalida in ('Texto [[186, 999]]', 'Texto [[999]]', '[[L186|fato inventado]] Texto',
-                         '[[L999|Você troca uma Melhoria]] Texto', '[[L186]] Texto'):
+                         '[[L999|Cada novo Eco substitui o anterior]] Texto', '[[L186]] Texto'):
             self.assertIsNone(renderizar(invalida, c))
         self.assertNotIn('BUSCAR', finalizar('[[BUSCAR]]', c, 'pt-BR'))
 
@@ -90,7 +90,7 @@ class ConsultaR81(unittest.TestCase):
         s = renderizar('\n'.join([era,livro,nota]),c)
         self.assertTrue(s.startswith('Era · '))
         self.assertEqual(s.count('p. 306'),1)
-        self.assertIn('R81 · p. 306 — A guilda',s)
+        self.assertIn('R82 · p. 306 — A guilda',s)
         self.assertIn('Observação — Não localizei',s)
         recuperada = finalizar(livro+' Não exige indicação de jogador.\n'+era,c,'pt-BR')
         self.assertIn('“O mestre ou a guilda comunica a promoção e anota o novo Grau junto com o feito que a motivou.”',recuperada)
@@ -106,7 +106,7 @@ class ConsultaR81(unittest.TestCase):
         self.assertTrue(c.comparar)
         i = next(i for i,t in enumerate(c.era.values(),1) if '700' in t)
         s = renderizar(f'[[L296|8 a 10 | 700]] São 700 XP.\n[[E{i}]] São 700 XP.',c)
-        self.assertIn('R81 · p. 296 — São 700 XP.\n\nEra · ',s)
+        self.assertIn('R82 · p. 296 — São 700 XP.\n\nEra · ',s)
         self.assertNotIn('p. 296',s.split('Era · ')[1])
         self.assertIsNone(renderizar(f'[[L296|8 a 10 | 700]] Ganha XP enquanto aguarda promoção.\n[[E{i}]] São 700 XP.',c))
         self.assertFalse(consultar('xp pro nv 11 pelo livro?', '', era=True).era)

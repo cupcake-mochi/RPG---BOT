@@ -72,7 +72,7 @@ class CamadaDoDiscord(unittest.IsolatedAsyncioTestCase):
         from closure_bot.modelo import Resposta
 
         def simular(entrada, **kwargs):
-            marca = '[[NOTA]] ' if '[Livro R81, página ' in entrada[-1]['content'] else ''
+            marca = '[[NOTA]] ' if '[Livro R82, página ' in entrada[-1]['content'] else ''
             return Resposta(f"{marca}Resposta {self.bot.modelos.responder.call_count}.",
                             "vertex", "m", 900, 20, 300, False)
         self.bot.modelos.responder = AsyncMock(side_effect=simular)

@@ -148,9 +148,9 @@ def preparar(entrada, consulta, novas=None):
         return
     partes = [consulta.orientacao]
     if consulta.contas:
-        partes.append('Cálculo local conferido com a R81. Respeite os resultados e as condições.\n'+consulta.contas)
+        partes.append(f'Cálculo local conferido com a {indice().edicao}. Respeite os resultados e as condições.\n'+consulta.contas)
     for n,t in (novas if novas is not None else consulta.paginas).items():
-        partes.append(f'[Livro R81, página {n}]\n{t.strip()}')
+        partes.append(f'[Livro {indice().edicao}, página {n}]\n{t.strip()}')
     if novas is None:
         entrada[-1]['content'] = limpar_contexto(entrada[-1]['content'])
         partes.extend(orientar(consulta))

@@ -94,11 +94,11 @@ class Gerador(unittest.TestCase):
     def setUpClass(cls):
         cls.dados, cls.extras = leitura._montar(abas())
 
-    def test_molde_vazio_tem_as_sete_paginas(self):
-        pdf = gerar({}, {})
-        r = PdfReader(io.BytesIO(pdf))
-        self.assertEqual(len(r.pages), 7)
-        self.assertGreater(len(r.get_fields()), 600)
+    def test_molde_vazio_so_tem_as_paginas_fixas(self):
+        """Principal, Perfil, Habilidades e Técnica. Feitiços, artes avançadas e anexos dependem da ficha."""
+        r = PdfReader(io.BytesIO(gerar({}, {})))
+        self.assertEqual(len(r.pages), 4)
+        self.assertGreater(len(r.get_fields()), 250)
 
     def test_cada_valor_cai_no_campo_dele(self):
         """Marca cada chave com um valor único: campo com nome de chave tem que trazer a marca dela."""
@@ -124,10 +124,12 @@ class Gerador(unittest.TestCase):
         self.assertIn("Vara de pesca", vals.values())
         self.assertIn("Isca", vals.values())
 
-    def test_espaco_sem_nome_sai_em_branco(self):
+    def test_espaco_sem_nome_nao_ganha_cartao(self):
         d = dict(self.dados, **{"feitico.2.forma": "Projétil", "feitico.2.classe": 1, "feitico.2.nome": ""})
         vals = campos(gerar(d, self.extras))
-        self.assertEqual(vals.get("feitico.2.forma"), "")
+        self.assertFalse([k for k in vals if k.startswith("feitico.")])
+        vals = campos(gerar(dict(d, **{"feitico.1.nome": "Corte", "feitico.3.nome": "Onda"}), self.extras))
+        self.assertEqual({k.split(".")[1] for k in vals if k.startswith("feitico.")}, {"1", "3"})
 
     def test_paginas_extras_de_feitico_so_com_conteudo(self):
         n = len(PdfReader(io.BytesIO(gerar(self.dados, self.extras))).pages)
@@ -138,11 +140,12 @@ class Gerador(unittest.TestCase):
         longo = "Uma frase comprida sobre a técnica, repetida pra não caber. " * 80
         pdf = gerar(dict(self.dados, **{"tecnica.regra": longo}), self.extras)
         r = PdfReader(io.BytesIO(pdf))
-        self.assertEqual(len(r.pages), 8)
+        self.assertEqual(len(r.pages), 5)
         vals = campos(pdf)
         self.assertTrue(vals["tecnica.regra"].endswith("(continua no anexo)"))
-        self.assertTrue(any(n.startswith("anexo.") for n in vals))
-        self.assertIn("1/8", r.pages[0].extract_text())
+        anexo = " ".join(v for n, v in vals.items() if n.startswith("anexo."))
+        self.assertEqual(" ".join(anexo.split()), longo.strip())  # nada se perde no caminho
+        self.assertIn("01 / 05", r.pages[0].extract_text())
 
     def test_paleta(self):
         self.assertEqual(desenho.Tema("").nome, "Original da ficha")
