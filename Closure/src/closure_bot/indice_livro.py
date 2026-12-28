@@ -26,6 +26,7 @@ class Indice:
         m = json.loads((DADOS / 'MANIFESTO.json').read_text('utf8'))
         if (d['edicao'], d['pdf']) != (m['edicao_livro'], m['fonte_livro']['pdf_sha256']):
             raise ValueError('Atualize o índice do PDF antes da publicação')
+        self.edicao = m['edicao_livro']
         self.paginas = dict(enumerate(d['paginas'], 1))
         self.textos = {}
         self.palavras = defaultdict(dict)

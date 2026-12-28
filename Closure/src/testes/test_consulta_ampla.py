@@ -47,7 +47,7 @@ class ConsultaAmpla(unittest.TestCase):
                     self.assertIn(fonte, fontes)
                     self.assertIn(self.livro[fonte]['texto'], texto)
                     self.assertIn(self.livro['origens--legado-criar']['texto'], texto)
-                    self.assertIn("escolhem **uma das marcantes publicadas do [Descendente](#origens--origem-descendente)**", texto)
+                    self.assertIn("escolham **uma das marcantes publicadas do [Descendente](#origens--origem-descendente)**", texto)
 
     def test_r52_conserva_fonte_nova_mesmo_com_resposta_antiga_no_historico(self):
         p = site_prompt.montar('kal', 'Tem certeza? Qual a fonte?', nome='Alex', turnos=[
@@ -97,7 +97,7 @@ class ConsultaAmpla(unittest.TestCase):
                 self.assertIn(a, fontes)
                 self.assertIn(self.livro[a]["texto"], texto)
             self.assertIn("[Referência do livro: evocador--ev-parceria]", texto)
-            self.assertIn("#### Treino de Combate\n\n**Nível 2.**\n\nVocê escolhe **uma categoria de armas** e ganha treino com todas as armas dessa categoria.", texto)
+            self.assertIn("#### Treino de Combate\n\n**Nível 2.**\n\nEscolha **uma categoria de armas**: você ganha treino com todas as armas dessa categoria.", texto)
             self.assertIn("Todas as 13 categorias das listas Simples, Marcial e Arma de Fogo.", texto)
             self.assertIn("A Força exigida continua a mesma.", texto)
             self.assertEqual(texto.count("#### Arma Condutora"), 1)

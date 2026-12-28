@@ -108,7 +108,7 @@ TREINO_EXTRA = {  # treinos além dos 9 ou 10 da criação: quantos a ficha pode
 }
 ESPECIALIZACAO_EXTRA = {"Especialidade Antiga": (10, "origens--encarnado-beneficios", "mesmo que não escolha a opção Corpo")}
 PE_EXTRA = {  # a ficha não soma no PE máximo: o jogador põe no Buff de energia, e o bot confere se pôs o valor certo
-    "Núcleo Dependente": ("origens--corpo-inteiro-manutencao", "**Essência** aos PE máximos. Nos níveis **6, 10, 14, 18, 22, 26 e 30**, soma também **metade da Essência, arredondada para baixo**, por Marco alcançado"),
+    "Núcleo Dependente": ("origens--corpo-inteiro-manutencao", "**Essência** aos PE máximos. Nos níveis **6, 10, 14, 18, 22, 26 e 30**, some também **metade da Essência, arredondada para baixo**, por Marco alcançado"),
     "Reserva Excedente": ("origens--restricao-menores-corporais", "PE máximos em 2 × Essência"),
 }
 SEM_INTEGRIDADE = {"Núcleo Dependente": ("origens--corpo-inteiro-manutencao", "não tem barra de Integridade")}
@@ -117,6 +117,12 @@ SEM_INTEGRIDADE = {"Núcleo Dependente": ("origens--corpo-inteiro-manutencao", "
 DEFESA_ZERO = {"Corpo Debilitado": "origens--restricao-debilitado", "Corpo Quebradiço": "origens--restricao-quebradico",
                "Corpo Exaurido": "origens--restricao-exaurido"}
 VIDA_METADE = {"Corpo Quebradiço": "origens--restricao-quebradico"}
+VIDA_METADE_TEXTO = "divida o total por dois e arredonde para baixo, com mínimo de 1."
+# A mesma regra com as palavras das edições anteriores à R82. O site da Carteira pode ter o livro de outra edição.
+TEXTO_ANTERIOR = {
+    PE_EXTRA["Núcleo Dependente"][1]: PE_EXTRA["Núcleo Dependente"][1].replace("some também", "soma também"),
+    VIDA_METADE_TEXTO: "divide o total por dois e arredonda para baixo, com mínimo de 1.",
+}
 
 
 @dataclass(frozen=True)
@@ -179,7 +185,7 @@ class Referencias:
                     duas_maos.update({nome.strip(), re.sub(r"\s*\(.*\)$", "", nome.strip())})  # "Kanabō (clava pesada)"
         conferir_texto = {**TREINO_EXTRA, **ESPECIALIZACAO_EXTRA, **{k: (0, *v) for k, v in PE_EXTRA.items()},
                           **{k: (0, a, "Defesa 0. Você não pode Bloquear.") for k, a in DEFESA_ZERO.items()},
-                          **{k: (0, a, "divide o total por dois e arredonda para baixo, com mínimo de 1.") for k, a in VIDA_METADE.items()}}
+                          **{k: (0, a, VIDA_METADE_TEXTO) for k, a in VIDA_METADE.items()}}
         validacoes = list(conferir_texto.items()) + [(nome, (0, *v)) for nome, v in SEM_INTEGRIDADE.items()]
         for nome, (*_, ancora, trecho) in validacoes:
             texto = bloco(ancora)
@@ -187,7 +193,7 @@ class Referencias:
                 # A regra também vale se Corpo estiver em negrito.
                 # Aceita só esse destaque, mantendo a frase, a âncora e as demais guardas.
                 texto = texto.replace("**Corpo**", "Corpo")
-            if trecho not in texto or nome not in texto:
+            if not any(t and t in texto for t in (trecho, TEXTO_ANTERIOR.get(trecho))) or nome not in texto:
                 raise ValueError(f"o livro mudou a capacidade {nome} ({ancora}): revise o corretor")
         try:
             # Formatos anteriores ao R53 conservam as contas em que foram

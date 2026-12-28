@@ -105,7 +105,7 @@ class ConsultaDoLivro(unittest.TestCase):
                     texto = p['input'][-1]['content']
                     self.assertIn(self.livro['fundamento--conjurar']['texto'], texto)
                     self.assertIn('Uma Reação fora do próprio turno não entra nessa conta', texto)
-                    self.assertIn('No máximo uma delas pode ser de Classe 1 ou maior', texto)
+                    self.assertIn('no máximo uma delas pode ser de Classe 1 ou maior', texto)
                     self.assertIn('cumprir o gatilho e os requisitos da ficha e pagar os custos', texto)
 
     def test_especialidade_antiga_traz_texto_editorial_r80_completo(self):
@@ -125,7 +125,7 @@ class ConsultaDoLivro(unittest.TestCase):
                     texto = pedido["input"][-1]["content"]
                     self.assertIn(f"[Livro, âncora {ancora}]", texto)
                     self.assertIn(self.livro[ancora]["texto"], texto)
-                    self.assertIn("A Reação continua disponível", texto)
+                    self.assertIn("a Reação continua disponível", texto)
                     self.assertIn("ele perde o que já pagou para usá-la, como PE.", texto)
 
     def test_nomes_antigos_recuperam_as_fontes_r63(self):
@@ -152,7 +152,7 @@ class ConsultaDoLivro(unittest.TestCase):
     def test_regras_r80_chegam_com_o_texto_atual(self):
         casos = [
             ("Na Técnica Máxima a Forma sai dos dados-base ou dos pontos de montagem?",
-             "fundamento--maxima", "a Forma e a função são pagas com dados e os pontos servem só para as Melhorias"),
+             "fundamento--maxima", "a Forma e a função são pagas com dados; os pontos servem só para as Melhorias"),
             ("A Técnica Máxima pode dar vida temporária?",
              "fundamento--maxima", "| Vida temporária individual | Leve | 3 de vida temporária. Exige Amparo |"),
             ("A Técnica Máxima sem dano recebe o reforço de Controle?",
@@ -268,7 +268,7 @@ class ConsultaDoLivro(unittest.TestCase):
                               ["fundamento--maxima"])
         # R67: a Forma e a base da função saem dos dados-base; os pontos pagam só as Melhorias.
         self.assertIn("Cada ponto do custo da Forma e da base da função retira 1d8 dos dados-base.", texto)
-        self.assertIn("Os limites de cura dos feitiços comuns não se aplicam à Máxima.", texto)
+        self.assertIn("Os limites de cura dos feitiços comuns não valem para a Máxima.", texto)
 
     def test_classe_zero_tem_proibicao_de_cura(self):
         texto, _ = self.fontes("pode usar Forma Cura num feitiço de classe 0?",

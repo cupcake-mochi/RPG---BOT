@@ -1,11 +1,11 @@
 {
   "sistema": "Ciclo Maldito",
   "versao_sistema": "v0.379",
-  "edicao_livro": "R81",
+  "edicao_livro": "R82",
   "commit": null,
   "data_commit": null,
-  "texto_sha256": "4298f105acaea2bbc08f10b4363c4f6e1d5e15c0920ecf4e03cd091760bcb5e6",
-  "sincronizado_em": "2026-12-27T13:17:45-03:00",
+  "texto_sha256": "a2cfaf1757e7331faf9d2778a7a66504c64ff584e11ed0ee679de38bb66d3e8a",
+  "sincronizado_em": "2026-12-28T10:47:28-03:00",
   "blocos": 617,
   "capitulos": [
     {
@@ -115,7 +115,7 @@
     }
   ],
   "arquivos": {
-    "livro.jsonl": "livro-diagramado-r81/LIVRO-COMPLETO.md",
+    "livro.jsonl": "livro-diagramado-r82/LIVRO-COMPLETO.md",
     "catalogos.json": "sistema/05-material/gerador-ficha/dados.js"
   },
   "compatibilidade": {
@@ -129,9 +129,9 @@
   "commit_livro": null,
   "fonte_livro": {
     "tipo": "entrega_local_aprovada",
-    "pasta": "livro-diagramado-r81",
-    "edicao": "R81",
-    "texto_sha256": "4298f105acaea2bbc08f10b4363c4f6e1d5e15c0920ecf4e03cd091760bcb5e6",
-    "pdf_sha256": "39b8bc542461d15bf96e52f5fafe9eceeb914ff57a2835b5bcb46f8281dec5c6"
+    "pasta": "livro-diagramado-r82",
+    "edicao": "R82",
+    "texto_sha256": "a2cfaf1757e7331faf9d2778a7a66504c64ff584e11ed0ee679de38bb66d3e8a",
+    "pdf_sha256": "feba88a38a3aaf9dcf1d4d983b45808a14836666fe3195c9fc26fdc7b82e3a97"
   }
 }
