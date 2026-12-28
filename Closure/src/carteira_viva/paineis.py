@@ -116,7 +116,8 @@ def conferir_modelo(ficha, versao=VERSAO):
     for nome, ref in abas.items():
         aceitos = [ref["valores"]]
         if versao == VERSAO:
-            aceitos.append(textos_do_livro()["valores"].get(nome))
+            textos = textos_do_livro()
+            aceitos += [textos["valores"].get(nome), *textos["aceitos"].get(nome, ())]
         if mg.resumo(ficha[nome].valores()) not in aceitos:
             raise mg.Incompativel(nome)
         if nome in DESTINOS and not ficha[nome].oculta:
@@ -126,19 +127,23 @@ def conferir_modelo(ficha, versao=VERSAO):
 
 
 def textos_do_livro():
-    """Textos de habilidade trocados sem mudar a grade: assinatura nova das abas e o que havia em cada célula."""
-    return contrato().get("textos_do_livro", {"marca": None, "valores": {}, "antes": {}})
+    """Textos de habilidade trocados sem mudar a grade.
+
+    "valores" traz a assinatura nova das abas; "aceitos", as das edições anteriores, que a Oficial ainda pode ter
+    durante a troca; "antes", tudo o que o livro já pôs em cada célula.
+    """
+    return contrato().get("textos_do_livro", {"marca": None, "valores": {}, "aceitos": {}, "antes": {}})
 
 
 def texto_antigo(nome, a, src):
-    """A célula ainda traz o texto da edição anterior do livro. Não é anotação do jogador."""
+    """A célula ainda traz o texto de uma edição anterior do livro. Não é anotação do jogador."""
     from . import migracao as mg
     antes = textos_do_livro()["antes"].get(nome, {})
-    return a in antes and mg.resumo(src.get("userEnteredValue")) == antes[a]
+    return a in antes and mg.resumo(src.get("userEnteredValue")) in antes[a]
 
 
 def precisa_textos(origem, modelo=None):
-    """A cópia está na estrutura atual, mas com os textos da edição anterior do livro.
+    """A cópia está na estrutura atual, mas com os textos de uma edição anterior do livro.
 
     Sem o modelo, responde só pela cópia. Com ele, exige que a Oficial já tenha o texto novo:
     durante a troca, não adianta copiar um modelo que ainda está com o texto antigo.

@@ -1,12 +1,12 @@
-"""Troca dos textos de habilidade na Oficial (R81), sem mudar a estrutura da ficha."""
+"""Troca dos textos de habilidade na Oficial (R82), sem mudar a estrutura da ficha."""
 from types import SimpleNamespace as NS
 import unittest
 
 from carteira_viva import migracao as mg, paineis as pn
 
 NOME, CEL = pn.textos_do_livro()["marca"]
-ANTIGO = {"stringValue": "Fonte: Ciclo Maldito · Livro de Regras R71, capítulo 6."}
-NOVO = {"stringValue": "Fonte: Ciclo Maldito · Livro de Regras R81, capítulo 6."}
+ANTIGO, ANTERIOR, NOVO = ({"stringValue": f"Fonte: Ciclo Maldito · Livro de Regras {e}, capítulo 6."}
+                          for e in ("R71", "R81", "R82"))
 
 
 def ficha(valor, **extra):
@@ -15,9 +15,11 @@ def ficha(valor, **extra):
 
 class Textos(unittest.TestCase):
     def test_so_atualiza_quando_a_oficial_ja_tem_o_texto_novo(self):
-        self.assertTrue(pn.precisa_textos(ficha(ANTIGO)))
-        self.assertTrue(pn.precisa_textos(ficha(ANTIGO), ficha(NOVO)))
-        self.assertFalse(pn.precisa_textos(ficha(ANTIGO), ficha(ANTIGO)))
+        for velho in (ANTIGO, ANTERIOR):
+            self.assertTrue(pn.precisa_textos(ficha(velho)))
+            self.assertTrue(pn.precisa_textos(ficha(velho), ficha(NOVO)))
+            self.assertFalse(pn.precisa_textos(ficha(velho), ficha(velho)))
+        self.assertFalse(pn.precisa_textos(ficha(ANTIGO), ficha(ANTERIOR)))
         self.assertFalse(pn.precisa_textos(ficha(NOVO), ficha(NOVO)))
 
     def test_texto_do_jogador_nao_e_confundido_com_o_do_livro(self):
@@ -29,9 +31,11 @@ class Textos(unittest.TestCase):
     def test_modelo_aceito_com_o_texto_antigo_e_com_o_novo(self):
         textos, abas = pn.textos_do_livro(), pn.contrato()["abas"]
         self.assertEqual(set(textos["valores"]), set(textos["antes"]))
+        self.assertEqual(set(textos["valores"]), set(textos["aceitos"]))
         for aba, assinatura in textos["valores"].items():
             self.assertIn(aba, abas)
             self.assertNotEqual(assinatura, abas[aba]["valores"])
+            self.assertNotIn(assinatura, textos["aceitos"][aba])
             self.assertFalse(set(textos["antes"][aba]) & set(abas[aba].get("provas", {})), aba)
 
     def test_altura_do_texto_da_origem_nao_volta_a_cortar(self):
